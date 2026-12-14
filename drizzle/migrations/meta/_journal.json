@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797267123559,
+      "tag": "0000_create_nodotech_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797267154781,
+      "tag": "0001_secure_residence_documents",
+      "breakpoints": true
+    }
+  ]
+}

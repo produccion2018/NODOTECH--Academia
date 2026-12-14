@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as InteligenciaArtificialRouteImport } from './routes/inteligencia-artificial'
+import { Route as NosotrosRouteImport } from './routes/nosotros'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CursosIndexRouteImport } from './routes/cursos.index'
+import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
+import { Route as ProgramasIndexRouteImport } from './routes/programas.index'
+import { Route as ProgramasSlugRouteImport } from './routes/programas.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InteligenciaArtificialRoute = InteligenciaArtificialRouteImport.update({
+  id: '/inteligencia-artificial',
+  path: '/inteligencia-artificial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NosotrosRoute = NosotrosRouteImport.update({
+  id: '/nosotros',
+  path: '/nosotros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosIndexRoute = CursosIndexRouteImport.update({
+  id: '/cursos/',
+  path: '/cursos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosSlugRoute = CursosSlugRouteImport.update({
+  id: '/cursos/$slug',
+  path: '/cursos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramasIndexRoute = ProgramasIndexRouteImport.update({
+  id: '/programas/',
+  path: '/programas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramasSlugRoute = ProgramasSlugRouteImport.update({
+  id: '/programas/$slug',
+  path: '/programas/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/inteligencia-artificial': typeof InteligenciaArtificialRoute
+  '/nosotros': typeof NosotrosRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/programas/$slug': typeof ProgramasSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/cursos/': typeof CursosIndexRoute
+  '/programas/': typeof ProgramasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/inteligencia-artificial': typeof InteligenciaArtificialRoute
+  '/nosotros': typeof NosotrosRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/programas/$slug': typeof ProgramasSlugRoute
+  '/blog': typeof BlogIndexRoute
+  '/cursos': typeof CursosIndexRoute
+  '/programas': typeof ProgramasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/inteligencia-artificial': typeof InteligenciaArtificialRoute
+  '/nosotros': typeof NosotrosRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/programas/$slug': typeof ProgramasSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/cursos/': typeof CursosIndexRoute
+  '/programas/': typeof ProgramasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contacto'
+    | '/inteligencia-artificial'
+    | '/nosotros'
+    | '/privacidad'
+    | '/blog/$slug'
+    | '/cursos/$slug'
+    | '/programas/$slug'
+    | '/blog/'
+    | '/cursos/'
+    | '/programas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contacto'
+    | '/inteligencia-artificial'
+    | '/nosotros'
+    | '/privacidad'
+    | '/blog/$slug'
+    | '/cursos/$slug'
+    | '/programas/$slug'
+    | '/blog'
+    | '/cursos'
+    | '/programas'
+  id:
+    | '__root__'
+    | '/'
+    | '/contacto'
+    | '/inteligencia-artificial'
+    | '/nosotros'
+    | '/privacidad'
+    | '/blog/$slug'
+    | '/cursos/$slug'
+    | '/programas/$slug'
+    | '/blog/'
+    | '/cursos/'
+    | '/programas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactoRoute: typeof ContactoRoute
+  InteligenciaArtificialRoute: typeof InteligenciaArtificialRoute
+  NosotrosRoute: typeof NosotrosRoute
+  PrivacidadRoute: typeof PrivacidadRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  CursosSlugRoute: typeof CursosSlugRoute
+  ProgramasSlugRoute: typeof ProgramasSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  CursosIndexRoute: typeof CursosIndexRoute
+  ProgramasIndexRoute: typeof ProgramasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inteligencia-artificial': {
+      id: '/inteligencia-artificial'
+      path: '/inteligencia-artificial'
+      fullPath: '/inteligencia-artificial'
+      preLoaderRoute: typeof InteligenciaArtificialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nosotros': {
+      id: '/nosotros'
+      path: '/nosotros'
+      fullPath: '/nosotros'
+      preLoaderRoute: typeof NosotrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos/': {
+      id: '/cursos/'
+      path: '/cursos'
+      fullPath: '/cursos/'
+      preLoaderRoute: typeof CursosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos/$slug': {
+      id: '/cursos/$slug'
+      path: '/cursos/$slug'
+      fullPath: '/cursos/$slug'
+      preLoaderRoute: typeof CursosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programas/': {
+      id: '/programas/'
+      path: '/programas'
+      fullPath: '/programas/'
+      preLoaderRoute: typeof ProgramasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programas/$slug': {
+      id: '/programas/$slug'
+      path: '/programas/$slug'
+      fullPath: '/programas/$slug'
+      preLoaderRoute: typeof ProgramasSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactoRoute: ContactoRoute,
+  InteligenciaArtificialRoute: InteligenciaArtificialRoute,
+  NosotrosRoute: NosotrosRoute,
+  PrivacidadRoute: PrivacidadRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  CursosSlugRoute: CursosSlugRoute,
+  ProgramasSlugRoute: ProgramasSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  CursosIndexRoute: CursosIndexRoute,
+  ProgramasIndexRoute: ProgramasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

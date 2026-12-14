@@ -1,0 +1,21 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Eye, Heart, MapPin, Target } from "lucide-react";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { PageHero } from "@/components/site/PageHero";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { founders, virtualTeachers } from "@/data/people";
+
+export const Route = createFileRoute("/nosotros")({
+  head: () => ({ meta: [
+    { title: "Nosotros | NODOTECH" },
+    { name: "description", content: "Conoce la misión, el equipo fundador y los profesores virtuales de la plataforma educativa independiente NODOTECH." },
+    { property: "og:title", content: "Nosotros | NODOTECH" },
+    { property: "og:description", content: "Formación digital gratuita con propósito local en Cartagena." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: AboutPage,
+});
+
+function AboutPage() {
+  return <PublicLayout><PageHero eyebrow="Nuestra razón de ser" title="El talento está en Cartagena. Las oportunidades también deben estarlo." description="NODOTECH es una plataforma educativa independiente que acerca habilidades digitales a residentes del Distrito mediante formación gratuita y proyectos prácticos." /><section className="py-16 sm:py-20"><div className="container-site"><div className="grid gap-6 md:grid-cols-3">{[{ icon: Target, title: "Misión", text: "Abrir caminos de aprendizaje digital para que más personas puedan crear, resolver y participar en la economía digital." }, { icon: Eye, title: "Visión", text: "Ser una comunidad de formación reconocida por su claridad, su impacto local y la calidad práctica de sus recorridos." }, { icon: Heart, title: "Compromiso", text: "Educar con honestidad: sin costos ocultos, falsas acreditaciones ni promesas que la plataforma no pueda cumplir." }].map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl border bg-card p-7"><Icon className="h-7 w-7 text-teal" /><h2 className="mt-5 text-xl font-bold text-primary">{title}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{text}</p></div>)}</div><div className="mt-20"><SectionHeading eyebrow="Equipo fundador" title="Personas que impulsan el proyecto" description="Perfiles presentados con la información suministrada para esta etapa de la plataforma." /><div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{founders.map((person) => <article key={person.name} className="rounded-2xl border bg-card p-6"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-mist font-heading text-lg font-extrabold text-teal">{person.name.split(" ").map((word) => word[0]).slice(0, 2).join("")}</span><h3 className="mt-5 text-lg font-bold text-primary">{person.name}</h3><p className="mt-1 text-xs font-bold uppercase tracking-wider text-teal">{person.role}</p><p className="mt-3 text-sm leading-6 text-muted-foreground">{person.detail}</p></article>)}</div></div></div></section><section className="bg-mist py-16 sm:py-20"><div className="container-site"><SectionHeading eyebrow="Acompañamiento educativo" title="Profesores virtuales, claramente identificados" description="Cada personaje orienta un área temática. No representan personas reales, docentes contratados ni credenciales académicas." /><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{virtualTeachers.map((teacher) => <div key={teacher.name} className="rounded-2xl border bg-card p-5"><div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary font-heading font-bold text-primary-foreground">{teacher.initials}</span><div><h3 className="font-bold text-primary">{teacher.name}</h3><span className="text-[0.65rem] uppercase tracking-wider text-teal">Personaje virtual</span></div></div><p className="mt-4 text-sm leading-6 text-muted-foreground">{teacher.specialty}</p></div>)}</div><p className="mt-10 flex max-w-3xl gap-3 rounded-xl bg-card p-5 text-sm leading-6 text-muted-foreground"><MapPin className="h-5 w-5 shrink-0 text-teal" />NODOTECH no es una universidad, no cuenta con aval de entidades acreditadoras y sus certificados acreditan únicamente la finalización de recorridos propios.</p></div></section></PublicLayout>;
+}

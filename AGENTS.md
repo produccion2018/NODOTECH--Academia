@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Public catalog and lesson content live in typed TypeScript data modules; user-owned applications, profiles, progress, and certificates live in Lovable Cloud so private records stay behind authentication and RLS.
+- Use TanStack Start routes under `src/routes`, server functions under `src/lib/*.functions.ts`, and semantic design tokens from `src/styles.css`; do not introduce another router or styling configuration.

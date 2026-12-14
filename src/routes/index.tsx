@@ -1,23 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { HomeHero } from "@/components/home/HomeHero";
+import { AiSection, BlogSection, CoursesSection, FinalCta, IntroSection, MethodSection, ProgramsSection, RequirementsFaqSection, TeachersSection } from "@/components/home/HomeSections";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const heroImage = "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=88";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "NODOTECH | Formación digital gratuita en Cartagena" },
+      { name: "description", content: "Aprende programación, IA, datos, marketing y más con programas y cursos gratuitos para residentes de Cartagena de Indias." },
+      { property: "og:title", content: "NODOTECH | El conocimiento abre caminos" },
+      { property: "og:description", content: "Formación digital gratuita para aprender, practicar y construir tu futuro desde Cartagena." },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: heroImage },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: heroImage },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function HomePage() {
+  return <PublicLayout><HomeHero /><IntroSection /><ProgramsSection /><CoursesSection /><AiSection /><MethodSection /><TeachersSection /><RequirementsFaqSection /><BlogSection /><FinalCta /></PublicLayout>;
 }
