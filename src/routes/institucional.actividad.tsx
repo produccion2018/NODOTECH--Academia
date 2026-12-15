@@ -21,6 +21,9 @@ import {
 import { notifyPreview } from "@/components/portal/notify";
 import {
   DEMO_TODAY,
+  attendanceFor,
+  attendancePercent,
+  attendanceRules,
   daysUntil,
   formatDate,
   invitations,
@@ -70,7 +73,15 @@ function StudentActivityPage() {
   const [filter, setFilter] = useState<Filter>("todos");
   const rows = students.map((student) => {
     const activity = studentActivity.find((item) => item.studentId === student.id);
-    return { student, activity, state: activityState(activity) };
+    const current =
+      student.enrollments.find((item) => item.status === "en curso") ?? student.enrollments[0];
+    const entries = current ? attendanceFor(student.id, current.courseSlug) : [];
+    return {
+      student,
+      activity,
+      state: activityState(activity),
+      attendance: entries.length ? attendancePercent(entries) : undefined,
+    };
   });
   const registered = rows.filter((row) => row.activity?.registeredAt);
   const today = rows.filter((row) => row.state === "ingresó hoy");
@@ -145,11 +156,12 @@ function StudentActivityPage() {
                   <TableHead className="text-right">Ingresos</TableHead>
                   <TableHead className="text-right">Videos abiertos</TableHead>
                   <TableHead className="text-right">Cuestionarios</TableHead>
+                  <TableHead className="text-right">Asistencia</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map(({ student, activity, state }) => (
+                {visible.map(({ student, activity, state, attendance }) => (
                   <TableRow key={student.id}>
                     <TableCell>
                       <Link
@@ -181,6 +193,15 @@ function StudentActivityPage() {
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {activity?.quizzesTaken ?? 0}
+                    </TableCell>
+                    <TableCell
+                      className={`text-right font-semibold tabular-nums ${
+                        attendance !== undefined && attendance < attendanceRules.minimumPercent
+                          ? "text-destructive"
+                          : ""
+                      }`}
+                    >
+                      {attendance !== undefined ? `${attendance}%` : "—"}
                     </TableCell>
                     <TableCell>
                       <StateBadge state={state} />

@@ -29,8 +29,8 @@ export function ReleaseRow({ releaseId, action }: { releaseId: string; action?: 
             {course?.title} · Módulo {(lesson?.moduleIndex ?? 0) + 1} · {lesson?.lesson.duration}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {isReleased(release) ? "Publicada" : "Se publica"} · Avatar:{" "}
-            {getCourseTeacher(release.courseSlug)?.name}
+            {isReleased(release) ? "Publicada" : "Se habilita"} a las 09:00, 14:00 o 19:00 según el
+            turno · Avatar: {getCourseTeacher(release.courseSlug)?.name}
           </p>
         </div>
       </div>

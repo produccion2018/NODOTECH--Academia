@@ -43,6 +43,12 @@ import { notifyPreview } from "@/components/portal/notify";
 import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   assessmentsForCourse,
+  attendanceFor,
+  attendancePercent,
+  attendanceRules,
+  flattenLessons,
+  shifts,
+  studentShift,
   averageGrade,
   enrollmentProgress,
   formatDate,
@@ -145,6 +151,7 @@ function TeacherCoursePage() {
       <Tabs defaultValue="estudiantes" className="mt-8">
         <TabsList className="h-auto flex-wrap justify-start bg-mist">
           <TabsTrigger value="estudiantes">Estudiantes</TabsTrigger>
+          <TabsTrigger value="asistencia">Asistencia</TabsTrigger>
           <TabsTrigger value="clases">Módulos y clases</TabsTrigger>
           <TabsTrigger value="materiales">Materiales</TabsTrigger>
           <TabsTrigger value="actividades">Actividades</TabsTrigger>
@@ -198,6 +205,80 @@ function TeacherCoursePage() {
               </TableBody>
             </Table>
           </div>
+        </TabsContent>
+
+        <TabsContent value="asistencia" className="mt-5">
+          <div className="overflow-x-auto rounded-2xl border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-mist/60 hover:bg-mist/60">
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead>Turno</TableHead>
+                  {flattenLessons(course).map(({ lesson }, index) => (
+                    <TableHead key={lesson.id} className="text-center" title={lesson.title}>
+                      {index + 1}
+                    </TableHead>
+                  ))}
+                  <TableHead className="text-right">Asistencia</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {students.map((student) => {
+                  const entries = attendanceFor(student.id, slug);
+                  const rate = attendancePercent(entries);
+                  return (
+                    <TableRow key={student.id}>
+                      <TableCell className="font-semibold text-primary">{student.name}</TableCell>
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        {studentShift(student.id)} · {shifts[studentShift(student.id)]}
+                      </TableCell>
+                      {flattenLessons(course).map(({ lesson }) => {
+                        const entry = entries.find((item) => item.lessonId === lesson.id);
+                        return (
+                          <TableCell key={lesson.id} className="text-center">
+                            {entry ? (
+                              <span
+                                title={`${entry.mark}${entry.connectedAt ? ` · ${entry.connectedAt}` : ""}`}
+                                className={
+                                  entry.mark === "presente"
+                                    ? "font-bold text-success"
+                                    : entry.mark === "ausente"
+                                      ? "font-bold text-destructive"
+                                      : "font-bold text-gold"
+                                }
+                              >
+                                {entry.mark === "presente"
+                                  ? "P"
+                                  : entry.mark === "ausente"
+                                    ? "A"
+                                    : "F"}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">·</span>
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                      <TableCell
+                        className={`text-right font-semibold tabular-nums ${
+                          rate < attendanceRules.minimumPercent
+                            ? "text-destructive"
+                            : "text-primary"
+                        }`}
+                      >
+                        {entries.length ? `${rate}%` : "—"}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            P: presente (se conectó y respondió el cuestionario dentro de las{" "}
+            {attendanceRules.windowHours} horas). F: vio la clase fuera de horario, cuenta como
+            ausente. A: ausente. Mínimo {attendanceRules.minimumPercent}% para el certificado.
+          </p>
         </TabsContent>
 
         <TabsContent value="clases" className="mt-5 space-y-4">

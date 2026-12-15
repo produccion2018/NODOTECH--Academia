@@ -1386,7 +1386,7 @@ export const academicRules = {
   resubmissionsAllowed: 1,
   passingGrade: 3,
   certificateRequires:
-    "Todas las clases vistas, actividades y evaluaciones aprobadas y proyecto integrador aprobado",
+    "Asistencia mínima del 80%, actividades y evaluaciones aprobadas y proyecto integrador aprobado",
 };
 
 /**
@@ -1604,4 +1604,97 @@ export const studentActivity: StudentActivity[] = students.map(buildActivity);
 
 export function activityForStudent(studentId: string) {
   return studentActivity.find((item) => item.studentId === studentId);
+}
+
+/* ------------------------------------------------------------------ */
+/* Turnos y asistencia                                                 */
+/* ------------------------------------------------------------------ */
+
+/** Hora en que se habilita cada clase según el turno que eligió el estudiante. */
+export const shifts = { Mañana: "09:00", Tarde: "14:00", Noche: "19:00" } as const;
+export type Shift = keyof typeof shifts;
+
+export const attendanceRules = {
+  /** Horas desde la habilitación para conectarse y responder el cuestionario. */
+  windowHours: 3,
+  /** Asistencia mínima para el certificado. */
+  minimumPercent: 80,
+};
+
+const shiftOrder: Shift[] = ["Noche", "Mañana", "Noche", "Tarde"];
+
+export function studentShift(studentId: string): Shift {
+  const index = students.findIndex((item) => item.id === studentId);
+  return shiftOrder[Math.max(0, index) % shiftOrder.length] ?? "Noche";
+}
+
+export function windowClose(shift: Shift) {
+  const [hour = "0", minute = "00"] = shifts[shift].split(":");
+  return `${String(Number(hour) + attendanceRules.windowHours).padStart(2, "0")}:${minute}`;
+}
+
+export type AttendanceMark = "presente" | "fuera de horario" | "ausente";
+
+export type AttendanceEntry = {
+  lessonId: string;
+  title: string;
+  date: string;
+  mark: AttendanceMark;
+  connectedAt?: string;
+};
+
+function addMinutes(time: string, minutes: number) {
+  const [hour = "0", minute = "0"] = time.split(":");
+  const total = Number(hour) * 60 + Number(minute) + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Asistencia de un estudiante en un curso. Presente: se conectó y respondió el cuestionario
+ * dentro de la ventana. Fuera de horario: vio la clase después (cuenta como ausente). Ausente:
+ * no la vio.
+ */
+export function attendanceFor(studentId: string, courseSlug: string): AttendanceEntry[] {
+  const studentIndex = students.findIndex((item) => item.id === studentId);
+  const owner = students[studentIndex];
+  const enrollment = owner?.enrollments.find((item) => item.courseSlug === courseSlug);
+  const course = getCourse(courseSlug);
+  if (!owner || !enrollment || !course || enrollment.status === "por iniciar") return [];
+  const lessons = flattenLessons(course);
+  const latestRelease = classReleases
+    .filter((release) => release.courseSlug === courseSlug && isReleased(release))
+    .map((release) => lessons.findIndex(({ lesson }) => lesson.id === release.lessonId))
+    .reduce((max, value) => Math.max(max, value), -1);
+  const frontier =
+    enrollment.status === "finalizado"
+      ? lessons.length
+      : Math.max(enrollment.completedLessons, latestRelease + 1);
+  const shift = studentShift(studentId);
+  return lessons.slice(0, frontier).map(({ lesson }, index) => {
+    const step = Math.max(1, Math.floor(daysUntil(enrollment.startedAt, DEMO_TODAY) / frontier));
+    const date = shiftDate(enrollment.startedAt, index * step);
+    const watched = index < enrollment.completedLessons;
+    const late = watched && (studentIndex * 7 + index) % 6 === 5;
+    const mark: AttendanceMark = !watched ? "ausente" : late ? "fuera de horario" : "presente";
+    return {
+      lessonId: lesson.id,
+      title: lesson.title,
+      date,
+      mark,
+      ...(watched
+        ? {
+            connectedAt: late
+              ? addMinutes(shifts[shift], attendanceRules.windowHours * 60 + 95)
+              : addMinutes(shifts[shift], 4 + ((studentIndex + index) % 5) * 9),
+          }
+        : {}),
+    };
+  });
+}
+
+export function attendancePercent(entries: AttendanceEntry[]) {
+  if (!entries.length) return 0;
+  return Math.round(
+    (entries.filter((entry) => entry.mark === "presente").length / entries.length) * 100,
+  );
 }

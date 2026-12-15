@@ -18,6 +18,9 @@ import {
 } from "@/components/portal/PortalUi";
 import { getStudentContext } from "@/components/portal/student-context";
 import {
+  attendanceFor,
+  attendancePercent,
+  attendanceRules,
   averageGrade,
   completedLessonIds,
   flattenLessons,
@@ -25,6 +28,8 @@ import {
   formatGrade,
   moduleProgress,
   PASSING_GRADE,
+  shifts,
+  studentShift,
 } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/aula/progreso")({
@@ -33,7 +38,7 @@ export const Route = createFileRoute("/aula/progreso")({
 });
 
 function StudentProgressPage() {
-  const { courses, work } = getStudentContext();
+  const { courses, work, student } = getStudentContext();
   const [slug, setSlug] = useState(courses[0]?.course.slug ?? "");
   const item = courses.find((entry) => entry.course.slug === slug);
   if (!item) return null;
@@ -51,6 +56,9 @@ function StudentProgressPage() {
     courseWork.flatMap((entry) => (entry.submission ? [entry.submission] : [])),
   );
   const feedback = courseWork.filter((entry) => entry.submission?.feedback);
+  const attendance = attendanceFor(student?.id ?? "", slug);
+  const attendanceRate = attendancePercent(attendance);
+  const shift = studentShift(student?.id ?? "");
   const approval = item.enrollment.status === "finalizado" ? "aprobado" : item.enrollment.status;
 
   return (
@@ -73,6 +81,11 @@ function StudentProgressPage() {
               label: "Clases completadas",
               value: `${completed.size}/${total}`,
               hint: `${total - completed.size} pendientes`,
+            },
+            {
+              label: "Asistencia",
+              value: `${attendanceRate}%`,
+              hint: `Mínimo ${attendanceRules.minimumPercent}% para el certificado`,
             },
             { label: "Actividades entregadas", value: delivered.length },
             { label: "Evaluaciones aprobadas", value: evaluations.length },
@@ -133,6 +146,37 @@ function StudentProgressPage() {
           )}
         </Panel>
       </div>
+
+      <Panel
+        title="Asistencia"
+        description={`Turno ${shift.toLowerCase()}: las clases se habilitan a las ${shifts[shift]}. Presente si te conectas y respondes el cuestionario dentro de las ${attendanceRules.windowHours} horas siguientes.`}
+        className="mt-6"
+        flush
+      >
+        {attendance.length ? (
+          <ul className="divide-y">
+            {attendance.map((entry) => (
+              <li
+                key={entry.lessonId}
+                className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm"
+              >
+                <span className="w-24 shrink-0 text-xs text-muted-foreground">
+                  {formatDate(entry.date)}
+                </span>
+                <span className="min-w-0 flex-1">{entry.title}</span>
+                <span className="text-xs text-muted-foreground">
+                  {entry.connectedAt ? `Conexión ${entry.connectedAt}` : "Sin conexión"}
+                </span>
+                <StatusBadge status={entry.mark} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 py-4 text-sm text-muted-foreground">
+            La asistencia se registra desde la primera clase habilitada.
+          </p>
+        )}
+      </Panel>
 
       <Panel title="Calificaciones" className="mt-6" flush>
         <Table>

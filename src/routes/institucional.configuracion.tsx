@@ -18,6 +18,8 @@ import { courses } from "@/data/catalog";
 import { notifyPreview } from "@/components/portal/notify";
 import {
   academicRules,
+  attendanceRules,
+  shifts,
   cities,
   enrollmentWindow,
   formatDate,
@@ -202,6 +204,33 @@ function SettingsPage() {
             />
           </Panel>
         </div>
+
+        <Panel
+          title="Turnos y asistencia"
+          description="Cada clase se habilita a la hora del turno que eligió el estudiante. Después queda disponible para repasar."
+        >
+          <DetailList
+            columns={3}
+            items={[
+              ...Object.entries(shifts).map(([name, time]) => ({
+                label: `Turno ${name.toLowerCase()}`,
+                value: `Se habilita a las ${time}`,
+              })),
+              {
+                label: "Presente",
+                value: `Conectarse y responder el cuestionario dentro de las ${attendanceRules.windowHours} horas siguientes`,
+              },
+              {
+                label: "Fuera de horario",
+                value: "Ver la clase después de la ventana cuenta como ausente",
+              },
+              {
+                label: "Asistencia mínima",
+                value: `${attendanceRules.minimumPercent}% para obtener el certificado`,
+              },
+            ]}
+          />
+        </Panel>
 
         <Panel
           title="Cuestionarios después de cada clase"

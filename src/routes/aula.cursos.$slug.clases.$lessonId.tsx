@@ -30,7 +30,11 @@ import {
   formatGrade,
   getCourseTeacher,
   isReleased,
+  attendanceFor,
   lessonVideoUrl,
+  shifts,
+  studentShift,
+  windowClose,
   releaseFor,
   slidesForLesson,
 } from "@/data/academic-demo";
@@ -53,7 +57,7 @@ function LessonPage() {
 }
 
 function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
-  const { courses, submissions } = getStudentContext();
+  const { courses, submissions, student } = getStudentContext();
   const item = courses.find((entry) => entry.course.slug === slug);
   const baseCompleted = item ? completedLessonIds(item.enrollment) : new Set<string>();
   const [extraDone, setExtraDone] = useState<string[]>([]);
@@ -74,6 +78,10 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
   const pendingRelease = release && !isReleased(release) ? release : undefined;
   const teacher = getCourseTeacher(slug);
   const slides = slidesForLesson(course, lesson, moduleIndex);
+  const shift = studentShift(student?.id ?? "");
+  const attendance = attendanceFor(student?.id ?? "", slug).find(
+    (entry) => entry.lessonId === lessonId,
+  );
   const quiz = quizForLesson(slug, lessonId);
   const aiAllowed = isAiAllowed(
     slug,
@@ -120,7 +128,7 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
               {pendingRelease ? (
                 <>
                   <p className="mt-3 font-heading text-lg font-bold">
-                    Se publica el {formatDate(pendingRelease.date, true)}
+                    Se habilita el {formatDate(pendingRelease.date, true)} a las {shifts[shift]}
                   </p>
                   <p className="mt-1 text-sm text-primary-foreground/70">
                     Mientras tanto puedes repasar las diapositivas.
@@ -159,6 +167,22 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
               <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock3 className="h-4 w-4 text-teal" />
                 {lesson.duration} · Clase {index + 1} de {flat.length}
+              </p>
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {attendance ? (
+                  <>
+                    <StatusBadge status={attendance.mark} />
+                    {attendance.connectedAt
+                      ? `Te conectaste el ${formatDate(attendance.date)} a las ${attendance.connectedAt}`
+                      : `No te conectaste el ${formatDate(attendance.date)}`}
+                  </>
+                ) : (
+                  <span>
+                    Turno {shift.toLowerCase()}: se habilita a las {shifts[shift]}. Para el
+                    presente, conéctate y responde el cuestionario antes de las {windowClose(shift)}
+                    .
+                  </span>
+                )}
               </p>
             </div>
             <Button
