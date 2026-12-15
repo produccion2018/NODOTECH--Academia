@@ -1422,6 +1422,17 @@ export function enrollmentEligibility(documentNumber: string) {
  */
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/";
 
+/** Identificador del canal (empieza con UC) para el botón oficial de suscripción. Vacío hasta crear el canal. */
+export const YOUTUBE_CHANNEL_ID = "";
+
+/**
+ * Enlace que abre el canal con el cuadro "¿Suscribirte?" de YouTube: la persona confirma con un
+ * clic desde su propia cuenta. Funciona cuando YOUTUBE_CHANNEL_URL apunta al canal real.
+ */
+export function youtubeSubscribeUrl() {
+  return `${YOUTUBE_CHANNEL_URL}${YOUTUBE_CHANNEL_URL.includes("?") ? "&" : "?"}sub_confirmation=1`;
+}
+
 export function lessonVideoUrl(_courseSlug: string, _lessonId: string) {
   return YOUTUBE_CHANNEL_URL;
 }
@@ -1473,4 +1484,29 @@ export function slidesForLesson(course: Course, lesson: Lesson, moduleIndex: num
         },
     { kind: "practica", title: "Ahora practica", body: [lesson.activity] },
   ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Ventana de inscripción                                              */
+/* ------------------------------------------------------------------ */
+
+/** Periodo y cupo de inscripción del cuatrimestre. Se ajusta desde Configuración. */
+export const enrollmentWindow = {
+  term: "Primer cuatrimestre 2027",
+  opensAt: "2026-12-01",
+  closesAt: "2027-01-31",
+  capacity: 10000,
+  received: 1284,
+};
+
+export function enrollmentWindowState(today: string) {
+  const { opensAt, closesAt, capacity, received } = enrollmentWindow;
+  if (today < opensAt) return "proxima" as const;
+  if (today > closesAt || received >= capacity) return "cerrada" as const;
+  return "abierta" as const;
+}
+
+export function daysUntil(from: string, to: string) {
+  const ms = new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime();
+  return Math.max(0, Math.round(ms / 86_400_000));
 }

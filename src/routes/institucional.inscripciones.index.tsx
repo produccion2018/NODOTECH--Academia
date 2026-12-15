@@ -18,6 +18,7 @@ import {
   formatDate,
   type ApplicationStatus,
   enrollmentEligibility,
+  enrollmentWindow,
   isCityEnabled,
 } from "@/data/academic-demo";
 
@@ -50,7 +51,7 @@ function ApplicationsPage() {
       <PortalHeader
         eyebrow="Comunidad"
         title="Gestión de inscripciones"
-        description="Solicitudes recibidas desde el formulario público. Revisa cada ficha y decide si se aprueba, se rechaza o requiere documentación."
+        description={`Solicitudes recibidas desde el formulario público. ${enrollmentWindow.term}: inscripciones hasta el ${formatDate(enrollmentWindow.closesAt)}, ${enrollmentWindow.received.toLocaleString("es-CO")} de ${enrollmentWindow.capacity.toLocaleString("es-CO")} cupos usados.`}
       />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <FilterPills<Filter>

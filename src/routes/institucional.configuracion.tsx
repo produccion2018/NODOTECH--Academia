@@ -16,7 +16,13 @@ import { DetailList, Panel, PortalHeader } from "@/components/portal/PortalUi";
 import { aiPolicy, quizTiming } from "@/data/quizzes";
 import { courses } from "@/data/catalog";
 import { notifyPreview } from "@/components/portal/notify";
-import { academicRules, cities, formatDate, formatGrade } from "@/data/academic-demo";
+import {
+  academicRules,
+  cities,
+  enrollmentWindow,
+  formatDate,
+  formatGrade,
+} from "@/data/academic-demo";
 
 export const Route = createFileRoute("/institucional/configuracion")({
   head: () => ({ meta: [{ title: "Configuración | Portal institucional" }] }),
@@ -28,6 +34,12 @@ function SettingsPage() {
     Object.fromEntries(cities.map((city) => [city.id, city.active])),
   );
   const [channel, setChannel] = useState("");
+  const [channelId, setChannelId] = useState("");
+  const [windowDraft, setWindowDraft] = useState({
+    opensAt: enrollmentWindow.opensAt,
+    closesAt: enrollmentWindow.closesAt,
+    capacity: String(enrollmentWindow.capacity),
+  });
 
   function toggle(id: string, name: string, value: boolean) {
     setEnabled((current) => ({ ...current, [id]: value }));
@@ -42,6 +54,61 @@ function SettingsPage() {
         description="Ciudades habilitadas, reglas de inscripción y de evaluación, y canal de publicación de las clases."
       />
       <div className="space-y-6">
+        <Panel
+          title="Periodo de inscripción"
+          description={`${enrollmentWindow.term} · ${enrollmentWindow.received.toLocaleString("es-CO")} de ${enrollmentWindow.capacity.toLocaleString("es-CO")} cupos usados`}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              notifyPreview("Cambio del periodo de inscripción");
+            }}
+          >
+            <div className="space-y-2">
+              <Label htmlFor="window-open">Abre</Label>
+              <Input
+                id="window-open"
+                type="date"
+                value={windowDraft.opensAt}
+                onChange={(event) =>
+                  setWindowDraft({ ...windowDraft, opensAt: event.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="window-close">Cierra</Label>
+              <Input
+                id="window-close"
+                type="date"
+                value={windowDraft.closesAt}
+                onChange={(event) =>
+                  setWindowDraft({ ...windowDraft, closesAt: event.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="window-capacity">Cupo máximo</Label>
+              <Input
+                id="window-capacity"
+                type="number"
+                min={1}
+                value={windowDraft.capacity}
+                onChange={(event) =>
+                  setWindowDraft({ ...windowDraft, capacity: event.target.value })
+                }
+              />
+            </div>
+            <Button type="submit" variant="outline">
+              Guardar
+            </Button>
+          </form>
+          <p className="mt-3 text-xs text-muted-foreground">
+            El sitio muestra "Inscripciones abiertas hasta" la fecha de cierre y los días que
+            faltan. Al cerrar o completar el cupo, el formulario deja de recibir solicitudes.
+          </p>
+        </Panel>
+
         <Panel
           title="Ciudades habilitadas"
           description="Solo se aceptan inscripciones de personas que residen en una ciudad habilitada"
@@ -198,6 +265,15 @@ function SettingsPage() {
                 value={channel}
                 onChange={(event) => setChannel(event.target.value)}
                 placeholder="https://www.youtube.com/@nodotech"
+              />
+              <Label htmlFor="youtube-channel-id" className="pt-2">
+                ID del canal (para el botón oficial de suscripción)
+              </Label>
+              <Input
+                id="youtube-channel-id"
+                value={channelId}
+                onChange={(event) => setChannelId(event.target.value)}
+                placeholder="UC…"
               />
               <p className="text-xs text-muted-foreground">
                 El canal todavía no está creado. Mientras tanto, los botones de video abren YouTube.

@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Ban, CheckCircle2, FileCheck2, MapPin, ShieldCheck, UserCheck } from "lucide-react";
+import {
+  Ban,
+  CalendarClock,
+  CheckCircle2,
+  FileCheck2,
+  MapPin,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
@@ -18,7 +26,23 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { courses, getCatalogItem, programs } from "@/data/catalog";
-import { activeCities, cities, isCityEnabled } from "@/data/academic-demo";
+import {
+  activeCities,
+  cities,
+  daysUntil,
+  enrollmentWindow,
+  enrollmentWindowState,
+  isCityEnabled,
+} from "@/data/academic-demo";
+
+function longDate(value: string) {
+  return new Date(`${value}T12:00:00Z`).toLocaleDateString("es-CO", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 type EnrollSearch = { type?: "program" | "course"; item?: string };
 
@@ -75,6 +99,11 @@ function EnrollPage() {
   const [ready, setReady] = useState(false);
   const [issuePlace, setIssuePlace] = useState("");
   const issueBlocked = issuePlace !== "" && !isCityEnabled(issuePlace);
+  // La fecha real solo se conoce en el navegador; en el servidor se muestra solo la fecha de cierre.
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
+  const windowState = today ? enrollmentWindowState(today) : "abierta";
+  const daysLeft = today ? daysUntil(today, enrollmentWindow.closesAt) : null;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -89,6 +118,46 @@ function EnrollPage() {
         title="Solicita tu cupo en NODOTECH"
         description="La formación es gratuita para personas que residen en Cartagena de Indias. Completa el formulario y revisaremos tu solicitud."
       />
+      <section className="pt-10 sm:pt-12">
+        <div className="container-site">
+          <div
+            className={`flex flex-col gap-2 rounded-2xl border px-5 py-4 text-sm sm:flex-row sm:items-center sm:gap-4 ${
+              windowState === "abierta" ? "bg-mist" : "border-destructive/30 bg-destructive/5"
+            }`}
+          >
+            <CalendarClock
+              className={`h-5 w-5 shrink-0 ${windowState === "abierta" ? "text-teal" : "text-destructive"}`}
+            />
+            {windowState === "abierta" ? (
+              <p className="flex-1 text-primary">
+                <span className="font-bold">
+                  Inscripciones abiertas hasta el {longDate(enrollmentWindow.closesAt)}
+                </span>
+                {daysLeft !== null && (
+                  <span className="text-muted-foreground">
+                    {" "}
+                    ·{" "}
+                    {daysLeft === 0
+                      ? "Último día"
+                      : `Faltan ${daysLeft} ${daysLeft === 1 ? "día" : "días"}`}
+                  </span>
+                )}
+              </p>
+            ) : windowState === "proxima" ? (
+              <p className="flex-1 font-bold text-destructive">
+                Las inscripciones abren el {longDate(enrollmentWindow.opensAt)}.
+              </p>
+            ) : (
+              <p className="flex-1 font-bold text-destructive">
+                Las inscripciones del {enrollmentWindow.term.toLowerCase()} están cerradas.
+              </p>
+            )}
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {enrollmentWindow.term} · Cupos limitados
+            </span>
+          </div>
+        </div>
+      </section>
       <section className="py-14 sm:py-20">
         <div className="container-site grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
           {ready ? (
@@ -327,7 +396,9 @@ function EnrollPage() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={!consent || !selection || !issuePlace || issueBlocked}
+                disabled={
+                  !consent || !selection || !issuePlace || issueBlocked || windowState !== "abierta"
+                }
                 className="bg-primary text-primary-foreground"
               >
                 Enviar solicitud

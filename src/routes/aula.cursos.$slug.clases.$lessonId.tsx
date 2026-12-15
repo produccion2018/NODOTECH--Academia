@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CourseOutline } from "@/components/portal/CourseOutline";
 import { SlideViewer } from "@/components/portal/SlideViewer";
 import { TimedQuiz } from "@/components/portal/TimedQuiz";
+import { SubscribeReminder } from "@/components/portal/YouTubeSubscribe";
 import { aiPolicy, isAiAllowed, quizForLesson } from "@/data/quizzes";
 import { Panel, StatusBadge } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
@@ -145,6 +146,7 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
               )}
             </div>
           </div>
+          <SubscribeReminder />
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>

@@ -1,3 +1,4 @@
+import { YouTubeSubscribe } from "@/components/portal/YouTubeSubscribe";
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
@@ -230,6 +231,7 @@ function VirtualClassroomPage() {
             <Panel
               title="Videos de las clases"
               description="Cada clase grabada se ve en nuestro canal de YouTube"
+              action={<YouTubeSubscribe />}
               flush
             >
               <ul className="divide-y">
