@@ -19,6 +19,7 @@ import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as InteligenciaArtificialRouteImport } from './routes/inteligencia-artificial'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AulaIndexRouteImport } from './routes/aula.index'
 import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
@@ -37,6 +38,7 @@ import { Route as DocenteComunicacionesRouteImport } from './routes/docente.comu
 import { Route as DocenteEstudiantesRouteImport } from './routes/docente.estudiantes'
 import { Route as InstitucionalIndexRouteImport } from './routes/institucional.index'
 import { Route as InstitucionalAccesosRouteImport } from './routes/institucional.accesos'
+import { Route as InstitucionalActividadRouteImport } from './routes/institucional.actividad'
 import { Route as InstitucionalCalificacionesRouteImport } from './routes/institucional.calificaciones'
 import { Route as InstitucionalCertificadosRouteImport } from './routes/institucional.certificados'
 import { Route as InstitucionalComunicacionesRouteImport } from './routes/institucional.comunicaciones'
@@ -110,6 +112,11 @@ const NosotrosRoute = NosotrosRouteImport.update({
 const PrivacidadRoute = PrivacidadRouteImport.update({
   id: '/privacidad',
   path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarRoute = RecuperarRouteImport.update({
+  id: '/recuperar',
+  path: '/recuperar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificarRoute = VerificarRouteImport.update({
@@ -200,6 +207,11 @@ const InstitucionalIndexRoute = InstitucionalIndexRouteImport.update({
 const InstitucionalAccesosRoute = InstitucionalAccesosRouteImport.update({
   id: '/accesos',
   path: '/accesos',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
+const InstitucionalActividadRoute = InstitucionalActividadRouteImport.update({
+  id: '/actividad',
+  path: '/actividad',
   getParentRoute: () => InstitucionalRoute,
 } as any)
 const InstitucionalCalificacionesRoute =
@@ -347,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recuperar': typeof RecuperarRoute
   '/verificar': typeof VerificarRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -360,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/docente/comunicaciones': typeof DocenteComunicacionesRoute
   '/docente/estudiantes': typeof DocenteEstudiantesRoute
   '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/actividad': typeof InstitucionalActividadRoute
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
@@ -398,6 +412,7 @@ export interface FileRoutesByTo {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recuperar': typeof RecuperarRoute
   '/verificar': typeof VerificarRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -411,6 +426,7 @@ export interface FileRoutesByTo {
   '/docente/comunicaciones': typeof DocenteComunicacionesRoute
   '/docente/estudiantes': typeof DocenteEstudiantesRoute
   '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/actividad': typeof InstitucionalActividadRoute
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
@@ -453,6 +469,7 @@ export interface FileRoutesById {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recuperar': typeof RecuperarRoute
   '/verificar': typeof VerificarRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -466,6 +483,7 @@ export interface FileRoutesById {
   '/docente/comunicaciones': typeof DocenteComunicacionesRoute
   '/docente/estudiantes': typeof DocenteEstudiantesRoute
   '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/actividad': typeof InstitucionalActividadRoute
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
@@ -509,6 +527,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recuperar'
     | '/verificar'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -522,6 +541,7 @@ export interface FileRouteTypes {
     | '/docente/comunicaciones'
     | '/docente/estudiantes'
     | '/institucional/accesos'
+    | '/institucional/actividad'
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
@@ -560,6 +580,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recuperar'
     | '/verificar'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -573,6 +594,7 @@ export interface FileRouteTypes {
     | '/docente/comunicaciones'
     | '/docente/estudiantes'
     | '/institucional/accesos'
+    | '/institucional/actividad'
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
@@ -614,6 +636,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recuperar'
     | '/verificar'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -627,6 +650,7 @@ export interface FileRouteTypes {
     | '/docente/comunicaciones'
     | '/docente/estudiantes'
     | '/institucional/accesos'
+    | '/institucional/actividad'
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
@@ -669,6 +693,7 @@ export interface RootRouteChildren {
   InteligenciaArtificialRoute: typeof InteligenciaArtificialRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  RecuperarRoute: typeof RecuperarRoute
   VerificarRoute: typeof VerificarRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
@@ -748,6 +773,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidad'
       fullPath: '/privacidad'
       preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar': {
+      id: '/recuperar'
+      path: '/recuperar'
+      fullPath: '/recuperar'
+      preLoaderRoute: typeof RecuperarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verificar': {
@@ -874,6 +906,13 @@ declare module '@tanstack/react-router' {
       path: '/accesos'
       fullPath: '/institucional/accesos'
       preLoaderRoute: typeof InstitucionalAccesosRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/actividad': {
+      id: '/institucional/actividad'
+      path: '/actividad'
+      fullPath: '/institucional/actividad'
+      preLoaderRoute: typeof InstitucionalActividadRouteImport
       parentRoute: typeof InstitucionalRoute
     }
     '/institucional/calificaciones': {
@@ -1102,6 +1141,7 @@ const DocenteRouteWithChildren =
 
 interface InstitucionalRouteChildren {
   InstitucionalAccesosRoute: typeof InstitucionalAccesosRoute
+  InstitucionalActividadRoute: typeof InstitucionalActividadRoute
   InstitucionalCalificacionesRoute: typeof InstitucionalCalificacionesRoute
   InstitucionalCertificadosRoute: typeof InstitucionalCertificadosRoute
   InstitucionalComunicacionesRoute: typeof InstitucionalComunicacionesRoute
@@ -1122,6 +1162,7 @@ interface InstitucionalRouteChildren {
 
 const InstitucionalRouteChildren: InstitucionalRouteChildren = {
   InstitucionalAccesosRoute: InstitucionalAccesosRoute,
+  InstitucionalActividadRoute: InstitucionalActividadRoute,
   InstitucionalCalificacionesRoute: InstitucionalCalificacionesRoute,
   InstitucionalCertificadosRoute: InstitucionalCertificadosRoute,
   InstitucionalComunicacionesRoute: InstitucionalComunicacionesRoute,
@@ -1155,6 +1196,7 @@ const rootRouteChildren: RootRouteChildren = {
   InteligenciaArtificialRoute: InteligenciaArtificialRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
+  RecuperarRoute: RecuperarRoute,
   VerificarRoute: VerificarRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,

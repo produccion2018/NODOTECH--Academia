@@ -37,6 +37,7 @@ import {
   getCourseTeacher,
   getStudent,
   submissionsForStudent,
+  activityForStudent,
   enrollmentEligibility,
 } from "@/data/academic-demo";
 import { courses, getCourse, getProgram } from "@/data/catalog";
@@ -62,6 +63,7 @@ function StudentRecordPage() {
   const own = certificates.filter((item) => item.studentId === student.id);
   const application = applications.find((item) => item.email === student.email);
   const eligibility = enrollmentEligibility(student.documentNumber);
+  const activity = activityForStudent(student.id);
   const available = courses.filter(
     (course) => !student.enrollments.some((item) => item.courseSlug === course.slug),
   );
@@ -227,6 +229,44 @@ function StudentRecordPage() {
                 Solicitar documentación
               </Button>
             )}
+          </Panel>
+          <Panel title="Actividad en la plataforma" flush>
+            <div className="px-5 py-4">
+              <DetailList
+                columns={2}
+                items={[
+                  {
+                    label: "Registro",
+                    value: activity?.registeredAt
+                      ? `${formatDate(activity.registeredAt.date)} · ${activity.registeredAt.time}`
+                      : "Sin registrarse",
+                  },
+                  {
+                    label: "Último ingreso",
+                    value: activity?.lastLogin
+                      ? `${formatDate(activity.lastLogin.date)} · ${activity.lastLogin.time}`
+                      : "Nunca",
+                  },
+                  { label: "Ingresos", value: activity?.loginCount ?? 0 },
+                  { label: "Videos abiertos", value: activity?.videoOpens ?? 0 },
+                ]}
+              />
+            </div>
+            {activity?.events.length ? (
+              <ul className="divide-y border-t">
+                {activity.events.slice(0, 7).map((event, index) => (
+                  <li
+                    key={`${event.date}-${event.time}-${index}`}
+                    className="flex gap-3 px-5 py-2.5 text-sm"
+                  >
+                    <span className="w-24 shrink-0 text-xs text-muted-foreground">
+                      {formatDate(event.date)} · {event.time}
+                    </span>
+                    <span className="min-w-0 flex-1">{event.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </Panel>
           <Panel title="Certificados" flush>
             {own.length ? (

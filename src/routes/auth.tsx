@@ -93,17 +93,12 @@ function AuthPage() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="login-password">Contraseña</Label>
-                      <button
-                        type="button"
+                      <Link
+                        to="/recuperar"
                         className="text-xs font-semibold text-teal hover:underline"
-                        onClick={() =>
-                          setNotice(
-                            "La recuperación de contraseña se habilitará cuando se conecte la plataforma.",
-                          )
-                        }
                       >
                         ¿Olvidaste tu contraseña?
-                      </button>
+                      </Link>
                     </div>
                     <Input
                       id="login-password"

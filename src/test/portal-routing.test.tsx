@@ -11,6 +11,7 @@ const extraPaths = [
   "/auth",
   "/inscribirme",
   "/verificar",
+  "/recuperar",
   "/aula/cursos/html-desde-cero",
   "/aula/cursos/html-desde-cero/clases/clase-1-1",
   "/docente/cursos/html-desde-cero",

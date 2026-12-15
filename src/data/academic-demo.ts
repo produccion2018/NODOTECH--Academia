@@ -1511,3 +1511,97 @@ export function daysUntil(from: string, to: string) {
   const ms = new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime();
   return Math.max(0, Math.round(ms / 86_400_000));
 }
+
+/* ------------------------------------------------------------------ */
+/* Actividad de estudiantes                                            */
+/* ------------------------------------------------------------------ */
+
+export type ActivityKind = "registro" | "ingreso" | "video" | "cuestionario" | "entrega";
+
+export type StudentEvent = {
+  kind: ActivityKind;
+  date: string;
+  time: string;
+  detail: string;
+};
+
+export type StudentActivity = {
+  studentId: string;
+  /** Fecha y hora en que creó su cuenta. Vacío si aún no activó la invitación. */
+  registeredAt?: { date: string; time: string };
+  lastLogin?: { date: string; time: string };
+  loginCount: number;
+  /** Veces que abrió un video de clase (el clic que lleva a YouTube). */
+  videoOpens: number;
+  quizzesTaken: number;
+  events: StudentEvent[];
+};
+
+function shiftDate(date: string, days: number) {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+const hours = ["07:42", "12:15", "18:30", "19:05", "20:48", "21:20", "22:10", "06:55"];
+
+function buildActivity(item: Student, index: number): StudentActivity {
+  if (item.status === "pendiente de activación") {
+    return { studentId: item.id, loginCount: 0, videoOpens: 0, quizzesTaken: 0, events: [] };
+  }
+  const lessons = item.enrollments.reduce((sum, entry) => sum + entry.completedLessons, 0);
+  const inactive = item.status === "inactivo";
+  const lastDate = inactive ? "2026-11-08" : shiftDate(DEMO_TODAY, -(index % 3));
+  const current =
+    item.enrollments.find((entry) => entry.status === "en curso") ?? item.enrollments[0];
+  const course = current ? getCourse(current.courseSlug) : undefined;
+  const watched = course ? flattenLessons(course).slice(0, current?.completedLessons ?? 0) : [];
+  const events: StudentEvent[] = [];
+  watched
+    .slice(-3)
+    .reverse()
+    .forEach(({ lesson }, step) => {
+      const date = shiftDate(lastDate, -step * 2);
+      events.push(
+        {
+          kind: "ingreso",
+          date,
+          time: hours[(index + step) % hours.length] ?? "19:00",
+          detail: "Ingresó al aula",
+        },
+        {
+          kind: "video",
+          date,
+          time: hours[(index + step + 1) % hours.length] ?? "19:10",
+          detail: `Abrió el video «${lesson.title}» en YouTube`,
+        },
+        {
+          kind: "cuestionario",
+          date,
+          time: hours[(index + step + 2) % hours.length] ?? "19:40",
+          detail: `Respondió el cuestionario de «${lesson.title}»`,
+        },
+      );
+    });
+  events.push({
+    kind: "registro",
+    date: item.joinedAt,
+    time: hours[index % hours.length] ?? "10:00",
+    detail: "Creó su cuenta desde la invitación",
+  });
+  return {
+    studentId: item.id,
+    registeredAt: { date: item.joinedAt, time: hours[index % hours.length] ?? "10:00" },
+    lastLogin: { date: lastDate, time: events[0]?.time ?? "19:00" },
+    loginCount: lessons * 2 + 3 + (index % 4),
+    videoOpens: lessons + (index % 3),
+    quizzesTaken: lessons,
+    events,
+  };
+}
+
+export const studentActivity: StudentActivity[] = students.map(buildActivity);
+
+export function activityForStudent(studentId: string) {
+  return studentActivity.find((item) => item.studentId === studentId);
+}

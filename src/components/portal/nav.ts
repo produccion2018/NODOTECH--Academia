@@ -1,4 +1,5 @@
 import {
+  Activity,
   Award,
   BarChart3,
   BookOpen,
@@ -71,6 +72,7 @@ export const adminNav: PortalNavGroup[] = [
     items: [
       { to: "/institucional/inscripciones", label: "Inscripciones", icon: FileText },
       { to: "/institucional/estudiantes", label: "Estudiantes", icon: GraduationCap },
+      { to: "/institucional/actividad", label: "Actividad de estudiantes", icon: Activity },
       { to: "/institucional/accesos", label: "Accesos e invitaciones", icon: KeyRound },
       { to: "/institucional/docentes", label: "Docentes", icon: UserSquare2 },
     ],
