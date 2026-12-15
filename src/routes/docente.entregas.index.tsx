@@ -23,7 +23,7 @@ import {
   PortalHeader,
   StatusBadge,
 } from "@/components/portal/PortalUi";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import { formatDate, formatGrade, type SubmissionStatus } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/docente/entregas/")({
@@ -41,7 +41,7 @@ const groups: Record<Filter, SubmissionStatus[]> = {
 };
 
 function TeacherSubmissionsPage() {
-  const { reviews, courses } = getTeacherContext();
+  const { reviews, courses } = useTeachingContext();
   const [filter, setFilter] = useState<Filter>("por corregir");
   const [course, setCourse] = useState("todos");
   const scoped = reviews.filter((item) => course === "todos" || item.course.slug === course);

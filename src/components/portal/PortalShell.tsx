@@ -80,11 +80,14 @@ export function PortalShell({
   space,
   groups,
   user,
+  toolbar,
   children,
 }: {
   space: string;
   groups: PortalNavGroup[];
   user: { name: string; role: string };
+  /** Controles opcionales en la barra superior, por ejemplo el selector de integrante. */
+  toolbar?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -138,7 +141,8 @@ export function PortalShell({
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur-xl sm:px-6">
           <SidebarTrigger className="text-primary md:hidden" />
           <span className="text-sm font-semibold text-primary md:hidden">{space}</span>
-          <span className="ml-auto rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[0.7rem] font-semibold text-graphite">
+          <div className="ml-auto flex items-center gap-3">{toolbar}</div>
+          <span className="hidden rounded-full sm:inline border border-gold/40 bg-gold/10 px-3 py-1 text-[0.7rem] font-semibold text-graphite">
             Vista de demostración · datos ficticios
           </span>
         </header>

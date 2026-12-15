@@ -22,6 +22,8 @@ export type Teacher = {
   email: string;
   status: "activo" | "sin asignación";
   courseSlugs: string[];
+  /** Integrante del equipo que graba con este avatar y responde por sus cursos. */
+  adminId?: string;
 };
 
 const categoryTeacher: Record<string, string> = {
@@ -41,6 +43,16 @@ function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-");
 }
 
+/** Responsable de cada avatar dentro del equipo administrativo. */
+const avatarOwner: Record<string, string> = {
+  mauro: "mauro-pinto",
+  daniel: "mauro-pinto",
+  camila: "laura-cano",
+  sofia: "laura-cano",
+  santiago: "hugo-cubillos",
+  gabriel: "hugo-cubillos",
+};
+
 export const teachers: Teacher[] = virtualTeachers.map((teacher) => {
   const id = slugify(teacher.name);
   const courseSlugs = courses
@@ -54,6 +66,7 @@ export const teachers: Teacher[] = virtualTeachers.map((teacher) => {
     email: `${id}@docentes.nodotech.demo`,
     status: courseSlugs.length ? "activo" : "sin asignación",
     courseSlugs,
+    ...(avatarOwner[id] ? { adminId: avatarOwner[id] } : {}),
   };
 });
 
@@ -86,6 +99,8 @@ export type Student = {
   phone: string;
   documentType: "CC" | "TI" | "CE";
   documentNumber: string;
+  /** Lugar de expedición del documento, tal como figura en la cédula. */
+  documentIssuePlace: string;
   birthDate: string;
   neighborhood: string;
   municipality: string;
@@ -118,6 +133,7 @@ export const students: Student[] = [
     phone: "300 000 0101",
     documentType: "CC",
     documentNumber: "1.047.000.101",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "2001-04-12",
     neighborhood: "Manga",
     status: "activo",
@@ -126,22 +142,16 @@ export const students: Student[] = [
     programSlug: "desarrollo-full-stack-ia",
     enrollments: [
       {
-        courseSlug: "html-desde-cero",
-        completedLessons: 4,
-        status: "en curso",
-        startedAt: "2026-10-06",
-      },
-      {
-        courseSlug: "javascript-desde-cero",
-        completedLessons: 1,
-        status: "en curso",
-        startedAt: "2026-11-17",
-      },
-      {
         courseSlug: "chatgpt-desde-cero",
         completedLessons: 6,
         status: "finalizado",
         startedAt: "2026-09-08",
+      },
+      {
+        courseSlug: "html-desde-cero",
+        completedLessons: 4,
+        status: "en curso",
+        startedAt: "2026-10-06",
       },
     ],
   }),
@@ -149,6 +159,7 @@ export const students: Student[] = [
     phone: "300 000 0102",
     documentType: "CC",
     documentNumber: "1.047.000.102",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "1998-08-30",
     neighborhood: "El Bosque",
     status: "activo",
@@ -160,7 +171,7 @@ export const students: Student[] = [
         courseSlug: "html-desde-cero",
         completedLessons: 6,
         status: "finalizado",
-        startedAt: "2026-10-06",
+        startedAt: "2026-09-15",
       },
       {
         courseSlug: "javascript-desde-cero",
@@ -174,18 +185,13 @@ export const students: Student[] = [
     phone: "300 000 0103",
     documentType: "CC",
     documentNumber: "1.047.000.103",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "2003-01-19",
     neighborhood: "Crespo",
     status: "activo",
     documentation: "en revisión",
     joinedAt: "2026-10-01",
     enrollments: [
-      {
-        courseSlug: "html-desde-cero",
-        completedLessons: 2,
-        status: "en curso",
-        startedAt: "2026-10-06",
-      },
       {
         courseSlug: "excel-basico",
         completedLessons: 5,
@@ -198,6 +204,7 @@ export const students: Student[] = [
     phone: "300 000 0104",
     documentType: "TI",
     documentNumber: "1.043.000.104",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "2008-06-02",
     neighborhood: "Olaya Herrera",
     status: "activo",
@@ -206,15 +213,9 @@ export const students: Student[] = [
     enrollments: [
       {
         courseSlug: "html-desde-cero",
-        completedLessons: 1,
+        completedLessons: 2,
         status: "en curso",
         startedAt: "2026-10-06",
-      },
-      {
-        courseSlug: "react-fundamentos",
-        completedLessons: 0,
-        status: "por iniciar",
-        startedAt: "2027-01-12",
       },
     ],
   }),
@@ -222,6 +223,7 @@ export const students: Student[] = [
     phone: "300 000 0105",
     documentType: "CC",
     documentNumber: "1.047.000.105",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "1995-11-21",
     neighborhood: "Bocagrande",
     status: "activo",
@@ -235,18 +237,13 @@ export const students: Student[] = [
         status: "en curso",
         startedAt: "2026-09-21",
       },
-      {
-        courseSlug: "contenido-para-redes",
-        completedLessons: 2,
-        status: "en curso",
-        startedAt: "2026-11-03",
-      },
     ],
   }),
   student("est-006", "Camilo Ruiz", {
     phone: "300 000 0106",
     documentType: "CC",
     documentNumber: "1.047.000.106",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "2000-02-14",
     neighborhood: "Torices",
     status: "activo",
@@ -254,16 +251,16 @@ export const students: Student[] = [
     joinedAt: "2026-09-15",
     enrollments: [
       {
-        courseSlug: "javascript-desde-cero",
-        completedLessons: 2,
-        status: "en curso",
-        startedAt: "2026-11-17",
-      },
-      {
         courseSlug: "sql-desde-cero",
         completedLessons: 6,
         status: "finalizado",
         startedAt: "2026-09-22",
+      },
+      {
+        courseSlug: "javascript-desde-cero",
+        completedLessons: 2,
+        status: "en curso",
+        startedAt: "2026-11-17",
       },
     ],
   }),
@@ -271,6 +268,7 @@ export const students: Student[] = [
     phone: "300 000 0107",
     documentType: "CC",
     documentNumber: "1.047.000.107",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "1999-07-07",
     neighborhood: "San Fernando",
     status: "activo",
@@ -290,6 +288,7 @@ export const students: Student[] = [
     phone: "300 000 0108",
     documentType: "CC",
     documentNumber: "1.047.000.108",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "1997-03-25",
     neighborhood: "Pie de la Popa",
     status: "inactivo",
@@ -308,8 +307,9 @@ export const students: Student[] = [
     phone: "300 000 0109",
     documentType: "CC",
     documentNumber: "1.047.000.109",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "2002-12-01",
-    neighborhood: "Turbaco",
+    neighborhood: "Pasacaballos",
     status: "pendiente de activación",
     documentation: "completa",
     joinedAt: "2026-12-10",
@@ -325,8 +325,9 @@ export const students: Student[] = [
   }),
   student("est-010", "Kevin Salgado", {
     phone: "300 000 0110",
-    documentType: "CE",
-    documentNumber: "E-000110",
+    documentType: "CC",
+    documentNumber: "1.047.000.110",
+    documentIssuePlace: "Cartagena de Indias",
     birthDate: "1996-05-18",
     neighborhood: "Nelson Mandela",
     status: "pendiente de activación",
@@ -410,116 +411,58 @@ export function studentAverageProgress(item: Student) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Clases en vivo                                                      */
+/* Clases grabadas (asincrónicas)                                      */
 /* ------------------------------------------------------------------ */
 
-export type LiveSession = {
-  id: string;
-  courseSlug: string;
-  lessonId: string;
-  date: string;
-  start: string;
-  end: string;
-  recorded: boolean;
-};
+/**
+ * Las clases son asincrónicas: cada una es un video grabado por el avatar del docente
+ * que se publica en una fecha. Antes de esa fecha la clase figura como “próxima”.
+ */
+export type ClassRelease = { id: string; courseSlug: string; lessonId: string; date: string };
 
-export const liveSessions: LiveSession[] = [
+export const classReleases: ClassRelease[] = [
+  { id: "pub-01", courseSlug: "html-desde-cero", lessonId: "clase-2-2", date: "2026-12-10" },
+  { id: "pub-02", courseSlug: "html-desde-cero", lessonId: "clase-2-3", date: "2026-12-17" },
+  { id: "pub-03", courseSlug: "javascript-desde-cero", lessonId: "clase-1-3", date: "2026-12-09" },
+  { id: "pub-04", courseSlug: "javascript-desde-cero", lessonId: "clase-2-1", date: "2026-12-16" },
+  { id: "pub-05", courseSlug: "javascript-desde-cero", lessonId: "clase-2-2", date: "2026-12-23" },
+  { id: "pub-06", courseSlug: "excel-basico", lessonId: "clase-2-3", date: "2026-12-18" },
   {
-    id: "ses-01",
-    courseSlug: "html-desde-cero",
-    lessonId: "clase-2-2",
-    date: "2026-12-10",
-    start: "18:00",
-    end: "19:30",
-    recorded: true,
-  },
-  {
-    id: "ses-02",
-    courseSlug: "html-desde-cero",
-    lessonId: "clase-2-3",
-    date: "2026-12-17",
-    start: "18:00",
-    end: "19:30",
-    recorded: false,
-  },
-  {
-    id: "ses-03",
-    courseSlug: "javascript-desde-cero",
-    lessonId: "clase-1-1",
-    date: "2026-12-09",
-    start: "18:00",
-    end: "19:30",
-    recorded: true,
-  },
-  {
-    id: "ses-04",
-    courseSlug: "javascript-desde-cero",
-    lessonId: "clase-1-2",
-    date: "2026-12-16",
-    start: "18:00",
-    end: "19:30",
-    recorded: false,
-  },
-  {
-    id: "ses-05",
-    courseSlug: "javascript-desde-cero",
-    lessonId: "clase-1-3",
-    date: "2026-12-23",
-    start: "18:00",
-    end: "19:30",
-    recorded: false,
-  },
-  {
-    id: "ses-06",
-    courseSlug: "excel-basico",
-    lessonId: "clase-2-3",
-    date: "2026-12-18",
-    start: "17:00",
-    end: "18:30",
-    recorded: false,
-  },
-  {
-    id: "ses-07",
+    id: "pub-07",
     courseSlug: "marketing-digital-fundamentos",
     lessonId: "clase-2-3",
     date: "2026-12-16",
-    start: "19:00",
-    end: "20:30",
-    recorded: false,
   },
   {
-    id: "ses-08",
-    courseSlug: "contenido-para-redes",
-    lessonId: "clase-1-3",
-    date: "2026-12-19",
-    start: "10:00",
-    end: "11:30",
-    recorded: false,
-  },
-  {
-    id: "ses-09",
+    id: "pub-08",
     courseSlug: "ciberseguridad-desde-cero",
-    lessonId: "clase-2-1",
+    lessonId: "clase-2-2",
     date: "2026-12-17",
-    start: "19:00",
-    end: "20:30",
-    recorded: false,
   },
-  {
-    id: "ses-10",
-    courseSlug: "react-fundamentos",
-    lessonId: "clase-1-1",
-    date: "2027-01-12",
-    start: "18:00",
-    end: "19:30",
-    recorded: false,
-  },
+  { id: "pub-09", courseSlug: "react-fundamentos", lessonId: "clase-1-3", date: "2026-12-11" },
+  { id: "pub-10", courseSlug: "introduccion-ux-ui", lessonId: "clase-1-1", date: "2027-01-12" },
 ];
 
-export function upcomingSessions(courseSlugs: string[]) {
-  return liveSessions
-    .filter((session) => courseSlugs.includes(session.courseSlug) && session.date >= DEMO_TODAY)
-    .sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`));
+export function isReleased(release: ClassRelease) {
+  return release.date <= DEMO_TODAY;
+}
+
+export function upcomingReleases(courseSlugs: string[]) {
+  return classReleases
+    .filter((release) => courseSlugs.includes(release.courseSlug) && !isReleased(release))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function recentReleases(courseSlugs: string[]) {
+  return classReleases
+    .filter((release) => courseSlugs.includes(release.courseSlug) && isReleased(release))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function releaseFor(courseSlug: string, lessonId: string) {
+  return classReleases.find(
+    (release) => release.courseSlug === courseSlug && release.lessonId === lessonId,
+  );
 }
 
 export function findLesson(courseSlug: string, lessonId: string) {
@@ -764,6 +707,7 @@ export type Application = {
   phone: string;
   documentType: "CC" | "TI" | "CE";
   documentNumber: string;
+  documentIssuePlace: string;
   neighborhood: string;
   itemType: "program" | "course";
   itemSlug: string;
@@ -778,12 +722,49 @@ export type Application = {
 
 export const applications: Application[] = [
   {
+    id: "SOL-1044",
+    name: "Felipe Arango",
+    email: "felipe.arango@correo.demo",
+    phone: "300 000 0208",
+    documentType: "CC",
+    documentNumber: "1.020.000.208",
+    documentIssuePlace: "Bogotá D. C.",
+    neighborhood: "Bocagrande",
+    itemType: "course",
+    itemSlug: "sql-desde-cero",
+    knowledgeLevel: "Básico",
+    availability: "Noche",
+    motivation: "Me mudé hace poco y quiero aprender consultas para mi trabajo.",
+    residenceDocument: false,
+    status: "nueva",
+    createdAt: "2026-12-15",
+  },
+  {
+    id: "SOL-1043",
+    name: "Andrés Herrera",
+    email: "andres.herrera@correo.demo",
+    phone: "300 000 0102",
+    documentType: "CC",
+    documentNumber: "1.047.000.102",
+    documentIssuePlace: "Cartagena de Indias",
+    neighborhood: "El Bosque",
+    itemType: "course",
+    itemSlug: "excel-basico",
+    knowledgeLevel: "Básico",
+    availability: "Noche",
+    motivation: "Quiero complementar lo que estoy aprendiendo.",
+    residenceDocument: true,
+    status: "nueva",
+    createdAt: "2026-12-15",
+  },
+  {
     id: "SOL-1042",
     name: "Natalia Ramos",
     email: "natalia.ramos@correo.demo",
     phone: "300 000 0201",
     documentType: "CC",
     documentNumber: "1.047.000.201",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Getsemaní",
     itemType: "program",
     itemSlug: "desarrollo-full-stack-ia",
@@ -801,6 +782,7 @@ export const applications: Application[] = [
     phone: "300 000 0202",
     documentType: "CC",
     documentNumber: "1.047.000.202",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "La Boquilla",
     itemType: "course",
     itemSlug: "excel-basico",
@@ -818,6 +800,7 @@ export const applications: Application[] = [
     phone: "300 000 0203",
     documentType: "TI",
     documentNumber: "1.043.000.203",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Chiquinquirá",
     itemType: "course",
     itemSlug: "introduccion-ux-ui",
@@ -836,6 +819,7 @@ export const applications: Application[] = [
     phone: "300 000 0110",
     documentType: "CE",
     documentNumber: "E-000110",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Nelson Mandela",
     itemType: "course",
     itemSlug: "automatizacion-sin-codigo",
@@ -854,6 +838,7 @@ export const applications: Application[] = [
     phone: "300 000 0109",
     documentType: "CC",
     documentNumber: "1.047.000.109",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Turbaco",
     itemType: "program",
     itemSlug: "diseno-ux-ui",
@@ -872,6 +857,7 @@ export const applications: Application[] = [
     phone: "300 000 0205",
     documentType: "CC",
     documentNumber: "1.047.000.205",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Bazurto",
     itemType: "program",
     itemSlug: "marketing-digital",
@@ -889,6 +875,7 @@ export const applications: Application[] = [
     phone: "300 000 0206",
     documentType: "CC",
     documentNumber: "1.047.000.206",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Barrio Chino",
     itemType: "course",
     itemSlug: "chatgpt-desde-cero",
@@ -906,6 +893,7 @@ export const applications: Application[] = [
     phone: "300 000 0207",
     documentType: "CC",
     documentNumber: "80.000.207",
+    documentIssuePlace: "Barranquilla",
     neighborhood: "Barranquilla",
     itemType: "program",
     itemSlug: "ciberseguridad-seguridad-informatica",
@@ -924,6 +912,7 @@ export const applications: Application[] = [
     phone: "300 000 0107",
     documentType: "CC",
     documentNumber: "1.047.000.107",
+    documentIssuePlace: "Cartagena de Indias",
     neighborhood: "San Fernando",
     itemType: "program",
     itemSlug: "ciberseguridad-seguridad-informatica",
@@ -1030,15 +1019,15 @@ export const announcements: Announcement[] = [
   {
     id: "av-1",
     title: "Receso académico de fin de año",
-    body: "Las clases en vivo se suspenden del 24 de diciembre al 6 de enero. Las clases grabadas y los materiales seguirán disponibles en el aula.",
+    body: "No se publican clases nuevas del 24 de diciembre al 6 de enero ni vencen entregas en esas fechas. Las clases ya publicadas y los materiales siguen disponibles en el aula.",
     author: "Dirección académica",
     audience: "institucional",
     date: "2026-12-14",
   },
   {
     id: "av-2",
-    title: "Clase del miércoles: traer el formulario de la actividad anterior",
-    body: "Vamos a revisar en vivo la validación de formularios. Ten a mano tu entrega de la clase de listas y tablas.",
+    title: "Nueva clase el jueves: validación de formularios",
+    body: "La clase se publica en el canal de YouTube el jueves. Ten a mano tu entrega de la clase de listas y tablas para seguir el ejemplo.",
     author: "Mauro",
     audience: "curso",
     courseSlug: "html-desde-cero",
@@ -1097,7 +1086,7 @@ export const inboxMessages: InboxMessage[] = [
     from: "Natalia Ramos",
     email: "natalia.ramos@correo.demo",
     subject: "Horarios del programa Full Stack",
-    body: "Hola, quisiera saber si las clases en vivo quedan grabadas, porque trabajo hasta las 7 p. m.",
+    body: "Hola, quisiera saber si las clases tienen horario fijo, porque trabajo hasta las 7 p. m.",
     date: "2026-12-14",
     read: false,
     channel: "contacto",
@@ -1235,4 +1224,253 @@ export function initials(name: string) {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+}
+
+/* ------------------------------------------------------------------ */
+/* Equipo administrativo                                               */
+/* ------------------------------------------------------------------ */
+
+export type Admin = {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  twoFactor: boolean;
+  lastAccess: string;
+};
+
+/** Integrantes con acceso al portal institucional. Cada uno responde por los avatares que graba. */
+export const admins: Admin[] = [
+  {
+    id: "mauro-pinto",
+    name: "Mauro Pinto",
+    role: "Fundador y dirección académica",
+    email: "mauro@nodotech.demo",
+    twoFactor: true,
+    lastAccess: "2026-12-15",
+  },
+  {
+    id: "laura-cano",
+    name: "Laura Alejandra Cano",
+    role: "Coordinación académica",
+    email: "laura@nodotech.demo",
+    twoFactor: true,
+    lastAccess: "2026-12-14",
+  },
+  {
+    id: "hugo-cubillos",
+    name: "Hugo Cubillos",
+    role: "Coordinación académica",
+    email: "hugo@nodotech.demo",
+    twoFactor: false,
+    lastAccess: "2026-12-12",
+  },
+];
+
+export const demoAdminId = "mauro-pinto";
+
+export function getAdmin(id: string) {
+  return admins.find((admin) => admin.id === id);
+}
+
+export function avatarsForAdmin(adminId: string) {
+  return teachers.filter((teacher) => teacher.adminId === adminId);
+}
+
+export type ActivityEntry = {
+  id: string;
+  adminId: string;
+  action: string;
+  target: string;
+  date: string;
+  time: string;
+};
+
+/** Registro compartido: cada integrante ve lo que hacen los demás. */
+export const activityLog: ActivityEntry[] = [
+  {
+    id: "log-1",
+    adminId: "mauro-pinto",
+    action: "Aprobó la inscripción de",
+    target: "Paula Rodríguez",
+    date: "2026-12-15",
+    time: "09:12",
+  },
+  {
+    id: "log-2",
+    adminId: "laura-cano",
+    action: "Publicó la clase",
+    target: "Métricas útiles · Marketing digital",
+    date: "2026-12-15",
+    time: "08:40",
+  },
+  {
+    id: "log-3",
+    adminId: "mauro-pinto",
+    action: "Calificó 4 entregas de",
+    target: "JavaScript desde cero",
+    date: "2026-12-14",
+    time: "19:05",
+  },
+  {
+    id: "log-4",
+    adminId: "hugo-cubillos",
+    action: "Solicitó documentación a",
+    target: "Isabela Torres",
+    date: "2026-12-14",
+    time: "16:22",
+  },
+  {
+    id: "log-5",
+    adminId: "laura-cano",
+    action: "Cargó el temario de",
+    target: "Contenido para redes sociales",
+    date: "2026-12-13",
+    time: "11:30",
+  },
+  {
+    id: "log-6",
+    adminId: "hugo-cubillos",
+    action: "Rechazó la inscripción de",
+    target: "Ricardo Peña (cédula expedida en Barranquilla)",
+    date: "2026-12-12",
+    time: "10:02",
+  },
+  {
+    id: "log-7",
+    adminId: "mauro-pinto",
+    action: "Envió la invitación de acceso a",
+    target: "Kevin Salgado",
+    date: "2026-12-12",
+    time: "09:47",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Ciudades y reglas académicas                                        */
+/* ------------------------------------------------------------------ */
+
+export type City = {
+  id: string;
+  name: string;
+  department: string;
+  active: boolean;
+  since?: string;
+};
+
+/** Ciudades donde se aceptan inscripciones. En el primer cuatrimestre solo Cartagena. */
+export const cities: City[] = [
+  {
+    id: "cartagena",
+    name: "Cartagena de Indias",
+    department: "Bolívar",
+    active: true,
+    since: "2026-09-01",
+  },
+  { id: "medellin", name: "Medellín", department: "Antioquia", active: false },
+  { id: "bogota", name: "Bogotá D. C.", department: "Bogotá D. C.", active: false },
+  { id: "barranquilla", name: "Barranquilla", department: "Atlántico", active: false },
+  { id: "cali", name: "Cali", department: "Valle del Cauca", active: false },
+];
+
+export const activeCities = cities.filter((city) => city.active);
+
+export function isCityEnabled(name: string) {
+  return activeCities.some((city) => city.name.toLowerCase() === name.trim().toLowerCase());
+}
+
+export const academicRules = {
+  oneActiveCoursePerDocument: true,
+  lateSubmissionsAccepted: false,
+  resubmissionsAllowed: 1,
+  passingGrade: 3,
+  certificateRequires:
+    "Todas las clases vistas, actividades y evaluaciones aprobadas y proyecto integrador aprobado",
+};
+
+/**
+ * Regla de cupos: una misma cédula solo puede tener un curso o programa activo a la vez.
+ * Cuando finaliza el curso actual puede inscribirse en otro.
+ */
+export function enrollmentEligibility(documentNumber: string) {
+  const owner = students.find((item) => item.documentNumber === documentNumber);
+  const active = owner?.enrollments.find(
+    (item) => item.status === "en curso" || item.status === "por iniciar",
+  );
+  return active
+    ? {
+        eligible: false,
+        reason: `Ya tiene un curso activo: ${getCourse(active.courseSlug)?.title ?? active.courseSlug}`,
+        studentId: owner?.id,
+      }
+    : {
+        eligible: true,
+        reason: owner
+          ? "Sin cursos activos (puede iniciar uno nuevo)"
+          : "Sin inscripciones previas",
+        studentId: owner?.id,
+      };
+}
+
+/* ------------------------------------------------------------------ */
+/* Videos en YouTube y diapositivas                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Canal donde se publican las clases grabadas. Reemplazar por la dirección real del canal
+ * de NODOTECH; cada clase puede tener además su propio enlace de video.
+ */
+export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/";
+
+export function lessonVideoUrl(_courseSlug: string, _lessonId: string) {
+  return YOUTUBE_CHANNEL_URL;
+}
+
+export type Slide = {
+  kind: "portada" | "concepto" | "ejemplo" | "practica";
+  title: string;
+  body?: string[];
+  code?: string;
+};
+
+const codeExamples: Record<string, string[]> = {
+  "html-desde-cero": [
+    `<main>\n  <h1>Mi primera página</h1>\n  <p>Hola, Cartagena.</p>\n</main>`,
+    `<form>\n  <label for="correo">Correo</label>\n  <input id="correo" type="email" required>\n  <button>Enviar</button>\n</form>`,
+  ],
+  "javascript-desde-cero": [
+    `let edad = 18;\nif (edad >= 18) {\n  console.log("Puedes inscribirte");\n}`,
+    `function saludar(nombre) {\n  return "Hola, " + nombre;\n}\n\nsaludar("Laura");`,
+  ],
+  "react-fundamentos": [
+    `function Saludo({ nombre }) {\n  return <h1>Hola, {nombre}</h1>;\n}`,
+    `const [total, setTotal] = useState(0);`,
+  ],
+  "sql-desde-cero": [
+    `SELECT nombre, barrio\nFROM estudiantes\nWHERE ciudad = 'Cartagena';`,
+    `SELECT barrio, COUNT(*)\nFROM estudiantes\nGROUP BY barrio;`,
+  ],
+  "excel-basico": [`=SUMA(B2:B20)`, `=SI(C2>=3; "Aprobado"; "Pendiente")`],
+};
+
+/** Diapositivas didácticas de una clase: portada, concepto, ejemplo y práctica. */
+export function slidesForLesson(course: Course, lesson: Lesson, moduleIndex: number): Slide[] {
+  const sentences = lesson.content
+    .split(". ")
+    .map((item) => item.replace(/\.$/, ""))
+    .filter(Boolean);
+  const examples = codeExamples[course.slug];
+  const code = examples?.[moduleIndex % examples.length];
+  return [
+    { kind: "portada", title: lesson.title, body: [course.title, `Módulo ${moduleIndex + 1}`] },
+    { kind: "concepto", title: "¿Qué vas a aprender?", body: sentences.slice(0, 3) },
+    code
+      ? { kind: "ejemplo", title: "Veámoslo en un ejemplo", code }
+      : {
+          kind: "ejemplo",
+          title: "Ejemplo aplicado",
+          body: [sentences[3] ?? course.summary, `Habilidades: ${course.skills.join(", ")}`],
+        },
+    { kind: "practica", title: "Ahora practica", body: [lesson.activity] },
+  ];
 }

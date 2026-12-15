@@ -8,7 +8,6 @@ import {
   Download,
   FileText,
   PlayCircle,
-  Radio,
   Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CourseOutline } from "@/components/portal/CourseOutline";
+import { SlideViewer } from "@/components/portal/SlideViewer";
 import { Panel, StatusBadge } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
 import { getStudentContext } from "@/components/portal/student-context";
@@ -25,7 +25,11 @@ import {
   flattenLessons,
   formatDate,
   formatGrade,
-  liveSessions,
+  getCourseTeacher,
+  isReleased,
+  lessonVideoUrl,
+  releaseFor,
+  slidesForLesson,
 } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/aula/cursos/$slug/clases/$lessonId")({
@@ -63,9 +67,10 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
   const next = flat[index + 1]?.lesson;
   const completed = new Set([...baseCompleted, ...extraDone]);
   const isDone = completed.has(lesson.id);
-  const session = liveSessions.find(
-    (entry) => entry.courseSlug === slug && entry.lessonId === lessonId,
-  );
+  const release = releaseFor(slug, lessonId);
+  const pendingRelease = release && !isReleased(release) ? release : undefined;
+  const teacher = getCourseTeacher(slug);
+  const slides = slidesForLesson(course, lesson, moduleIndex);
   const submission = submissions.find((entry) => entry.assessmentId === `${slug}--act-${lessonId}`);
 
   function toggleDone() {
@@ -96,29 +101,39 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
         <div className="min-w-0">
           <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-primary text-primary-foreground">
             <div className="hero-grid absolute inset-0 opacity-50" aria-hidden="true" />
-            <div className="relative px-6 text-center">
-              {session && !session.recorded && !isDone ? (
+            <div className="relative flex flex-col items-center px-6 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-foreground/10 font-heading text-xl font-extrabold text-gold">
+                {teacher?.initials ?? "NT"}
+              </span>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.17em] text-primary-foreground/60">
+                Clase grabada con el avatar de {teacher?.name ?? "NODOTECH"}
+              </p>
+              {pendingRelease ? (
                 <>
-                  <Radio className="mx-auto h-10 w-10 text-gold" />
                   <p className="mt-3 font-heading text-lg font-bold">
-                    Clase en vivo · {formatDate(session.date, true)}
+                    Se publica el {formatDate(pendingRelease.date, true)}
                   </p>
                   <p className="mt-1 text-sm text-primary-foreground/70">
-                    De {session.start} a {session.end}. La grabación quedará disponible aquí al
-                    finalizar.
+                    Mientras tanto puedes repasar las diapositivas.
                   </p>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => notifyPreview("Reproductor de video")}
-                  className="group"
-                >
-                  <PlayCircle className="mx-auto h-14 w-14 text-primary-foreground/90 transition group-hover:text-gold" />
-                  <p className="mt-3 text-sm text-primary-foreground/70">
-                    Video de la clase · {lesson.duration}
+                <>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="mt-5 bg-teal text-accent-foreground hover:bg-teal/90"
+                  >
+                    <a href={lessonVideoUrl(slug, lesson.id)} target="_blank" rel="noreferrer">
+                      <PlayCircle className="h-5 w-5" />
+                      Ver la clase en YouTube
+                    </a>
+                  </Button>
+                  <p className="mt-3 text-xs text-primary-foreground/60">
+                    Se abre en nuestro canal · {lesson.duration}. Al terminar, vuelve y marca la
+                    clase como completada.
                   </p>
-                </button>
+                </>
               )}
             </div>
           </div>
@@ -148,12 +163,16 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
             </Button>
           </div>
 
-          <Tabs defaultValue="contenido" className="mt-6">
-            <TabsList className="bg-mist">
-              <TabsTrigger value="contenido">Contenido</TabsTrigger>
+          <Tabs defaultValue="diapositivas" className="mt-6">
+            <TabsList className="h-auto flex-wrap justify-start bg-mist">
+              <TabsTrigger value="diapositivas">Diapositivas</TabsTrigger>
+              <TabsTrigger value="contenido">Resumen</TabsTrigger>
               <TabsTrigger value="actividad">Actividad</TabsTrigger>
               <TabsTrigger value="materiales">Materiales</TabsTrigger>
             </TabsList>
+            <TabsContent value="diapositivas" className="mt-5">
+              <SlideViewer slides={slides} />
+            </TabsContent>
             <TabsContent value="contenido" className="mt-5">
               <div className="rounded-2xl border bg-card p-6">
                 <p className="text-base leading-8 text-foreground/90">{lesson.content}</p>

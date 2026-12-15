@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { PersonAvatar, PortalHeader, StatusBadge } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
-import { getStudentsForCourse, teachers } from "@/data/academic-demo";
+import { getAdmin, getStudentsForCourse, teachers } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/institucional/docentes/")({
   head: () => ({ meta: [{ title: "Docentes | Portal institucional" }] }),
@@ -22,8 +22,8 @@ function TeachersPage() {
     <>
       <PortalHeader
         eyebrow="Comunidad"
-        title="Docentes"
-        description="Equipo docente por área temática, con sus cursos asignados y estudiantes a cargo."
+        title="Docentes (avatares)"
+        description="Avatares que dictan las clases grabadas, quién del equipo los graba y los cursos a su cargo."
         actions={
           <Button variant="outline" onClick={() => notifyPreview("Registro de docente")}>
             Registrar docente
@@ -36,6 +36,7 @@ function TeachersPage() {
             <TableRow className="bg-mist/60 hover:bg-mist/60">
               <TableHead>Docente</TableHead>
               <TableHead className="hidden md:table-cell">Especialidad</TableHead>
+              <TableHead className="hidden sm:table-cell">Lo graba</TableHead>
               <TableHead className="hidden sm:table-cell">Cursos</TableHead>
               <TableHead className="hidden lg:table-cell">Estudiantes</TableHead>
               <TableHead>Estado</TableHead>
@@ -62,6 +63,9 @@ function TeachersPage() {
                 <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
                   {teacher.specialty}
                 </TableCell>
+                <TableCell className="hidden text-sm sm:table-cell">
+                  {(teacher.adminId && getAdmin(teacher.adminId)?.name) ?? "Sin asignar"}
+                </TableCell>
                 <TableCell className="hidden tabular-nums sm:table-cell">
                   {teacher.courseSlugs.length}
                 </TableCell>
@@ -83,8 +87,8 @@ function TeachersPage() {
         </Table>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Los perfiles corresponden a los profesores virtuales presentados en el sitio. Se
-        reemplazarán por el equipo docente real al conectar la plataforma.
+        Los perfiles son los profesores virtuales presentados en el sitio. Cada uno lo graba un
+        integrante del equipo, que califica y acompaña los cursos de ese avatar.
       </p>
     </>
   );

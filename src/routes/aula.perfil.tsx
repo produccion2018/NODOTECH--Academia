@@ -180,7 +180,7 @@ function StudentProfilePage() {
             <ul className="space-y-4">
               {(
                 [
-                  ["classes", "Recordatorios de clases en vivo"],
+                  ["classes", "Aviso cuando se publica una clase nueva"],
                   ["grades", "Avisos de nuevas calificaciones"],
                   ["news", "Novedades y nuevos cursos"],
                 ] as const

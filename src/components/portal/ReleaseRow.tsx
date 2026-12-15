@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
-import { findLesson, formatDate, getCourseTeacher, liveSessions } from "@/data/academic-demo";
+import {
+  classReleases,
+  findLesson,
+  formatDate,
+  getCourseTeacher,
+  isReleased,
+} from "@/data/academic-demo";
 import { getCourse } from "@/data/catalog";
 
-/** Fila de agenda para una clase en vivo o grabada. */
-export function SessionRow({ sessionId, action }: { sessionId: string; action?: ReactNode }) {
-  const session = liveSessions.find((item) => item.id === sessionId);
-  if (!session) return null;
-  const lesson = findLesson(session.courseSlug, session.lessonId);
-  const course = getCourse(session.courseSlug);
-  const [weekday = "", day = "", month = ""] = formatDate(session.date, true).split(" ");
+/** Fila de calendario para una clase grabada: ya publicada o con fecha de publicación. */
+export function ReleaseRow({ releaseId, action }: { releaseId: string; action?: ReactNode }) {
+  const release = classReleases.find((item) => item.id === releaseId);
+  if (!release) return null;
+  const lesson = findLesson(release.courseSlug, release.lessonId);
+  const course = getCourse(release.courseSlug);
+  const [weekday = "", day = "", month = ""] = formatDate(release.date, true).split(" ");
   return (
     <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
       <div className="flex w-full items-center gap-4 sm:w-auto">
@@ -20,10 +26,11 @@ export function SessionRow({ sessionId, action }: { sessionId: string; action?: 
         <div className="min-w-0 flex-1 sm:w-96">
           <p className="truncate font-semibold text-primary">{lesson?.lesson.title}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {course?.title} · Módulo {(lesson?.moduleIndex ?? 0) + 1}
+            {course?.title} · Módulo {(lesson?.moduleIndex ?? 0) + 1} · {lesson?.lesson.duration}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {session.start} a {session.end} · Docente: {getCourseTeacher(session.courseSlug)?.name}
+            {isReleased(release) ? "Publicada" : "Se publica"} · Avatar:{" "}
+            {getCourseTeacher(release.courseSlug)?.name}
           </p>
         </div>
       </div>

@@ -37,6 +37,7 @@ import {
   getCourseTeacher,
   getStudent,
   submissionsForStudent,
+  enrollmentEligibility,
 } from "@/data/academic-demo";
 import { courses, getCourse, getProgram } from "@/data/catalog";
 
@@ -60,6 +61,7 @@ function StudentRecordPage() {
   );
   const own = certificates.filter((item) => item.studentId === student.id);
   const application = applications.find((item) => item.email === student.email);
+  const eligibility = enrollmentEligibility(student.documentNumber);
   const available = courses.filter(
     (course) => !student.enrollments.some((item) => item.courseSlug === course.slug),
   );
@@ -93,7 +95,7 @@ function StudentRecordPage() {
                         {course?.title}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        Docente: {getCourseTeacher(enrollment.courseSlug)?.name} · inicio{" "}
+                        Avatar: {getCourseTeacher(enrollment.courseSlug)?.name} · inicio{" "}
                         {formatDate(enrollment.startedAt)}
                       </p>
                     </div>
@@ -103,31 +105,38 @@ function StudentRecordPage() {
                 );
               })}
             </ul>
-            <div className="flex flex-col gap-2 border-t px-5 py-4 sm:flex-row">
-              <Select value={assign} onValueChange={setAssign}>
-                <SelectTrigger className="sm:w-72">
-                  <SelectValue placeholder="Asignar otro curso" />
-                </SelectTrigger>
-                <SelectContent>
-                  {available.map((course) => (
-                    <SelectItem key={course.slug} value={course.slug}>
-                      {course.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                disabled={!assign}
-                onClick={() => {
-                  notifyPreview("Curso asignado");
-                  setAssign("");
-                }}
-              >
-                <Plus className="h-4 w-4" />
-                Asignar
-              </Button>
-            </div>
+            {!eligibility.eligible ? (
+              <p className="border-t px-5 py-4 text-sm text-muted-foreground">
+                {eligibility.reason}. Podrá inscribirse en otro curso cuando lo finalice (una
+                cédula, un curso activo).
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2 border-t px-5 py-4 sm:flex-row">
+                <Select value={assign} onValueChange={setAssign}>
+                  <SelectTrigger className="sm:w-72">
+                    <SelectValue placeholder="Asignar otro curso" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {available.map((course) => (
+                      <SelectItem key={course.slug} value={course.slug}>
+                        {course.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  variant="outline"
+                  disabled={!assign}
+                  onClick={() => {
+                    notifyPreview("Curso asignado");
+                    setAssign("");
+                  }}
+                >
+                  <Plus className="h-4 w-4" />
+                  Asignar
+                </Button>
+              </div>
+            )}
           </Panel>
 
           <Panel

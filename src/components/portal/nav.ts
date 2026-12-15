@@ -13,6 +13,8 @@ import {
   Library,
   Megaphone,
   NotebookPen,
+  Settings,
+  ShieldCheck,
   UserRound,
   Users,
   UserSquare2,
@@ -25,7 +27,7 @@ export const studentNav: PortalNavGroup[] = [
     items: [
       { to: "/aula", label: "Inicio", icon: LayoutDashboard, exact: true },
       { to: "/aula/cursos", label: "Mis cursos", icon: BookOpen },
-      { to: "/aula/agenda", label: "Próximas clases", icon: CalendarDays },
+      { to: "/aula/agenda", label: "Calendario", icon: CalendarDays },
       { to: "/aula/entregas", label: "Actividades y entregas", icon: ClipboardCheck },
       { to: "/aula/progreso", label: "Seguimiento académico", icon: BarChart3 },
     ],
@@ -46,7 +48,7 @@ export const teacherNav: PortalNavGroup[] = [
     items: [
       { to: "/docente", label: "Inicio", icon: LayoutDashboard, exact: true },
       { to: "/docente/cursos", label: "Mis cursos", icon: BookOpen },
-      { to: "/docente/agenda", label: "Próximas clases", icon: CalendarDays },
+      { to: "/docente/agenda", label: "Publicación de clases", icon: CalendarDays },
     ],
   },
   {
@@ -86,6 +88,8 @@ export const adminNav: PortalNavGroup[] = [
     items: [
       { to: "/institucional/comunicaciones", label: "Comunicaciones", icon: Inbox },
       { to: "/institucional/reportes", label: "Reportes", icon: BarChart3 },
+      { to: "/institucional/equipo", label: "Equipo y actividad", icon: ShieldCheck },
+      { to: "/institucional/configuracion", label: "Configuración", icon: Settings },
       { to: "/institucional/institucion", label: "Información general", icon: Building2 },
     ],
   },

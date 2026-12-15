@@ -17,6 +17,8 @@ import {
   applications,
   formatDate,
   type ApplicationStatus,
+  enrollmentEligibility,
+  isCityEnabled,
 } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/institucional/inscripciones/")({
@@ -98,6 +100,11 @@ function ApplicationsPage() {
                   <TableCell>
                     <p className="font-semibold text-primary">{item.name}</p>
                     <p className="text-xs text-muted-foreground">{item.email}</p>
+                    {!enrollmentEligibility(item.documentNumber).eligible && (
+                      <p className="text-xs font-semibold text-destructive">
+                        Ya tiene un curso activo
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <p className="text-sm">{applicationItemTitle(item)}</p>
@@ -110,6 +117,11 @@ function ApplicationsPage() {
                       "Documento cargado"
                     ) : (
                       <span className="text-destructive">Sin documento</span>
+                    )}
+                    {!isCityEnabled(item.documentIssuePlace) && item.documentIssuePlace && (
+                      <p className="text-xs text-destructive">
+                        Cédula expedida en {item.documentIssuePlace}
+                      </p>
                     )}
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground sm:table-cell">

@@ -7,7 +7,7 @@ import {
   getStudent,
   nextLesson,
   submissionsForStudent,
-  upcomingSessions,
+  upcomingReleases,
   type Assessment,
   type CourseEnrollment,
   type Submission,
@@ -20,7 +20,7 @@ export type StudentCourse = {
   progress: number;
   nextLessonId?: string;
   nextLessonTitle?: string;
-  nextSessionDate?: string;
+  nextReleaseDate?: string;
 };
 
 /** Datos del estudiante de demostración ya combinados con el catálogo. */
@@ -30,7 +30,7 @@ export function getStudentContext(studentId = demoStudentId) {
     const course = getCourse(enrollment.courseSlug);
     if (!course) return [];
     const next = nextLesson(enrollment);
-    const session = upcomingSessions([course.slug])[0];
+    const release = upcomingReleases([course.slug])[0];
     return [
       {
         enrollment,
@@ -38,7 +38,7 @@ export function getStudentContext(studentId = demoStudentId) {
         teacherName: getCourseTeacher(course.slug)?.name ?? "Por asignar",
         progress: enrollmentProgress(enrollment),
         ...(next ? { nextLessonId: next.id, nextLessonTitle: next.title } : {}),
-        ...(session ? { nextSessionDate: session.date } : {}),
+        ...(release ? { nextReleaseDate: release.date } : {}),
       },
     ];
   });

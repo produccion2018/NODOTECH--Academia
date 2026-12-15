@@ -10,13 +10,13 @@ import {
   StatStrip,
   StatusBadge,
 } from "@/components/portal/PortalUi";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   announcements,
   findLesson,
   formatDate,
   inboxMessages,
-  upcomingSessions,
+  upcomingReleases,
 } from "@/data/academic-demo";
 import { getCourse } from "@/data/catalog";
 
@@ -25,10 +25,11 @@ export const Route = createFileRoute("/docente/")({
 });
 
 function TeacherDashboard() {
-  const { teacher, roster, slugs, toReview, studentCount, reviews } = getTeacherContext();
-  const sessions = upcomingSessions(slugs);
+  const { admin, avatars, roster, slugs, toReview, studentCount, reviews } = useTeachingContext();
+  const sessions = upcomingReleases(slugs);
+  const avatarNames = avatars.map((avatar) => avatar.name);
   const next = sessions[0];
-  const sentNotices = announcements.filter((item) => item.author === teacher?.name).slice(0, 3);
+  const sentNotices = announcements.filter((item) => avatarNames.includes(item.author)).slice(0, 3);
   const messages = inboxMessages.filter((item) => item.channel === "estudiante").slice(0, 2);
   const needsChanges = reviews.filter(
     (item) => item.submission.status === "requiere cambios",
@@ -38,8 +39,8 @@ function TeacherDashboard() {
     <>
       <PortalHeader
         eyebrow="Portal docente"
-        title={`Hola, ${teacher?.name ?? "docente"}.`}
-        description="Resumen de tus cursos, las entregas que esperan corrección y tus próximas clases."
+        title={`Hola, ${admin?.name.split(" ")[0] ?? "equipo"}.`}
+        description={`Tu espacio académico: cursos que graban tus avatares (${avatarNames.join(", ") || "sin avatares asignados"}), entregas por corregir y clases por publicarse.`}
         actions={
           <Button asChild className="bg-primary text-primary-foreground">
             <Link to="/docente/entregas">
@@ -59,11 +60,9 @@ function TeacherDashboard() {
             hint: `${needsChanges} con cambios solicitados`,
           },
           {
-            label: "Próxima clase",
+            label: "Próxima publicación",
             value: next ? formatDate(next.date).split(" ").slice(0, 2).join(" ") : "—",
-            hint: next
-              ? `${next.start} · ${getCourse(next.courseSlug)?.title}`
-              : "Sin programación",
+            hint: next ? (getCourse(next.courseSlug)?.title ?? "") : "Sin clases pendientes",
           },
         ]}
       />
@@ -139,20 +138,28 @@ function TeacherDashboard() {
         </div>
 
         <div className="space-y-6">
-          <Panel title="Próximas clases" action={{ to: "/docente/agenda", label: "Agenda" }} flush>
-            <ul className="divide-y">
-              {sessions.slice(0, 4).map((session) => (
-                <li key={session.id} className="px-5 py-3.5">
-                  <p className="text-sm font-semibold text-primary">
-                    {findLesson(session.courseSlug, session.lessonId)?.lesson.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatDate(session.date, true)} · {session.start} ·{" "}
-                    {getCourse(session.courseSlug)?.title}
-                  </p>
-                </li>
-              ))}
-            </ul>
+          <Panel
+            title="Clases por publicarse"
+            action={{ to: "/docente/agenda", label: "Publicación" }}
+            flush
+          >
+            {sessions.length ? (
+              <ul className="divide-y">
+                {sessions.slice(0, 4).map((session) => (
+                  <li key={session.id} className="px-5 py-3.5">
+                    <p className="text-sm font-semibold text-primary">
+                      {findLesson(session.courseSlug, session.lessonId)?.lesson.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Se publica el {formatDate(session.date, true)} ·{" "}
+                      {getCourse(session.courseSlug)?.title}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="Sin clases pendientes de publicación" />
+            )}
           </Panel>
           <Panel
             title="Comunicaciones"

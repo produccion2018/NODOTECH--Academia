@@ -1,7 +1,10 @@
+import { createContext, useContext } from "react";
 import { getCourse, type Course } from "@/data/catalog";
 import {
-  demoTeacherId,
+  avatarsForAdmin,
+  demoAdminId,
   enrollmentProgress,
+  getAdmin,
   getAssessment,
   getStudent,
   getStudentsForCourse,
@@ -10,6 +13,7 @@ import {
   type Assessment,
   type Student,
   type Submission,
+  type Teacher,
 } from "@/data/academic-demo";
 
 export type ReviewItem = {
@@ -19,13 +23,14 @@ export type ReviewItem = {
   student: Student;
 };
 
-/** Datos del docente de demostración: cursos, estudiantes y entregas de sus cursos. */
-export function getTeacherContext(teacherId = demoTeacherId) {
-  const teacher = getTeacher(teacherId);
-  const courses = (teacher?.courseSlugs ?? []).flatMap((slug) => {
-    const course = getCourse(slug);
-    return course ? [course] : [];
-  });
+/** Cursos, estudiantes y entregas de un conjunto de avatares. */
+export function getTeachingContext(avatars: Teacher[]) {
+  const courses = avatars.flatMap((teacher) =>
+    teacher.courseSlugs.flatMap((slug) => {
+      const course = getCourse(slug);
+      return course ? [course] : [];
+    }),
+  );
   const slugs = courses.map((course) => course.slug);
   const roster = courses.map((course) => {
     const students = getStudentsForCourse(course.slug);
@@ -48,5 +53,30 @@ export function getTeacherContext(teacherId = demoTeacherId) {
     (item) => item.submission.status === "entregada" || item.submission.status === "en revisión",
   );
   const studentIds = new Set(roster.flatMap((item) => item.students.map((student) => student.id)));
-  return { teacher, courses, slugs, roster, reviews, toReview, studentCount: studentIds.size };
+  return { avatars, courses, slugs, roster, reviews, toReview, studentCount: studentIds.size };
+}
+
+/** Contexto de un avatar (docente virtual) en particular. */
+export function getTeacherContext(teacherId: string) {
+  const teacher = getTeacher(teacherId);
+  return { teacher, ...getTeachingContext(teacher ? [teacher] : []) };
+}
+
+/** Espacio académico de un integrante del equipo: todos los avatares que graba. */
+export function getAdminTeachingContext(adminId: string) {
+  return { admin: getAdmin(adminId), ...getTeachingContext(avatarsForAdmin(adminId)) };
+}
+
+export const ActiveAdminContext = createContext<{
+  adminId: string;
+  setAdminId: (id: string) => void;
+}>({
+  adminId: demoAdminId,
+  setAdminId: () => undefined,
+});
+
+/** Integrante del equipo que usa el espacio docente en la vista de demostración. */
+export function useTeachingContext() {
+  const { adminId } = useContext(ActiveAdminContext);
+  return getAdminTeachingContext(adminId);
 }

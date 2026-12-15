@@ -24,7 +24,7 @@ import {
   ProgressLine,
   StatusBadge,
 } from "@/components/portal/PortalUi";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   averageGrade,
   completedLessonIds,
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/docente/estudiantes")({
 });
 
 function TeacherStudentsPage() {
-  const { roster } = getTeacherContext();
+  const { roster } = useTeachingContext();
   const [course, setCourse] = useState(roster[0]?.course.slug ?? "");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);

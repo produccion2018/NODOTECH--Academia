@@ -14,7 +14,9 @@ import {
 import { notifyPreview } from "@/components/portal/notify";
 import {
   applicationItemTitle,
+  enrollmentEligibility,
   formatDate,
+  isCityEnabled,
   getApplication,
   type ApplicationStatus,
 } from "@/data/academic-demo";
@@ -35,6 +37,32 @@ function ApplicationDetailPage() {
   const [reason, setReason] = useState(application?.decisionReason ?? "");
   if (!application) return null;
   const closed = status === "aprobada" || status === "rechazada";
+  const eligibility = enrollmentEligibility(application.documentNumber);
+  const issuedInEnabledCity = isCityEnabled(application.documentIssuePlace);
+  const checks = [
+    { label: "Formulario completo", ok: true, detail: undefined },
+    {
+      label: "Certificado de residencia cargado",
+      ok: application.residenceDocument,
+      detail: application.residenceDocument
+        ? "Verificar que la dirección esté en Cartagena de Indias"
+        : "Sin documento no se puede confirmar la residencia",
+    },
+    {
+      label: "Documento expedido en una ciudad habilitada",
+      ok: issuedInEnabledCity,
+      detail: issuedInEnabledCity
+        ? application.documentIssuePlace
+        : `Expedido en ${application.documentIssuePlace}. Es una alerta: el lugar de expedición no prueba dónde vive.`,
+    },
+    {
+      label: "Sin otro curso activo con esta cédula",
+      ok: eligibility.eligible,
+      detail: eligibility.reason,
+    },
+    { label: "Autorización de tratamiento de datos", ok: true, detail: undefined },
+  ];
+  const approvalBlocked = !eligibility.eligible || !application.residenceDocument;
 
   function decide(next: ApplicationStatus, label: string) {
     setStatus(next);
@@ -69,6 +97,7 @@ function ApplicationDetailPage() {
                 { label: "Teléfono", value: application.phone },
                 { label: "Barrio", value: application.neighborhood },
                 { label: "Municipio", value: "Cartagena de Indias, Bolívar" },
+                { label: "Lugar de expedición", value: application.documentIssuePlace },
               ]}
             />
           </Panel>
@@ -148,11 +177,19 @@ function ApplicationDetailPage() {
               <div className="mt-4 grid gap-2">
                 <Button
                   className="bg-success text-success-foreground hover:bg-success/90"
+                  disabled={approvalBlocked}
                   onClick={() => decide("aprobada", "Solicitud aprobada")}
                 >
                   <Check className="h-4 w-4" />
                   Aprobar
                 </Button>
+                {approvalBlocked && (
+                  <p className="text-xs text-destructive">
+                    {!eligibility.eligible
+                      ? "No se puede aprobar: la cédula ya tiene un curso activo."
+                      : "No se puede aprobar sin el certificado de residencia."}
+                  </p>
+                )}
                 <Button
                   variant="outline"
                   onClick={() => decide("requiere documentación", "Documentación solicitada")}
@@ -177,25 +214,27 @@ function ApplicationDetailPage() {
               </div>
             )}
           </Panel>
-          <Panel title="Requisitos">
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-success" />
-                Formulario completo
-              </li>
-              <li className="flex items-center gap-2">
-                {application.residenceDocument ? (
-                  <Check className="h-4 w-4 text-success" />
-                ) : (
-                  <X className="h-4 w-4 text-destructive" />
-                )}
-                Residencia en Cartagena de Indias
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-success" />
-                Autorización de tratamiento de datos
-              </li>
+          <Panel title="Verificaciones">
+            <ul className="space-y-3 text-sm">
+              {checks.map((check) => (
+                <li key={check.label} className="flex gap-2">
+                  {check.ok ? (
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  ) : (
+                    <X className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                  )}
+                  <div>
+                    <p>{check.label}</p>
+                    {check.detail && (
+                      <p className="text-xs text-muted-foreground">{check.detail}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
             </ul>
+            <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+              La validación automática de la cédula se conecta en la etapa de backend.
+            </p>
           </Panel>
         </aside>
       </div>

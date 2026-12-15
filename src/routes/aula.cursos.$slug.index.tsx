@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowRight, Check, Download, FileText, Link2, PlayCircle, Video } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ExternalLink,
+  Download,
+  FileText,
+  Link2,
+  PlayCircle,
+  Video,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -31,7 +40,10 @@ import {
   formatDate,
   formatGrade,
   getCourseTeacher,
-  liveSessions,
+  classReleases,
+  isReleased,
+  lessonVideoUrl,
+  upcomingReleases,
   materialsForCourse,
   PASSING_GRADE,
 } from "@/data/academic-demo";
@@ -67,12 +79,13 @@ function VirtualClassroomPage() {
   const projectApproved = own.some(
     (submission) => submission.assessmentId === project?.id && submission.status === "aprobada",
   );
-  const nextSession = liveSessions
-    .filter((session) => session.courseSlug === course.slug && session.date >= "2026-12-15")
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
-  const recordings = liveSessions.filter(
-    (session) => session.courseSlug === course.slug && session.recorded,
-  );
+  const nextRelease = upcomingReleases([course.slug])[0];
+  const videos = flattenLessons(course).filter(({ lesson }) => {
+    const release = classReleases.find(
+      (item) => item.courseSlug === course.slug && item.lessonId === lesson.id,
+    );
+    return !release || isReleased(release);
+  });
   const materials = materialsForCourse(course);
   const requirements = [
     {
@@ -120,11 +133,11 @@ function VirtualClassroomPage() {
           { label: "Clases completadas", value: `${completed.size}/${totalLessons}` },
           { label: "Entregas aprobadas", value: approved },
           {
-            label: "Próxima clase en vivo",
-            value: nextSession
-              ? formatDate(nextSession.date).split(" ").slice(0, 2).join(" ")
+            label: "Próxima clase nueva",
+            value: nextRelease
+              ? formatDate(nextRelease.date).split(" ").slice(0, 2).join(" ")
               : "—",
-            hint: nextSession ? `${nextSession.start} a ${nextSession.end}` : "Sin programación",
+            hint: nextRelease ? "Clase grabada" : "Todo publicado",
           },
         ]}
       />
@@ -144,8 +157,8 @@ function VirtualClassroomPage() {
               onChange={setFilter}
               options={[
                 { value: "todas", label: "Todas las clases" },
-                { value: "vivo", label: "Próximas en vivo" },
-                { value: "grabadas", label: "Grabadas" },
+                { value: "pendientes", label: "Por ver" },
+                { value: "proximas", label: "Próximas a publicarse" },
                 { value: "entregas", label: "Con entrega" },
               ]}
             />
@@ -214,33 +227,34 @@ function VirtualClassroomPage() {
           </TabsContent>
 
           <TabsContent value="materiales" className="mt-5 space-y-6">
-            <Panel title="Grabaciones de clases en vivo" flush>
-              {recordings.length ? (
-                <ul className="divide-y">
-                  {recordings.map((session) => (
-                    <li key={session.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                      <Video className="h-4 w-4 text-teal" />
-                      <span className="min-w-0 flex-1 truncate font-medium text-primary">
-                        {findLesson(course.slug, session.lessonId)?.lesson.title}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDate(session.date)}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => notifyPreview("Reproductor de grabaciones")}
+            <Panel
+              title="Videos de las clases"
+              description="Cada clase grabada se ve en nuestro canal de YouTube"
+              flush
+            >
+              <ul className="divide-y">
+                {videos.map(({ lesson }) => (
+                  <li key={lesson.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                    <Video className="h-4 w-4 shrink-0 text-teal" />
+                    <span className="min-w-0 flex-1 truncate font-medium text-primary">
+                      {lesson.title}
+                    </span>
+                    <span className="hidden text-xs text-muted-foreground sm:inline">
+                      {lesson.duration}
+                    </span>
+                    <Button asChild variant="ghost" size="sm">
+                      <a
+                        href={lessonVideoUrl(course.slug, lesson.id)}
+                        target="_blank"
+                        rel="noreferrer"
                       >
-                        Ver
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-5 py-4 text-sm text-muted-foreground">
-                  Las grabaciones aparecerán aquí después de cada clase en vivo.
-                </p>
-              )}
+                        Ver en YouTube
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </Panel>
             {course.modules.map((module, index) => (
               <Panel key={module.id} title={`Módulo ${index + 1}: ${module.title}`} flush>
@@ -338,7 +352,7 @@ function VirtualClassroomPage() {
               ))}
             </ul>
           </Panel>
-          <Panel title="Docente responsable">
+          <Panel title="Docente (avatar)">
             <div className="flex items-center gap-3">
               <PersonAvatar name={teacher?.name ?? "Docente"} />
               <div>

@@ -8,13 +8,14 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import {
   DetailList,
+  EmptyState,
   Panel,
   PersonAvatar,
   PortalHeader,
   StatusBadge,
 } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   findLesson,
   formatDate,
@@ -22,12 +23,12 @@ import {
   PASSING_GRADE,
   submissionsForStudent,
   getAssessment,
+  submissions,
 } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/docente/entregas/$id")({
   loader: ({ params }) => {
-    if (!getTeacherContext().reviews.some((item) => item.submission.id === params.id))
-      throw notFound();
+    if (!submissions.some((item) => item.id === params.id)) throw notFound();
     return { id: params.id };
   },
   head: () => ({ meta: [{ title: "Revisar entrega | Portal docente" }] }),
@@ -36,14 +37,20 @@ export const Route = createFileRoute("/docente/entregas/$id")({
 
 function ReviewPage() {
   const { id } = Route.useLoaderData();
-  const item = getTeacherContext().reviews.find((entry) => entry.submission.id === id);
+  const item = useTeachingContext().reviews.find((entry) => entry.submission.id === id);
   const [grade, setGrade] = useState(item?.submission.grade?.toFixed(1) ?? "");
   const [feedback, setFeedback] = useState(item?.submission.feedback ?? "");
   const [decision, setDecision] = useState<"aprobada" | "requiere cambios">(
     item?.submission.status === "requiere cambios" ? "requiere cambios" : "aprobada",
   );
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
-  if (!item) return null;
+  if (!item)
+    return (
+      <EmptyState
+        title="Esta entrega no pertenece a tu espacio"
+        description="Corresponde a un curso de otro integrante del equipo."
+      />
+    );
   const { submission, assessment, course, student } = item;
   const lesson = assessment.lessonId
     ? findLesson(course.slug, assessment.lessonId)?.lesson

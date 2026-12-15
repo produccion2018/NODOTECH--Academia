@@ -40,6 +40,8 @@ import { Route as InstitucionalAccesosRouteImport } from './routes/institucional
 import { Route as InstitucionalCalificacionesRouteImport } from './routes/institucional.calificaciones'
 import { Route as InstitucionalCertificadosRouteImport } from './routes/institucional.certificados'
 import { Route as InstitucionalComunicacionesRouteImport } from './routes/institucional.comunicaciones'
+import { Route as InstitucionalConfiguracionRouteImport } from './routes/institucional.configuracion'
+import { Route as InstitucionalEquipoRouteImport } from './routes/institucional.equipo'
 import { Route as InstitucionalInstitucionRouteImport } from './routes/institucional.institucion'
 import { Route as InstitucionalReportesRouteImport } from './routes/institucional.reportes'
 import { Route as ProgramasIndexRouteImport } from './routes/programas.index'
@@ -218,6 +220,17 @@ const InstitucionalComunicacionesRoute =
     path: '/comunicaciones',
     getParentRoute: () => InstitucionalRoute,
   } as any)
+const InstitucionalConfiguracionRoute =
+  InstitucionalConfiguracionRouteImport.update({
+    id: '/configuracion',
+    path: '/configuracion',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalEquipoRoute = InstitucionalEquipoRouteImport.update({
+  id: '/equipo',
+  path: '/equipo',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
 const InstitucionalInstitucionRoute =
   InstitucionalInstitucionRouteImport.update({
     id: '/institucion',
@@ -350,6 +363,8 @@ export interface FileRoutesByFullPath {
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
@@ -399,6 +414,8 @@ export interface FileRoutesByTo {
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
@@ -452,6 +469,8 @@ export interface FileRoutesById {
   '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
   '/institucional/certificados': typeof InstitucionalCertificadosRoute
   '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
@@ -506,6 +525,8 @@ export interface FileRouteTypes {
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
@@ -555,6 +576,8 @@ export interface FileRouteTypes {
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
@@ -607,6 +630,8 @@ export interface FileRouteTypes {
     | '/institucional/calificaciones'
     | '/institucional/certificados'
     | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
@@ -872,6 +897,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstitucionalComunicacionesRouteImport
       parentRoute: typeof InstitucionalRoute
     }
+    '/institucional/configuracion': {
+      id: '/institucional/configuracion'
+      path: '/configuracion'
+      fullPath: '/institucional/configuracion'
+      preLoaderRoute: typeof InstitucionalConfiguracionRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/equipo': {
+      id: '/institucional/equipo'
+      path: '/equipo'
+      fullPath: '/institucional/equipo'
+      preLoaderRoute: typeof InstitucionalEquipoRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
     '/institucional/institucion': {
       id: '/institucional/institucion'
       path: '/institucion'
@@ -1066,6 +1105,8 @@ interface InstitucionalRouteChildren {
   InstitucionalCalificacionesRoute: typeof InstitucionalCalificacionesRoute
   InstitucionalCertificadosRoute: typeof InstitucionalCertificadosRoute
   InstitucionalComunicacionesRoute: typeof InstitucionalComunicacionesRoute
+  InstitucionalConfiguracionRoute: typeof InstitucionalConfiguracionRoute
+  InstitucionalEquipoRoute: typeof InstitucionalEquipoRoute
   InstitucionalInstitucionRoute: typeof InstitucionalInstitucionRoute
   InstitucionalReportesRoute: typeof InstitucionalReportesRoute
   InstitucionalIndexRoute: typeof InstitucionalIndexRoute
@@ -1084,6 +1125,8 @@ const InstitucionalRouteChildren: InstitucionalRouteChildren = {
   InstitucionalCalificacionesRoute: InstitucionalCalificacionesRoute,
   InstitucionalCertificadosRoute: InstitucionalCertificadosRoute,
   InstitucionalComunicacionesRoute: InstitucionalComunicacionesRoute,
+  InstitucionalConfiguracionRoute: InstitucionalConfiguracionRoute,
+  InstitucionalEquipoRoute: InstitucionalEquipoRoute,
   InstitucionalInstitucionRoute: InstitucionalInstitucionRoute,
   InstitucionalReportesRoute: InstitucionalReportesRoute,
   InstitucionalIndexRoute: InstitucionalIndexRoute,

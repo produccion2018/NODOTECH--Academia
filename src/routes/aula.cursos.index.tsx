@@ -73,9 +73,9 @@ function StudentCoursesPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarDays className="h-3.5 w-3.5 text-teal" />
-                    {item.nextSessionDate
-                      ? `Próxima clase en vivo: ${formatDate(item.nextSessionDate, true)}`
-                      : "Sin clases en vivo programadas"}
+                    {item.nextReleaseDate
+                      ? `Nueva clase disponible el ${formatDate(item.nextReleaseDate, true)}`
+                      : "Todas las clases publicadas están disponibles"}
                   </span>
                 </div>
                 <ProgressLine value={item.progress} className="mt-3 max-w-md" />
@@ -102,11 +102,12 @@ function StudentCoursesPage() {
         </ul>
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
-        ¿Quieres sumar otro curso?{" "}
+        Cada estudiante cursa un curso a la vez para que más personas tengan cupo. Cuando termines
+        el actual podrás elegir el siguiente en el{" "}
         <Link to="/cursos" className="font-semibold text-teal hover:underline">
-          Explora el catálogo
-        </Link>{" "}
-        y solicita tu inscripción.
+          catálogo
+        </Link>
+        .
       </p>
     </>
   );

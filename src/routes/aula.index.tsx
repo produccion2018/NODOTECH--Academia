@@ -24,7 +24,7 @@ import {
   findLesson,
   formatDate,
   formatGrade,
-  upcomingSessions,
+  upcomingReleases,
 } from "@/data/academic-demo";
 import { getCourse } from "@/data/catalog";
 
@@ -43,7 +43,7 @@ function StudentDashboard() {
     .filter((item) => typeof item.submission?.grade === "number")
     .slice(-4)
     .reverse();
-  const sessions = upcomingSessions(slugs).slice(0, 4);
+  const sessions = upcomingReleases(slugs).slice(0, 4);
   const notices = announcementsFor(slugs).slice(0, 3);
   const average = averageGrade(submissions);
   const overall = courses.length
@@ -189,8 +189,8 @@ function StudentDashboard() {
 
         <div className="space-y-6">
           <Panel
-            title="Próximas clases en vivo"
-            action={{ to: "/aula/agenda", label: "Agenda" }}
+            title="Próximas clases por publicarse"
+            action={{ to: "/aula/agenda", label: "Calendario" }}
             flush
           >
             <ul className="divide-y">
@@ -211,7 +211,7 @@ function StudentDashboard() {
                         {lesson?.lesson.title}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {getCourse(session.courseSlug)?.title} · {session.start} a {session.end}
+                        {getCourse(session.courseSlug)?.title} · clase grabada
                       </p>
                     </div>
                   </li>
@@ -237,7 +237,7 @@ function StudentDashboard() {
             <div className="grid grid-cols-2 gap-2 text-sm">
               {[
                 { to: "/aula/cursos", label: "Mis cursos", icon: BookOpen },
-                { to: "/aula/agenda", label: "Agenda", icon: CalendarDays },
+                { to: "/aula/agenda", label: "Calendario", icon: CalendarDays },
                 { to: "/aula/progreso", label: "Mi progreso", icon: BarChart3 },
                 { to: "/aula/perfil", label: "Mi perfil", icon: UserRound },
               ].map((item) => (

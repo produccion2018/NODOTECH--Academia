@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { courses, getCatalogItem, programs } from "@/data/catalog";
+import { activeCities } from "@/data/academic-demo";
 
 type EnrollSearch = { type?: "program" | "course"; item?: string };
 
@@ -199,6 +200,10 @@ function EnrollPage() {
                     <Label htmlFor="e-doc">Número de documento</Label>
                     <Input id="e-doc" required inputMode="numeric" />
                   </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="e-issue">Lugar de expedición del documento</Label>
+                    <Input id="e-issue" required placeholder="Ciudad donde se expidió" />
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-birth">Fecha de nacimiento</Label>
                     <Input id="e-birth" type="date" required />
@@ -225,10 +230,16 @@ function EnrollPage() {
                     <Label htmlFor="e-city">Municipio</Label>
                     <Input
                       id="e-city"
-                      value="Cartagena de Indias, Bolívar"
+                      value={activeCities
+                        .map((city) => `${city.name}, ${city.department}`)
+                        .join(" · ")}
                       readOnly
                       className="bg-mist"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Por ahora solo recibimos inscripciones de{" "}
+                      {activeCities.map((city) => city.name).join(", ")}.
+                    </p>
                   </div>
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="e-file">
@@ -238,10 +249,12 @@ function EnrollPage() {
                       id="e-file"
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
+                      required
                       className="cursor-pointer file:mr-3 file:font-semibold file:text-primary"
                     />
                     <p className="text-xs text-muted-foreground">
-                      PDF o imagen. También podrás cargarlo después desde tu perfil.
+                      PDF o imagen, a tu nombre y con dirección en la ciudad. Es obligatorio: con él
+                      verificamos que vives en una ciudad habilitada.
                     </p>
                   </div>
                 </div>
@@ -276,6 +289,10 @@ function EnrollPage() {
                 </label>
               </fieldset>
 
+              <p className="rounded-xl bg-mist px-4 py-3 text-sm leading-6 text-muted-foreground">
+                Cada persona puede cursar un solo programa o curso a la vez. Si ya tienes uno en
+                curso con tu documento, podrás inscribirte en otro cuando lo finalices.
+              </p>
               <Button
                 type="submit"
                 size="lg"

@@ -8,7 +8,14 @@ import {
   StatusBadge,
 } from "@/components/portal/PortalUi";
 import { getTeacherContext } from "@/components/portal/teacher-context";
-import { findLesson, formatDate, getTeacher, liveSessions } from "@/data/academic-demo";
+import {
+  classReleases,
+  findLesson,
+  formatDate,
+  getAdmin,
+  getTeacher,
+  isReleased,
+} from "@/data/academic-demo";
 import { getCourse } from "@/data/catalog";
 
 export const Route = createFileRoute("/institucional/docentes/$id")({
@@ -28,9 +35,10 @@ function TeacherProfilePage() {
     (item) =>
       item.submission.status === "aprobada" || item.submission.status === "requiere cambios",
   );
-  const sessions = liveSessions
-    .filter((session) => slugs.includes(session.courseSlug))
+  const sessions = classReleases
+    .filter((release) => slugs.includes(release.courseSlug))
     .sort((a, b) => b.date.localeCompare(a.date));
+  const owner = teacher.adminId ? getAdmin(teacher.adminId) : undefined;
 
   return (
     <>
@@ -79,13 +87,16 @@ function TeacherProfilePage() {
               </p>
             )}
           </Panel>
-          <Panel title="Clases a cargo" flush>
+          <Panel title="Clases grabadas" flush>
             {sessions.length ? (
               <ul className="divide-y">
                 {sessions.map((session) => (
                   <li key={session.id} className="flex items-center gap-3 px-5 py-3 text-sm">
                     <span className="w-24 shrink-0 text-xs text-muted-foreground">
                       {formatDate(session.date)}
+                    </span>
+                    <span className="w-20 shrink-0 text-xs text-muted-foreground">
+                      {isReleased(session) ? "Publicada" : "Programada"}
                     </span>
                     <span className="min-w-0 flex-1 truncate">
                       {findLesson(session.courseSlug, session.lessonId)?.lesson.title}
@@ -97,7 +108,7 @@ function TeacherProfilePage() {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-sm text-muted-foreground">Sin clases programadas.</p>
+              <p className="px-5 py-4 text-sm text-muted-foreground">Sin clases grabadas.</p>
             )}
           </Panel>
         </div>
@@ -106,7 +117,7 @@ function TeacherProfilePage() {
             <PersonAvatar name={teacher.name} size="lg" />
             <div>
               <p className="font-bold text-primary">{teacher.name}</p>
-              <p className="text-xs text-teal">Personaje virtual</p>
+              <p className="text-xs text-teal">Avatar del equipo NODOTECH</p>
             </div>
           </div>
           <DetailList
@@ -114,6 +125,7 @@ function TeacherProfilePage() {
             items={[
               { label: "Correo", value: teacher.email },
               { label: "Especialidad", value: teacher.specialty },
+              { label: "Lo graba", value: owner?.name ?? "Sin asignar" },
               {
                 label: "Actividad académica",
                 value: `${reviewed.length} correcciones registradas`,

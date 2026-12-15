@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, Circle, ClipboardCheck, PlayCircle, Radio } from "lucide-react";
+import { CalendarClock, CheckCircle2, Circle, ClipboardCheck, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Course } from "@/data/catalog";
-import { liveSessions, formatDate } from "@/data/academic-demo";
+import { classReleases, formatDate, isReleased } from "@/data/academic-demo";
 
-export type OutlineFilter = "todas" | "vivo" | "grabadas" | "entregas";
+export type OutlineFilter = "todas" | "pendientes" | "proximas" | "entregas";
 
 /**
  * Temario del curso agrupado por módulos. Muestra el estado de cada clase y permite
- * filtrar por clases en vivo, grabaciones o clases con entrega, como en un campus académico.
+ * filtrar por clases pendientes, próximas a publicarse o con entrega, como en un campus académico.
  */
 export function CourseOutline({
   course,
@@ -25,15 +25,16 @@ export function CourseOutline({
   compact?: boolean;
   linkLessons?: boolean;
 }) {
-  const sessions = liveSessions.filter((session) => session.courseSlug === course.slug);
+  const releases = classReleases.filter((release) => release.courseSlug === course.slug);
   return (
     <ol className="space-y-4">
       {course.modules.map((module, moduleIndex) => {
         const done = module.lessons.filter((lesson) => completed.has(lesson.id)).length;
         const lessons = module.lessons.filter((lesson) => {
-          const session = sessions.find((item) => item.lessonId === lesson.id);
-          if (filter === "vivo") return Boolean(session && !session.recorded);
-          if (filter === "grabadas") return completed.has(lesson.id) || Boolean(session?.recorded);
+          const release = releases.find((item) => item.lessonId === lesson.id);
+          if (filter === "pendientes")
+            return !completed.has(lesson.id) && !(release && !isReleased(release));
+          if (filter === "proximas") return Boolean(release && !isReleased(release));
           return true;
         });
         if (!lessons.length) return null;
@@ -57,8 +58,8 @@ export function CourseOutline({
               {lessons.map((lesson) => {
                 const isDone = completed.has(lesson.id);
                 const isCurrent = lesson.id === currentLessonId;
-                const session = sessions.find((item) => item.lessonId === lesson.id);
-                const live = session && !session.recorded;
+                const release = releases.find((item) => item.lessonId === lesson.id);
+                const upcoming = release && !isReleased(release) ? release : undefined;
                 const content = (
                   <>
                     {isDone ? (
@@ -82,14 +83,11 @@ export function CourseOutline({
                         aria-label="Con entrega"
                       />
                     )}
-                    {!compact && live && (
+                    {!compact && upcoming && (
                       <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-teal">
-                        <Radio className="h-3.5 w-3.5" />
-                        {formatDate(session.date)}
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        Disponible el {formatDate(upcoming.date)}
                       </span>
-                    )}
-                    {!compact && session?.recorded && (
-                      <span className="shrink-0 text-xs text-muted-foreground">Grabación</span>
                     )}
                     <span className="w-14 shrink-0 text-right text-xs text-muted-foreground">
                       {lesson.duration}

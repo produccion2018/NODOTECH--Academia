@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PortalHeader, ProgressLine } from "@/components/portal/PortalUi";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import { countCourseLessons } from "@/data/catalog";
 
 export const Route = createFileRoute("/docente/cursos/")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/docente/cursos/")({
 });
 
 function TeacherCoursesPage() {
-  const { roster, toReview } = getTeacherContext();
+  const { roster, toReview } = useTeachingContext();
   return (
     <>
       <PortalHeader

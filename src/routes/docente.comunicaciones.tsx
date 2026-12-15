@@ -14,7 +14,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Panel, PortalHeader } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   DEMO_TODAY,
   announcements,
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/docente/comunicaciones")({
 });
 
 function TeacherCommunicationsPage() {
-  const { teacher, courses, slugs } = getTeacherContext();
+  const { admin, courses, slugs } = useTeachingContext();
   const [list, setList] = useState<Announcement[]>(() =>
     announcements.filter((item) => item.courseSlug && slugs.includes(item.courseSlug)),
   );
@@ -44,7 +44,7 @@ function TeacherCommunicationsPage() {
         id: `nuevo-${list.length}`,
         title: draft.title,
         body: draft.body,
-        author: teacher?.name ?? "",
+        author: admin?.name ?? "",
         audience: "curso",
         courseSlug: draft.course,
         date: DEMO_TODAY,

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { DetailList, Panel, PortalHeader, StatStrip } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
+import { SyllabusEditor } from "@/components/portal/SyllabusEditor";
 import {
   assessmentsForCourse,
   formatDate,
@@ -73,26 +74,12 @@ function CourseStructurePage() {
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_18rem]">
         <Tabs defaultValue="estructura" className="min-w-0">
           <TabsList className="h-auto flex-wrap justify-start bg-mist">
-            <TabsTrigger value="estructura">Módulos y clases</TabsTrigger>
+            <TabsTrigger value="estructura">Temario y clases</TabsTrigger>
             <TabsTrigger value="evaluacion">Actividades, evaluaciones y proyectos</TabsTrigger>
             <TabsTrigger value="materiales">Materiales</TabsTrigger>
           </TabsList>
-          <TabsContent value="estructura" className="mt-5 space-y-4">
-            {course.modules.map((module, index) => (
-              <Panel key={module.id} title={`Módulo ${index + 1}. ${module.title}`} flush>
-                <ol className="divide-y">
-                  {module.lessons.map((lesson, lessonIndex) => (
-                    <li key={lesson.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                      <span className="w-8 text-xs font-semibold text-teal">
-                        {index + 1}.{lessonIndex + 1}
-                      </span>
-                      <span className="min-w-0 flex-1">{lesson.title}</span>
-                      <span className="text-xs text-muted-foreground">{lesson.duration}</span>
-                    </li>
-                  ))}
-                </ol>
-              </Panel>
-            ))}
+          <TabsContent value="estructura" className="mt-5">
+            <SyllabusEditor course={course} />
           </TabsContent>
           <TabsContent value="evaluacion" className="mt-5">
             <div className="overflow-hidden rounded-2xl border bg-card">
@@ -147,7 +134,7 @@ function CourseStructurePage() {
               columns={1}
               items={[
                 {
-                  label: "Docente",
+                  label: "Avatar",
                   value: teacher ? (
                     <Link
                       to="/institucional/docentes/$id"

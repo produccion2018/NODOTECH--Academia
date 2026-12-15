@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Eye, EyeOff, FileText, Link2, Plus, Radio, Video } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  FileText,
+  Link2,
+  Plus,
+  CalendarClock,
+  Video,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  EmptyState,
   Panel,
   PersonAvatar,
   PortalHeader,
@@ -29,23 +40,24 @@ import {
   StatusBadge,
 } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
-import { getTeacherContext } from "@/components/portal/teacher-context";
+import { useTeachingContext } from "@/components/portal/teacher-context";
 import {
   assessmentsForCourse,
   averageGrade,
   enrollmentProgress,
   formatDate,
   formatGrade,
-  liveSessions,
+  classReleases,
+  isReleased,
   materialsForCourse,
   submissionsForStudent,
   type Material,
 } from "@/data/academic-demo";
-import { countCourseLessons } from "@/data/catalog";
+import { countCourseLessons, getCourse } from "@/data/catalog";
 
 export const Route = createFileRoute("/docente/cursos/$slug")({
   loader: ({ params }) => {
-    if (!getTeacherContext().slugs.includes(params.slug)) throw notFound();
+    if (!getCourse(params.slug)) throw notFound();
     return { slug: params.slug };
   },
   head: () => ({ meta: [{ title: "Gestión del curso | Portal docente" }] }),
@@ -54,7 +66,7 @@ export const Route = createFileRoute("/docente/cursos/$slug")({
 
 function TeacherCoursePage() {
   const { slug } = Route.useLoaderData();
-  const { roster, reviews } = getTeacherContext();
+  const { roster, reviews } = useTeachingContext();
   const entry = roster.find((item) => item.course.slug === slug);
   const [materials, setMaterials] = useState<Array<Material & { visible: boolean }>>(() =>
     entry
@@ -62,14 +74,20 @@ function TeacherCoursePage() {
       : [],
   );
   const [draft, setDraft] = useState({ title: "", moduleId: entry?.course.modules[0]?.id ?? "" });
-  if (!entry) return null;
+  if (!entry)
+    return (
+      <EmptyState
+        title="Este curso no pertenece a tu espacio"
+        description="Lo graba el avatar de otro integrante del equipo. Puedes verlo desde el portal institucional."
+      />
+    );
   const { course, students, averageProgress } = entry;
   const assessments = assessmentsForCourse(course);
   const courseReviews = reviews.filter((item) => item.course.slug === slug);
   const pending = courseReviews.filter(
     (item) => item.submission.status === "entregada" || item.submission.status === "en revisión",
   );
-  const sessions = liveSessions.filter((session) => session.courseSlug === slug);
+  const releases = classReleases.filter((release) => release.courseSlug === slug);
 
   function move(id: string, direction: -1 | 1) {
     setMaterials((list) => {
@@ -187,7 +205,7 @@ function TeacherCoursePage() {
             <Panel key={module.id} title={`Módulo ${moduleIndex + 1}. ${module.title}`} flush>
               <ul className="divide-y">
                 {module.lessons.map((lesson) => {
-                  const session = sessions.find((item) => item.lessonId === lesson.id);
+                  const release = releases.find((item) => item.lessonId === lesson.id);
                   return (
                     <li
                       key={lesson.id}
@@ -196,16 +214,16 @@ function TeacherCoursePage() {
                       <span className="min-w-0 flex-1 font-medium text-foreground">
                         {lesson.title}
                       </span>
-                      {session &&
-                        (session.recorded ? (
+                      {release &&
+                        (isReleased(release) ? (
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                             <Video className="h-3.5 w-3.5" />
-                            Grabada el {formatDate(session.date)}
+                            Publicada el {formatDate(release.date)}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal">
-                            <Radio className="h-3.5 w-3.5" />
-                            En vivo {formatDate(session.date, true)} · {session.start}
+                            <CalendarClock className="h-3.5 w-3.5" />
+                            Se publica el {formatDate(release.date, true)}
                           </span>
                         ))}
                       <span className="w-14 text-right text-xs text-muted-foreground">
