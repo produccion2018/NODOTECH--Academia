@@ -92,50 +92,54 @@ export function PortalShell({
 }) {
   return (
     <SidebarProvider>
-      <Sidebar className="border-sidebar-border">
-        <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
-          <Link to="/" aria-label="NODOTECH, ir al sitio público">
-            <Logo />
-          </Link>
-          <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-teal">{space}</p>
-        </SidebarHeader>
-        <SidebarContent className="py-2">
-          <NavLinks groups={groups} />
-        </SidebarContent>
-        <SidebarFooter className="border-t border-sidebar-border p-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-sidebar-accent">
-              <PersonAvatar name={user.name} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-primary">
-                  {user.name}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">{user.role}</span>
+      <Sidebar className="border-r-0">
+        <div className="portal-sidebar-dark flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
+          <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+            <Link to="/" aria-label="NODOTECH, ir al sitio público">
+              <span style={{ "--primary": "var(--navy)" } as React.CSSProperties}>
+                <Logo light />
               </span>
-              <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-64">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Cambiar de espacio (demostración)
-              </DropdownMenuLabel>
-              {spaces.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to} className="flex flex-col items-start gap-0">
-                    <span className="font-semibold text-primary">{item.label}</span>
-                    <span className="text-xs text-muted-foreground">{item.detail}</span>
+            </Link>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-teal">{space}</p>
+          </SidebarHeader>
+          <SidebarContent className="py-2">
+            <NavLinks groups={groups} />
+          </SidebarContent>
+          <SidebarFooter className="border-t border-sidebar-border p-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-sidebar-accent">
+                <PersonAvatar name={user.name} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-primary">
+                    {user.name}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">{user.role}</span>
+                </span>
+                <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-64">
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  Cambiar de espacio (demostración)
+                </DropdownMenuLabel>
+                {spaces.map((item) => (
+                  <DropdownMenuItem key={item.to} asChild>
+                    <Link to={item.to} className="flex flex-col items-start gap-0">
+                      <span className="font-semibold text-primary">{item.label}</span>
+                      <span className="text-xs text-muted-foreground">{item.detail}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/">
+                    <ExternalLink className="h-4 w-4" />
+                    Ir al sitio público
                   </Link>
                 </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/">
-                  <ExternalLink className="h-4 w-4" />
-                  Ir al sitio público
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </SidebarFooter>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarFooter>
+        </div>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur-xl sm:px-6">

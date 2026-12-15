@@ -36,6 +36,7 @@ const aiUnlock: Record<string, { lessonId: string; label: string } | "siempre" |
   "frontend-con-ia": "siempre",
   "producto-digital-con-ia": "siempre",
   "integraciones-de-ia": "siempre",
+  "marketing-con-ia": "siempre",
 };
 
 export function aiPolicy(courseSlug: string) {

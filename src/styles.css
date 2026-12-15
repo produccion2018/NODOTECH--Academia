@@ -165,3 +165,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Barra lateral oscura de los portales (campus). No afecta al sitio público. */
+@utility portal-sidebar-dark {
+  --sidebar: oklch(0.2 0.025 250);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.29 0.035 250);
+  --sidebar-accent-foreground: oklch(0.99 0.003 230);
+  --sidebar-border: oklch(0.3 0.03 250);
+  --primary: oklch(0.97 0.006 235);
+  --foreground: oklch(0.92 0.01 240);
+  --muted-foreground: oklch(0.72 0.025 245);
+}
