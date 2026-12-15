@@ -10,25 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AulaRouteImport } from './routes/aula'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as DocenteRouteImport } from './routes/docente'
+import { Route as InscribirmeRouteImport } from './routes/inscribirme'
+import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as InteligenciaArtificialRouteImport } from './routes/inteligencia-artificial'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as VerificarRouteImport } from './routes/verificar'
+import { Route as AulaIndexRouteImport } from './routes/aula.index'
+import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
+import { Route as AulaAvisosRouteImport } from './routes/aula.avisos'
+import { Route as AulaCertificadosRouteImport } from './routes/aula.certificados'
+import { Route as AulaEntregasRouteImport } from './routes/aula.entregas'
+import { Route as AulaPerfilRouteImport } from './routes/aula.perfil'
+import { Route as AulaProgresoRouteImport } from './routes/aula.progreso'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
+import { Route as DocenteIndexRouteImport } from './routes/docente.index'
+import { Route as DocenteAgendaRouteImport } from './routes/docente.agenda'
+import { Route as DocenteComunicacionesRouteImport } from './routes/docente.comunicaciones'
+import { Route as DocenteEstudiantesRouteImport } from './routes/docente.estudiantes'
+import { Route as InstitucionalIndexRouteImport } from './routes/institucional.index'
+import { Route as InstitucionalAccesosRouteImport } from './routes/institucional.accesos'
+import { Route as InstitucionalCalificacionesRouteImport } from './routes/institucional.calificaciones'
+import { Route as InstitucionalCertificadosRouteImport } from './routes/institucional.certificados'
+import { Route as InstitucionalComunicacionesRouteImport } from './routes/institucional.comunicaciones'
+import { Route as InstitucionalConfiguracionRouteImport } from './routes/institucional.configuracion'
+import { Route as InstitucionalEquipoRouteImport } from './routes/institucional.equipo'
+import { Route as InstitucionalInstitucionRouteImport } from './routes/institucional.institucion'
+import { Route as InstitucionalReportesRouteImport } from './routes/institucional.reportes'
 import { Route as ProgramasIndexRouteImport } from './routes/programas.index'
 import { Route as ProgramasSlugRouteImport } from './routes/programas.$slug'
+import { Route as AulaCursosIndexRouteImport } from './routes/aula.cursos.index'
+import { Route as DocenteCursosIndexRouteImport } from './routes/docente.cursos.index'
+import { Route as DocenteCursosSlugRouteImport } from './routes/docente.cursos.$slug'
+import { Route as DocenteEntregasIndexRouteImport } from './routes/docente.entregas.index'
+import { Route as DocenteEntregasIdRouteImport } from './routes/docente.entregas.$id'
+import { Route as InstitucionalAcademicoIndexRouteImport } from './routes/institucional.academico.index'
+import { Route as InstitucionalAcademicoSlugRouteImport } from './routes/institucional.academico.$slug'
+import { Route as InstitucionalDocentesIndexRouteImport } from './routes/institucional.docentes.index'
+import { Route as InstitucionalDocentesIdRouteImport } from './routes/institucional.docentes.$id'
+import { Route as InstitucionalEstudiantesIndexRouteImport } from './routes/institucional.estudiantes.index'
+import { Route as InstitucionalEstudiantesIdRouteImport } from './routes/institucional.estudiantes.$id'
+import { Route as InstitucionalInscripcionesIndexRouteImport } from './routes/institucional.inscripciones.index'
+import { Route as InstitucionalInscripcionesIdRouteImport } from './routes/institucional.inscripciones.$id'
+import { Route as AulaCursosSlugIndexRouteImport } from './routes/aula.cursos.$slug.index'
+import { Route as AulaCursosSlugClasesLessonIdRouteImport } from './routes/aula.cursos.$slug.clases.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AulaRoute = AulaRouteImport.update({
+  id: '/aula',
+  path: '/aula',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocenteRoute = DocenteRouteImport.update({
+  id: '/docente',
+  path: '/docente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InscribirmeRoute = InscribirmeRouteImport.update({
+  id: '/inscribirme',
+  path: '/inscribirme',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitucionalRoute = InstitucionalRouteImport.update({
+  id: '/institucional',
+  path: '/institucional',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InteligenciaArtificialRoute = InteligenciaArtificialRouteImport.update({
@@ -45,6 +111,46 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
   id: '/privacidad',
   path: '/privacidad',
   getParentRoute: () => rootRouteImport,
+} as any)
+const VerificarRoute = VerificarRouteImport.update({
+  id: '/verificar',
+  path: '/verificar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AulaIndexRoute = AulaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaAgendaRoute = AulaAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaAvisosRoute = AulaAvisosRouteImport.update({
+  id: '/avisos',
+  path: '/avisos',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaCertificadosRoute = AulaCertificadosRouteImport.update({
+  id: '/certificados',
+  path: '/certificados',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaEntregasRoute = AulaEntregasRouteImport.update({
+  id: '/entregas',
+  path: '/entregas',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaPerfilRoute = AulaPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaProgresoRoute = AulaProgresoRouteImport.update({
+  id: '/progreso',
+  path: '/progreso',
+  getParentRoute: () => AulaRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
@@ -66,6 +172,76 @@ const CursosSlugRoute = CursosSlugRouteImport.update({
   path: '/cursos/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocenteIndexRoute = DocenteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteAgendaRoute = DocenteAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteComunicacionesRoute = DocenteComunicacionesRouteImport.update({
+  id: '/comunicaciones',
+  path: '/comunicaciones',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteEstudiantesRoute = DocenteEstudiantesRouteImport.update({
+  id: '/estudiantes',
+  path: '/estudiantes',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const InstitucionalIndexRoute = InstitucionalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
+const InstitucionalAccesosRoute = InstitucionalAccesosRouteImport.update({
+  id: '/accesos',
+  path: '/accesos',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
+const InstitucionalCalificacionesRoute =
+  InstitucionalCalificacionesRouteImport.update({
+    id: '/calificaciones',
+    path: '/calificaciones',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalCertificadosRoute =
+  InstitucionalCertificadosRouteImport.update({
+    id: '/certificados',
+    path: '/certificados',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalComunicacionesRoute =
+  InstitucionalComunicacionesRouteImport.update({
+    id: '/comunicaciones',
+    path: '/comunicaciones',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalConfiguracionRoute =
+  InstitucionalConfiguracionRouteImport.update({
+    id: '/configuracion',
+    path: '/configuracion',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalEquipoRoute = InstitucionalEquipoRouteImport.update({
+  id: '/equipo',
+  path: '/equipo',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
+const InstitucionalInstitucionRoute =
+  InstitucionalInstitucionRouteImport.update({
+    id: '/institucion',
+    path: '/institucion',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalReportesRoute = InstitucionalReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
 const ProgramasIndexRoute = ProgramasIndexRouteImport.update({
   id: '/programas/',
   path: '/programas/',
@@ -76,95 +252,424 @@ const ProgramasSlugRoute = ProgramasSlugRouteImport.update({
   path: '/programas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AulaCursosIndexRoute = AulaCursosIndexRouteImport.update({
+  id: '/cursos/',
+  path: '/cursos/',
+  getParentRoute: () => AulaRoute,
+} as any)
+const DocenteCursosIndexRoute = DocenteCursosIndexRouteImport.update({
+  id: '/cursos/',
+  path: '/cursos/',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteCursosSlugRoute = DocenteCursosSlugRouteImport.update({
+  id: '/cursos/$slug',
+  path: '/cursos/$slug',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteEntregasIndexRoute = DocenteEntregasIndexRouteImport.update({
+  id: '/entregas/',
+  path: '/entregas/',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const DocenteEntregasIdRoute = DocenteEntregasIdRouteImport.update({
+  id: '/entregas/$id',
+  path: '/entregas/$id',
+  getParentRoute: () => DocenteRoute,
+} as any)
+const InstitucionalAcademicoIndexRoute =
+  InstitucionalAcademicoIndexRouteImport.update({
+    id: '/academico/',
+    path: '/academico/',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalAcademicoSlugRoute =
+  InstitucionalAcademicoSlugRouteImport.update({
+    id: '/academico/$slug',
+    path: '/academico/$slug',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalDocentesIndexRoute =
+  InstitucionalDocentesIndexRouteImport.update({
+    id: '/docentes/',
+    path: '/docentes/',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalDocentesIdRoute = InstitucionalDocentesIdRouteImport.update({
+  id: '/docentes/$id',
+  path: '/docentes/$id',
+  getParentRoute: () => InstitucionalRoute,
+} as any)
+const InstitucionalEstudiantesIndexRoute =
+  InstitucionalEstudiantesIndexRouteImport.update({
+    id: '/estudiantes/',
+    path: '/estudiantes/',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalEstudiantesIdRoute =
+  InstitucionalEstudiantesIdRouteImport.update({
+    id: '/estudiantes/$id',
+    path: '/estudiantes/$id',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalInscripcionesIndexRoute =
+  InstitucionalInscripcionesIndexRouteImport.update({
+    id: '/inscripciones/',
+    path: '/inscripciones/',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const InstitucionalInscripcionesIdRoute =
+  InstitucionalInscripcionesIdRouteImport.update({
+    id: '/inscripciones/$id',
+    path: '/inscripciones/$id',
+    getParentRoute: () => InstitucionalRoute,
+  } as any)
+const AulaCursosSlugIndexRoute = AulaCursosSlugIndexRouteImport.update({
+  id: '/cursos/$slug/',
+  path: '/cursos/$slug/',
+  getParentRoute: () => AulaRoute,
+} as any)
+const AulaCursosSlugClasesLessonIdRoute =
+  AulaCursosSlugClasesLessonIdRouteImport.update({
+    id: '/cursos/$slug/clases/$lessonId',
+    path: '/cursos/$slug/clases/$lessonId',
+    getParentRoute: () => AulaRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aula': typeof AulaRouteWithChildren
+  '/auth': typeof AuthRoute
   '/contacto': typeof ContactoRoute
+  '/docente': typeof DocenteRouteWithChildren
+  '/inscribirme': typeof InscribirmeRoute
+  '/institucional': typeof InstitucionalRouteWithChildren
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/verificar': typeof VerificarRoute
+  '/aula/agenda': typeof AulaAgendaRoute
+  '/aula/avisos': typeof AulaAvisosRoute
+  '/aula/certificados': typeof AulaCertificadosRoute
+  '/aula/entregas': typeof AulaEntregasRoute
+  '/aula/perfil': typeof AulaPerfilRoute
+  '/aula/progreso': typeof AulaProgresoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/docente/agenda': typeof DocenteAgendaRoute
+  '/docente/comunicaciones': typeof DocenteComunicacionesRoute
+  '/docente/estudiantes': typeof DocenteEstudiantesRoute
+  '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
+  '/institucional/certificados': typeof InstitucionalCertificadosRoute
+  '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
+  '/institucional/institucion': typeof InstitucionalInstitucionRoute
+  '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cursos/': typeof CursosIndexRoute
+  '/docente/': typeof DocenteIndexRoute
+  '/institucional/': typeof InstitucionalIndexRoute
   '/programas/': typeof ProgramasIndexRoute
+  '/docente/cursos/$slug': typeof DocenteCursosSlugRoute
+  '/docente/entregas/$id': typeof DocenteEntregasIdRoute
+  '/institucional/academico/$slug': typeof InstitucionalAcademicoSlugRoute
+  '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
+  '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
+  '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/aula/cursos/': typeof AulaCursosIndexRoute
+  '/docente/cursos/': typeof DocenteCursosIndexRoute
+  '/docente/entregas/': typeof DocenteEntregasIndexRoute
+  '/institucional/academico/': typeof InstitucionalAcademicoIndexRoute
+  '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
+  '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
+  '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
+  '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contacto': typeof ContactoRoute
+  '/inscribirme': typeof InscribirmeRoute
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/verificar': typeof VerificarRoute
+  '/aula/agenda': typeof AulaAgendaRoute
+  '/aula/avisos': typeof AulaAvisosRoute
+  '/aula/certificados': typeof AulaCertificadosRoute
+  '/aula/entregas': typeof AulaEntregasRoute
+  '/aula/perfil': typeof AulaPerfilRoute
+  '/aula/progreso': typeof AulaProgresoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/docente/agenda': typeof DocenteAgendaRoute
+  '/docente/comunicaciones': typeof DocenteComunicacionesRoute
+  '/docente/estudiantes': typeof DocenteEstudiantesRoute
+  '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
+  '/institucional/certificados': typeof InstitucionalCertificadosRoute
+  '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
+  '/institucional/institucion': typeof InstitucionalInstitucionRoute
+  '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/aula': typeof AulaIndexRoute
   '/blog': typeof BlogIndexRoute
   '/cursos': typeof CursosIndexRoute
+  '/docente': typeof DocenteIndexRoute
+  '/institucional': typeof InstitucionalIndexRoute
   '/programas': typeof ProgramasIndexRoute
+  '/docente/cursos/$slug': typeof DocenteCursosSlugRoute
+  '/docente/entregas/$id': typeof DocenteEntregasIdRoute
+  '/institucional/academico/$slug': typeof InstitucionalAcademicoSlugRoute
+  '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
+  '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
+  '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/aula/cursos': typeof AulaCursosIndexRoute
+  '/docente/cursos': typeof DocenteCursosIndexRoute
+  '/docente/entregas': typeof DocenteEntregasIndexRoute
+  '/institucional/academico': typeof InstitucionalAcademicoIndexRoute
+  '/institucional/docentes': typeof InstitucionalDocentesIndexRoute
+  '/institucional/estudiantes': typeof InstitucionalEstudiantesIndexRoute
+  '/institucional/inscripciones': typeof InstitucionalInscripcionesIndexRoute
+  '/aula/cursos/$slug': typeof AulaCursosSlugIndexRoute
+  '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aula': typeof AulaRouteWithChildren
+  '/auth': typeof AuthRoute
   '/contacto': typeof ContactoRoute
+  '/docente': typeof DocenteRouteWithChildren
+  '/inscribirme': typeof InscribirmeRoute
+  '/institucional': typeof InstitucionalRouteWithChildren
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/verificar': typeof VerificarRoute
+  '/aula/agenda': typeof AulaAgendaRoute
+  '/aula/avisos': typeof AulaAvisosRoute
+  '/aula/certificados': typeof AulaCertificadosRoute
+  '/aula/entregas': typeof AulaEntregasRoute
+  '/aula/perfil': typeof AulaPerfilRoute
+  '/aula/progreso': typeof AulaProgresoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/docente/agenda': typeof DocenteAgendaRoute
+  '/docente/comunicaciones': typeof DocenteComunicacionesRoute
+  '/docente/estudiantes': typeof DocenteEstudiantesRoute
+  '/institucional/accesos': typeof InstitucionalAccesosRoute
+  '/institucional/calificaciones': typeof InstitucionalCalificacionesRoute
+  '/institucional/certificados': typeof InstitucionalCertificadosRoute
+  '/institucional/comunicaciones': typeof InstitucionalComunicacionesRoute
+  '/institucional/configuracion': typeof InstitucionalConfiguracionRoute
+  '/institucional/equipo': typeof InstitucionalEquipoRoute
+  '/institucional/institucion': typeof InstitucionalInstitucionRoute
+  '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cursos/': typeof CursosIndexRoute
+  '/docente/': typeof DocenteIndexRoute
+  '/institucional/': typeof InstitucionalIndexRoute
   '/programas/': typeof ProgramasIndexRoute
+  '/docente/cursos/$slug': typeof DocenteCursosSlugRoute
+  '/docente/entregas/$id': typeof DocenteEntregasIdRoute
+  '/institucional/academico/$slug': typeof InstitucionalAcademicoSlugRoute
+  '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
+  '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
+  '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/aula/cursos/': typeof AulaCursosIndexRoute
+  '/docente/cursos/': typeof DocenteCursosIndexRoute
+  '/docente/entregas/': typeof DocenteEntregasIndexRoute
+  '/institucional/academico/': typeof InstitucionalAcademicoIndexRoute
+  '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
+  '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
+  '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
+  '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aula'
+    | '/auth'
     | '/contacto'
+    | '/docente'
+    | '/inscribirme'
+    | '/institucional'
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/verificar'
+    | '/aula/agenda'
+    | '/aula/avisos'
+    | '/aula/certificados'
+    | '/aula/entregas'
+    | '/aula/perfil'
+    | '/aula/progreso'
     | '/blog/$slug'
     | '/cursos/$slug'
+    | '/docente/agenda'
+    | '/docente/comunicaciones'
+    | '/docente/estudiantes'
+    | '/institucional/accesos'
+    | '/institucional/calificaciones'
+    | '/institucional/certificados'
+    | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
+    | '/institucional/institucion'
+    | '/institucional/reportes'
     | '/programas/$slug'
+    | '/aula/'
     | '/blog/'
     | '/cursos/'
+    | '/docente/'
+    | '/institucional/'
     | '/programas/'
+    | '/docente/cursos/$slug'
+    | '/docente/entregas/$id'
+    | '/institucional/academico/$slug'
+    | '/institucional/docentes/$id'
+    | '/institucional/estudiantes/$id'
+    | '/institucional/inscripciones/$id'
+    | '/aula/cursos/'
+    | '/docente/cursos/'
+    | '/docente/entregas/'
+    | '/institucional/academico/'
+    | '/institucional/docentes/'
+    | '/institucional/estudiantes/'
+    | '/institucional/inscripciones/'
+    | '/aula/cursos/$slug/'
+    | '/aula/cursos/$slug/clases/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/contacto'
+    | '/inscribirme'
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/verificar'
+    | '/aula/agenda'
+    | '/aula/avisos'
+    | '/aula/certificados'
+    | '/aula/entregas'
+    | '/aula/perfil'
+    | '/aula/progreso'
     | '/blog/$slug'
     | '/cursos/$slug'
+    | '/docente/agenda'
+    | '/docente/comunicaciones'
+    | '/docente/estudiantes'
+    | '/institucional/accesos'
+    | '/institucional/calificaciones'
+    | '/institucional/certificados'
+    | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
+    | '/institucional/institucion'
+    | '/institucional/reportes'
     | '/programas/$slug'
+    | '/aula'
     | '/blog'
     | '/cursos'
+    | '/docente'
+    | '/institucional'
     | '/programas'
+    | '/docente/cursos/$slug'
+    | '/docente/entregas/$id'
+    | '/institucional/academico/$slug'
+    | '/institucional/docentes/$id'
+    | '/institucional/estudiantes/$id'
+    | '/institucional/inscripciones/$id'
+    | '/aula/cursos'
+    | '/docente/cursos'
+    | '/docente/entregas'
+    | '/institucional/academico'
+    | '/institucional/docentes'
+    | '/institucional/estudiantes'
+    | '/institucional/inscripciones'
+    | '/aula/cursos/$slug'
+    | '/aula/cursos/$slug/clases/$lessonId'
   id:
     | '__root__'
     | '/'
+    | '/aula'
+    | '/auth'
     | '/contacto'
+    | '/docente'
+    | '/inscribirme'
+    | '/institucional'
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/verificar'
+    | '/aula/agenda'
+    | '/aula/avisos'
+    | '/aula/certificados'
+    | '/aula/entregas'
+    | '/aula/perfil'
+    | '/aula/progreso'
     | '/blog/$slug'
     | '/cursos/$slug'
+    | '/docente/agenda'
+    | '/docente/comunicaciones'
+    | '/docente/estudiantes'
+    | '/institucional/accesos'
+    | '/institucional/calificaciones'
+    | '/institucional/certificados'
+    | '/institucional/comunicaciones'
+    | '/institucional/configuracion'
+    | '/institucional/equipo'
+    | '/institucional/institucion'
+    | '/institucional/reportes'
     | '/programas/$slug'
+    | '/aula/'
     | '/blog/'
     | '/cursos/'
+    | '/docente/'
+    | '/institucional/'
     | '/programas/'
+    | '/docente/cursos/$slug'
+    | '/docente/entregas/$id'
+    | '/institucional/academico/$slug'
+    | '/institucional/docentes/$id'
+    | '/institucional/estudiantes/$id'
+    | '/institucional/inscripciones/$id'
+    | '/aula/cursos/'
+    | '/docente/cursos/'
+    | '/docente/entregas/'
+    | '/institucional/academico/'
+    | '/institucional/docentes/'
+    | '/institucional/estudiantes/'
+    | '/institucional/inscripciones/'
+    | '/aula/cursos/$slug/'
+    | '/aula/cursos/$slug/clases/$lessonId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AulaRoute: typeof AulaRouteWithChildren
+  AuthRoute: typeof AuthRoute
   ContactoRoute: typeof ContactoRoute
+  DocenteRoute: typeof DocenteRouteWithChildren
+  InscribirmeRoute: typeof InscribirmeRoute
+  InstitucionalRoute: typeof InstitucionalRouteWithChildren
   InteligenciaArtificialRoute: typeof InteligenciaArtificialRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  VerificarRoute: typeof VerificarRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
   ProgramasSlugRoute: typeof ProgramasSlugRoute
@@ -182,11 +687,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aula': {
+      id: '/aula'
+      path: '/aula'
+      fullPath: '/aula'
+      preLoaderRoute: typeof AulaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contacto': {
       id: '/contacto'
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docente': {
+      id: '/docente'
+      path: '/docente'
+      fullPath: '/docente'
+      preLoaderRoute: typeof DocenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inscribirme': {
+      id: '/inscribirme'
+      path: '/inscribirme'
+      fullPath: '/inscribirme'
+      preLoaderRoute: typeof InscribirmeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institucional': {
+      id: '/institucional'
+      path: '/institucional'
+      fullPath: '/institucional'
+      preLoaderRoute: typeof InstitucionalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inteligencia-artificial': {
@@ -209,6 +749,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/privacidad'
       preLoaderRoute: typeof PrivacidadRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/verificar': {
+      id: '/verificar'
+      path: '/verificar'
+      fullPath: '/verificar'
+      preLoaderRoute: typeof VerificarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aula/': {
+      id: '/aula/'
+      path: '/'
+      fullPath: '/aula/'
+      preLoaderRoute: typeof AulaIndexRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/agenda': {
+      id: '/aula/agenda'
+      path: '/agenda'
+      fullPath: '/aula/agenda'
+      preLoaderRoute: typeof AulaAgendaRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/avisos': {
+      id: '/aula/avisos'
+      path: '/avisos'
+      fullPath: '/aula/avisos'
+      preLoaderRoute: typeof AulaAvisosRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/certificados': {
+      id: '/aula/certificados'
+      path: '/certificados'
+      fullPath: '/aula/certificados'
+      preLoaderRoute: typeof AulaCertificadosRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/entregas': {
+      id: '/aula/entregas'
+      path: '/entregas'
+      fullPath: '/aula/entregas'
+      preLoaderRoute: typeof AulaEntregasRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/perfil': {
+      id: '/aula/perfil'
+      path: '/perfil'
+      fullPath: '/aula/perfil'
+      preLoaderRoute: typeof AulaPerfilRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/progreso': {
+      id: '/aula/progreso'
+      path: '/progreso'
+      fullPath: '/aula/progreso'
+      preLoaderRoute: typeof AulaProgresoRouteImport
+      parentRoute: typeof AulaRoute
     }
     '/blog/': {
       id: '/blog/'
@@ -238,6 +834,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CursosSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docente/': {
+      id: '/docente/'
+      path: '/'
+      fullPath: '/docente/'
+      preLoaderRoute: typeof DocenteIndexRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/agenda': {
+      id: '/docente/agenda'
+      path: '/agenda'
+      fullPath: '/docente/agenda'
+      preLoaderRoute: typeof DocenteAgendaRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/comunicaciones': {
+      id: '/docente/comunicaciones'
+      path: '/comunicaciones'
+      fullPath: '/docente/comunicaciones'
+      preLoaderRoute: typeof DocenteComunicacionesRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/estudiantes': {
+      id: '/docente/estudiantes'
+      path: '/estudiantes'
+      fullPath: '/docente/estudiantes'
+      preLoaderRoute: typeof DocenteEstudiantesRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/institucional/': {
+      id: '/institucional/'
+      path: '/'
+      fullPath: '/institucional/'
+      preLoaderRoute: typeof InstitucionalIndexRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/accesos': {
+      id: '/institucional/accesos'
+      path: '/accesos'
+      fullPath: '/institucional/accesos'
+      preLoaderRoute: typeof InstitucionalAccesosRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/calificaciones': {
+      id: '/institucional/calificaciones'
+      path: '/calificaciones'
+      fullPath: '/institucional/calificaciones'
+      preLoaderRoute: typeof InstitucionalCalificacionesRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/certificados': {
+      id: '/institucional/certificados'
+      path: '/certificados'
+      fullPath: '/institucional/certificados'
+      preLoaderRoute: typeof InstitucionalCertificadosRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/comunicaciones': {
+      id: '/institucional/comunicaciones'
+      path: '/comunicaciones'
+      fullPath: '/institucional/comunicaciones'
+      preLoaderRoute: typeof InstitucionalComunicacionesRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/configuracion': {
+      id: '/institucional/configuracion'
+      path: '/configuracion'
+      fullPath: '/institucional/configuracion'
+      preLoaderRoute: typeof InstitucionalConfiguracionRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/equipo': {
+      id: '/institucional/equipo'
+      path: '/equipo'
+      fullPath: '/institucional/equipo'
+      preLoaderRoute: typeof InstitucionalEquipoRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/institucion': {
+      id: '/institucional/institucion'
+      path: '/institucion'
+      fullPath: '/institucional/institucion'
+      preLoaderRoute: typeof InstitucionalInstitucionRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/reportes': {
+      id: '/institucional/reportes'
+      path: '/reportes'
+      fullPath: '/institucional/reportes'
+      preLoaderRoute: typeof InstitucionalReportesRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
     '/programas/': {
       id: '/programas/'
       path: '/programas'
@@ -252,15 +939,223 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgramasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aula/cursos/': {
+      id: '/aula/cursos/'
+      path: '/cursos'
+      fullPath: '/aula/cursos/'
+      preLoaderRoute: typeof AulaCursosIndexRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/docente/cursos/': {
+      id: '/docente/cursos/'
+      path: '/cursos'
+      fullPath: '/docente/cursos/'
+      preLoaderRoute: typeof DocenteCursosIndexRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/cursos/$slug': {
+      id: '/docente/cursos/$slug'
+      path: '/cursos/$slug'
+      fullPath: '/docente/cursos/$slug'
+      preLoaderRoute: typeof DocenteCursosSlugRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/entregas/': {
+      id: '/docente/entregas/'
+      path: '/entregas'
+      fullPath: '/docente/entregas/'
+      preLoaderRoute: typeof DocenteEntregasIndexRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/docente/entregas/$id': {
+      id: '/docente/entregas/$id'
+      path: '/entregas/$id'
+      fullPath: '/docente/entregas/$id'
+      preLoaderRoute: typeof DocenteEntregasIdRouteImport
+      parentRoute: typeof DocenteRoute
+    }
+    '/institucional/academico/': {
+      id: '/institucional/academico/'
+      path: '/academico'
+      fullPath: '/institucional/academico/'
+      preLoaderRoute: typeof InstitucionalAcademicoIndexRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/academico/$slug': {
+      id: '/institucional/academico/$slug'
+      path: '/academico/$slug'
+      fullPath: '/institucional/academico/$slug'
+      preLoaderRoute: typeof InstitucionalAcademicoSlugRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/docentes/': {
+      id: '/institucional/docentes/'
+      path: '/docentes'
+      fullPath: '/institucional/docentes/'
+      preLoaderRoute: typeof InstitucionalDocentesIndexRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/docentes/$id': {
+      id: '/institucional/docentes/$id'
+      path: '/docentes/$id'
+      fullPath: '/institucional/docentes/$id'
+      preLoaderRoute: typeof InstitucionalDocentesIdRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/estudiantes/': {
+      id: '/institucional/estudiantes/'
+      path: '/estudiantes'
+      fullPath: '/institucional/estudiantes/'
+      preLoaderRoute: typeof InstitucionalEstudiantesIndexRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/estudiantes/$id': {
+      id: '/institucional/estudiantes/$id'
+      path: '/estudiantes/$id'
+      fullPath: '/institucional/estudiantes/$id'
+      preLoaderRoute: typeof InstitucionalEstudiantesIdRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/inscripciones/': {
+      id: '/institucional/inscripciones/'
+      path: '/inscripciones'
+      fullPath: '/institucional/inscripciones/'
+      preLoaderRoute: typeof InstitucionalInscripcionesIndexRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/institucional/inscripciones/$id': {
+      id: '/institucional/inscripciones/$id'
+      path: '/inscripciones/$id'
+      fullPath: '/institucional/inscripciones/$id'
+      preLoaderRoute: typeof InstitucionalInscripcionesIdRouteImport
+      parentRoute: typeof InstitucionalRoute
+    }
+    '/aula/cursos/$slug/': {
+      id: '/aula/cursos/$slug/'
+      path: '/cursos/$slug'
+      fullPath: '/aula/cursos/$slug/'
+      preLoaderRoute: typeof AulaCursosSlugIndexRouteImport
+      parentRoute: typeof AulaRoute
+    }
+    '/aula/cursos/$slug/clases/$lessonId': {
+      id: '/aula/cursos/$slug/clases/$lessonId'
+      path: '/cursos/$slug/clases/$lessonId'
+      fullPath: '/aula/cursos/$slug/clases/$lessonId'
+      preLoaderRoute: typeof AulaCursosSlugClasesLessonIdRouteImport
+      parentRoute: typeof AulaRoute
+    }
   }
 }
 
+interface AulaRouteChildren {
+  AulaAgendaRoute: typeof AulaAgendaRoute
+  AulaAvisosRoute: typeof AulaAvisosRoute
+  AulaCertificadosRoute: typeof AulaCertificadosRoute
+  AulaEntregasRoute: typeof AulaEntregasRoute
+  AulaPerfilRoute: typeof AulaPerfilRoute
+  AulaProgresoRoute: typeof AulaProgresoRoute
+  AulaIndexRoute: typeof AulaIndexRoute
+  AulaCursosIndexRoute: typeof AulaCursosIndexRoute
+  AulaCursosSlugIndexRoute: typeof AulaCursosSlugIndexRoute
+  AulaCursosSlugClasesLessonIdRoute: typeof AulaCursosSlugClasesLessonIdRoute
+}
+
+const AulaRouteChildren: AulaRouteChildren = {
+  AulaAgendaRoute: AulaAgendaRoute,
+  AulaAvisosRoute: AulaAvisosRoute,
+  AulaCertificadosRoute: AulaCertificadosRoute,
+  AulaEntregasRoute: AulaEntregasRoute,
+  AulaPerfilRoute: AulaPerfilRoute,
+  AulaProgresoRoute: AulaProgresoRoute,
+  AulaIndexRoute: AulaIndexRoute,
+  AulaCursosIndexRoute: AulaCursosIndexRoute,
+  AulaCursosSlugIndexRoute: AulaCursosSlugIndexRoute,
+  AulaCursosSlugClasesLessonIdRoute: AulaCursosSlugClasesLessonIdRoute,
+}
+
+const AulaRouteWithChildren = AulaRoute._addFileChildren(AulaRouteChildren)
+
+interface DocenteRouteChildren {
+  DocenteAgendaRoute: typeof DocenteAgendaRoute
+  DocenteComunicacionesRoute: typeof DocenteComunicacionesRoute
+  DocenteEstudiantesRoute: typeof DocenteEstudiantesRoute
+  DocenteIndexRoute: typeof DocenteIndexRoute
+  DocenteCursosSlugRoute: typeof DocenteCursosSlugRoute
+  DocenteEntregasIdRoute: typeof DocenteEntregasIdRoute
+  DocenteCursosIndexRoute: typeof DocenteCursosIndexRoute
+  DocenteEntregasIndexRoute: typeof DocenteEntregasIndexRoute
+}
+
+const DocenteRouteChildren: DocenteRouteChildren = {
+  DocenteAgendaRoute: DocenteAgendaRoute,
+  DocenteComunicacionesRoute: DocenteComunicacionesRoute,
+  DocenteEstudiantesRoute: DocenteEstudiantesRoute,
+  DocenteIndexRoute: DocenteIndexRoute,
+  DocenteCursosSlugRoute: DocenteCursosSlugRoute,
+  DocenteEntregasIdRoute: DocenteEntregasIdRoute,
+  DocenteCursosIndexRoute: DocenteCursosIndexRoute,
+  DocenteEntregasIndexRoute: DocenteEntregasIndexRoute,
+}
+
+const DocenteRouteWithChildren =
+  DocenteRoute._addFileChildren(DocenteRouteChildren)
+
+interface InstitucionalRouteChildren {
+  InstitucionalAccesosRoute: typeof InstitucionalAccesosRoute
+  InstitucionalCalificacionesRoute: typeof InstitucionalCalificacionesRoute
+  InstitucionalCertificadosRoute: typeof InstitucionalCertificadosRoute
+  InstitucionalComunicacionesRoute: typeof InstitucionalComunicacionesRoute
+  InstitucionalConfiguracionRoute: typeof InstitucionalConfiguracionRoute
+  InstitucionalEquipoRoute: typeof InstitucionalEquipoRoute
+  InstitucionalInstitucionRoute: typeof InstitucionalInstitucionRoute
+  InstitucionalReportesRoute: typeof InstitucionalReportesRoute
+  InstitucionalIndexRoute: typeof InstitucionalIndexRoute
+  InstitucionalAcademicoSlugRoute: typeof InstitucionalAcademicoSlugRoute
+  InstitucionalDocentesIdRoute: typeof InstitucionalDocentesIdRoute
+  InstitucionalEstudiantesIdRoute: typeof InstitucionalEstudiantesIdRoute
+  InstitucionalInscripcionesIdRoute: typeof InstitucionalInscripcionesIdRoute
+  InstitucionalAcademicoIndexRoute: typeof InstitucionalAcademicoIndexRoute
+  InstitucionalDocentesIndexRoute: typeof InstitucionalDocentesIndexRoute
+  InstitucionalEstudiantesIndexRoute: typeof InstitucionalEstudiantesIndexRoute
+  InstitucionalInscripcionesIndexRoute: typeof InstitucionalInscripcionesIndexRoute
+}
+
+const InstitucionalRouteChildren: InstitucionalRouteChildren = {
+  InstitucionalAccesosRoute: InstitucionalAccesosRoute,
+  InstitucionalCalificacionesRoute: InstitucionalCalificacionesRoute,
+  InstitucionalCertificadosRoute: InstitucionalCertificadosRoute,
+  InstitucionalComunicacionesRoute: InstitucionalComunicacionesRoute,
+  InstitucionalConfiguracionRoute: InstitucionalConfiguracionRoute,
+  InstitucionalEquipoRoute: InstitucionalEquipoRoute,
+  InstitucionalInstitucionRoute: InstitucionalInstitucionRoute,
+  InstitucionalReportesRoute: InstitucionalReportesRoute,
+  InstitucionalIndexRoute: InstitucionalIndexRoute,
+  InstitucionalAcademicoSlugRoute: InstitucionalAcademicoSlugRoute,
+  InstitucionalDocentesIdRoute: InstitucionalDocentesIdRoute,
+  InstitucionalEstudiantesIdRoute: InstitucionalEstudiantesIdRoute,
+  InstitucionalInscripcionesIdRoute: InstitucionalInscripcionesIdRoute,
+  InstitucionalAcademicoIndexRoute: InstitucionalAcademicoIndexRoute,
+  InstitucionalDocentesIndexRoute: InstitucionalDocentesIndexRoute,
+  InstitucionalEstudiantesIndexRoute: InstitucionalEstudiantesIndexRoute,
+  InstitucionalInscripcionesIndexRoute: InstitucionalInscripcionesIndexRoute,
+}
+
+const InstitucionalRouteWithChildren = InstitucionalRoute._addFileChildren(
+  InstitucionalRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AulaRoute: AulaRouteWithChildren,
+  AuthRoute: AuthRoute,
   ContactoRoute: ContactoRoute,
+  DocenteRoute: DocenteRouteWithChildren,
+  InscribirmeRoute: InscribirmeRoute,
+  InstitucionalRoute: InstitucionalRouteWithChildren,
   InteligenciaArtificialRoute: InteligenciaArtificialRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
+  VerificarRoute: VerificarRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,
   ProgramasSlugRoute: ProgramasSlugRoute,

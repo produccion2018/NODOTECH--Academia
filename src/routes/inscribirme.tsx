@@ -1,0 +1,342 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckCircle2, FileCheck2, MapPin, ShieldCheck, UserCheck } from "lucide-react";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { PageHero } from "@/components/site/PageHero";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { courses, getCatalogItem, programs } from "@/data/catalog";
+import { activeCities } from "@/data/academic-demo";
+
+type EnrollSearch = { type?: "program" | "course"; item?: string };
+
+export const Route = createFileRoute("/inscribirme")({
+  validateSearch: (search: Record<string, unknown>): EnrollSearch => ({
+    ...(search["type"] === "program" || search["type"] === "course"
+      ? { type: search["type"] }
+      : {}),
+    ...(typeof search["item"] === "string" ? { item: search["item"] } : {}),
+  }),
+  head: () => ({
+    meta: [
+      { title: "Inscripción gratuita | NODOTECH" },
+      {
+        name: "description",
+        content:
+          "Solicita tu cupo gratuito en los programas y cursos de NODOTECH para residentes de Cartagena de Indias.",
+      },
+      { property: "og:title", content: "Inscripción gratuita | NODOTECH" },
+      {
+        property: "og:description",
+        content: "Solicita tu cupo en un programa o curso de NODOTECH.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: EnrollPage,
+});
+
+const steps = [
+  {
+    icon: FileCheck2,
+    title: "Envías tu solicitud",
+    text: "Completas tus datos y eliges un programa o curso.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Revisamos tus requisitos",
+    text: "Validamos tu residencia en Cartagena de Indias.",
+  },
+  {
+    icon: UserCheck,
+    title: "Activas tu acceso",
+    text: "Recibes una invitación para entrar a tu aula.",
+  },
+];
+
+function EnrollPage() {
+  const search = Route.useSearch();
+  const preset = getCatalogItem(search.type, search.item);
+  const [selection, setSelection] = useState(preset ? `${preset.type}:${preset.slug}` : "");
+  const [consent, setConsent] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setReady(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  return (
+    <PublicLayout>
+      <PageHero
+        eyebrow="Inscripción gratuita"
+        title="Solicita tu cupo en NODOTECH"
+        description="La formación es gratuita para personas que residen en Cartagena de Indias. Completa el formulario y revisaremos tu solicitud."
+      />
+      <section className="py-14 sm:py-20">
+        <div className="container-site grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+          {ready ? (
+            <div className="h-fit rounded-2xl border border-teal/30 bg-teal/5 p-8 text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />
+              <h2 className="mt-4 text-xl font-bold text-primary">Formulario completo</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                Tus datos están listos, pero esta versión todavía no envía solicitudes. El registro
+                se habilitará cuando conectemos la plataforma. Si tienes dudas, escríbenos desde la
+                página de contacto.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Button asChild className="bg-primary text-primary-foreground">
+                  <Link to="/contacto">Ir a contacto</Link>
+                </Button>
+                <Button variant="outline" onClick={() => setReady(false)}>
+                  Revisar mis datos
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={submit}
+              className="space-y-8 rounded-2xl border bg-card p-6 shadow-soft sm:p-8"
+            >
+              <fieldset className="space-y-5">
+                <legend className="text-lg font-bold text-primary">
+                  Formación que te interesa
+                </legend>
+                <div className="space-y-2">
+                  <Label>Programa o curso</Label>
+                  <Select value={selection} onValueChange={setSelection} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Elige una opción" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Programas integrales</SelectLabel>
+                        {programs.map((program) => (
+                          <SelectItem key={program.slug} value={`program:${program.slug}`}>
+                            {program.title}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                      <SelectGroup>
+                        <SelectLabel>Cursos cortos</SelectLabel>
+                        {courses.map((course) => (
+                          <SelectItem key={course.slug} value={`course:${course.slug}`}>
+                            {course.title}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Conocimientos previos</Label>
+                    <Select defaultValue="Ninguno">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {["Ninguno", "Básico", "Intermedio"].map((item) => (
+                          <SelectItem key={item} value={item}>
+                            {item}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Disponibilidad</Label>
+                    <Select defaultValue="Noche">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {["Mañana", "Tarde", "Noche", "Fines de semana"].map((item) => (
+                          <SelectItem key={item} value={item}>
+                            {item}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset className="space-y-5 border-t pt-8">
+                <legend className="text-lg font-bold text-primary">Tus datos</legend>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="e-name">Nombre completo</Label>
+                    <Input id="e-name" required minLength={3} maxLength={120} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Tipo de documento</Label>
+                    <Select defaultValue="CC">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="CC">Cédula de ciudadanía</SelectItem>
+                        <SelectItem value="TI">Tarjeta de identidad</SelectItem>
+                        <SelectItem value="CE">Cédula de extranjería</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="e-doc">Número de documento</Label>
+                    <Input id="e-doc" required inputMode="numeric" />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="e-issue">Lugar de expedición del documento</Label>
+                    <Input id="e-issue" required placeholder="Ciudad donde se expidió" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="e-birth">Fecha de nacimiento</Label>
+                    <Input id="e-birth" type="date" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="e-phone">Teléfono</Label>
+                    <Input id="e-phone" type="tel" required />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="e-email">Correo electrónico</Label>
+                    <Input id="e-email" type="email" required placeholder="tu@correo.com" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset className="space-y-5 border-t pt-8">
+                <legend className="text-lg font-bold text-primary">Residencia</legend>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="e-hood">Barrio o corregimiento</Label>
+                    <Input id="e-hood" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="e-city">Municipio</Label>
+                    <Input
+                      id="e-city"
+                      value={activeCities
+                        .map((city) => `${city.name}, ${city.department}`)
+                        .join(" · ")}
+                      readOnly
+                      className="bg-mist"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Por ahora solo recibimos inscripciones de{" "}
+                      {activeCities.map((city) => city.name).join(", ")}.
+                    </p>
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="e-file">
+                      Certificado de residencia o recibo de servicio público
+                    </Label>
+                    <Input
+                      id="e-file"
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      required
+                      className="cursor-pointer file:mr-3 file:font-semibold file:text-primary"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      PDF o imagen, a tu nombre y con dirección en la ciudad. Es obligatorio: con él
+                      verificamos que vives en una ciudad habilitada.
+                    </p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset className="space-y-5 border-t pt-8">
+                <legend className="text-lg font-bold text-primary">Motivación</legend>
+                <div className="space-y-2">
+                  <Label htmlFor="e-why">¿Por qué quieres estudiar esta formación?</Label>
+                  <Textarea
+                    id="e-why"
+                    rows={4}
+                    maxLength={1000}
+                    placeholder="Cuéntanos brevemente qué te gustaría lograr."
+                  />
+                </div>
+                <label className="flex items-start gap-3 text-sm leading-6 text-muted-foreground">
+                  <Checkbox
+                    checked={consent}
+                    onCheckedChange={(value) => setConsent(value === true)}
+                    className="mt-1"
+                    required
+                  />
+                  <span>
+                    Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012 y
+                    la{" "}
+                    <Link to="/privacidad" className="font-semibold text-teal hover:underline">
+                      política de privacidad
+                    </Link>
+                    .
+                  </span>
+                </label>
+              </fieldset>
+
+              <p className="rounded-xl bg-mist px-4 py-3 text-sm leading-6 text-muted-foreground">
+                Cada persona puede cursar un solo programa o curso a la vez. Si ya tienes uno en
+                curso con tu documento, podrás inscribirte en otro cuando lo finalices.
+              </p>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={!consent || !selection}
+                className="bg-primary text-primary-foreground"
+              >
+                Enviar solicitud
+              </Button>
+            </form>
+          )}
+
+          <aside className="h-fit space-y-6 lg:sticky lg:top-28">
+            <div className="rounded-2xl border bg-mist p-7">
+              <h2 className="text-xl font-extrabold text-primary">Cómo funciona</h2>
+              <ol className="mt-6 space-y-5">
+                {steps.map((step, index) => (
+                  <li key={step.title} className="flex gap-4">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-card text-teal">
+                      <step.icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-primary">
+                        {index + 1}. {step.title}
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p className="flex gap-3 text-xs leading-5 text-muted-foreground">
+              <MapPin className="h-4 w-4 shrink-0 text-teal" />
+              Los cupos son gratuitos para residentes de Cartagena de Indias. Los certificados
+              acreditan la finalización de recorridos propios y no constituyen títulos oficiales.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              ¿Ya tienes cuenta?{" "}
+              <Link to="/auth" className="font-semibold text-teal hover:underline">
+                Ingresa aquí
+              </Link>
+            </p>
+          </aside>
+        </div>
+      </section>
+    </PublicLayout>
+  );
+}
