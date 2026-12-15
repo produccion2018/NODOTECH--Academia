@@ -13,14 +13,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DetailList, Panel, PortalHeader } from "@/components/portal/PortalUi";
+import { aiPolicy, quizTiming } from "@/data/quizzes";
+import { courses } from "@/data/catalog";
 import { notifyPreview } from "@/components/portal/notify";
-import {
-  academicRules,
-  cities,
-  formatDate,
-  formatGrade,
-  YOUTUBE_CHANNEL_URL,
-} from "@/data/academic-demo";
+import { academicRules, cities, formatDate, formatGrade } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/institucional/configuracion")({
   head: () => ({ meta: [{ title: "Configuración | Portal institucional" }] }),
@@ -31,7 +27,7 @@ function SettingsPage() {
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(cities.map((city) => [city.id, city.active])),
   );
-  const [channel, setChannel] = useState(YOUTUBE_CHANNEL_URL);
+  const [channel, setChannel] = useState("");
 
   function toggle(id: string, name: string, value: boolean) {
     setEnabled((current) => ({ ...current, [id]: value }));
@@ -116,6 +112,11 @@ function SettingsPage() {
               columns={1}
               items={[
                 {
+                  label: "Entregas",
+                  value:
+                    "Fecha fija y tiempo límite. Mismo tema para todos, con ejercicios distintos para cada estudiante.",
+                },
+                {
                   label: "Entregas fuera de plazo",
                   value: academicRules.lateSubmissionsAccepted
                     ? "Se aceptan"
@@ -134,6 +135,49 @@ function SettingsPage() {
             />
           </Panel>
         </div>
+
+        <Panel
+          title="Cuestionarios después de cada clase"
+          description="Individuales, con tiempo límite y nota inmediata que suma al seguimiento"
+        >
+          <DetailList
+            columns={3}
+            items={[
+              {
+                label: "Sin IA",
+                value: `${quizTiming.withoutAi} segundos por pregunta (10 preguntas = ${(quizTiming.withoutAi * 10) / 60} min)`,
+              },
+              {
+                label: "Con IA permitida",
+                value: `${quizTiming.withAi / 60} minutos por pregunta`,
+              },
+              {
+                label: "Intentos",
+                value: `${quizTiming.attempts}, sin volver a preguntas anteriores`,
+              },
+            ]}
+          />
+          <div className="mt-5 overflow-x-auto rounded-xl border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Curso</TableHead>
+                  <TableHead>Uso de IA en cuestionarios y entregas</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {courses.map((course) => (
+                  <TableRow key={course.slug}>
+                    <TableCell className="font-medium text-primary">{course.title}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {aiPolicy(course.slug)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Panel>
 
         <Panel
           title="Canal de YouTube"
@@ -155,6 +199,9 @@ function SettingsPage() {
                 onChange={(event) => setChannel(event.target.value)}
                 placeholder="https://www.youtube.com/@nodotech"
               />
+              <p className="text-xs text-muted-foreground">
+                El canal todavía no está creado. Mientras tanto, los botones de video abren YouTube.
+              </p>
             </div>
             <Button type="submit" variant="outline">
               Guardar

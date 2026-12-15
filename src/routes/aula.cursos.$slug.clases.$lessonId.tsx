@@ -17,6 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CourseOutline } from "@/components/portal/CourseOutline";
 import { SlideViewer } from "@/components/portal/SlideViewer";
+import { TimedQuiz } from "@/components/portal/TimedQuiz";
+import { aiPolicy, isAiAllowed, quizForLesson } from "@/data/quizzes";
 import { Panel, StatusBadge } from "@/components/portal/PortalUi";
 import { notifyPreview } from "@/components/portal/notify";
 import { getStudentContext } from "@/components/portal/student-context";
@@ -71,6 +73,12 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
   const pendingRelease = release && !isReleased(release) ? release : undefined;
   const teacher = getCourseTeacher(slug);
   const slides = slidesForLesson(course, lesson, moduleIndex);
+  const quiz = quizForLesson(slug, lessonId);
+  const aiAllowed = isAiAllowed(
+    slug,
+    lessonId,
+    flat.map((entry) => entry.lesson.id),
+  );
   const submission = submissions.find((entry) => entry.assessmentId === `${slug}--act-${lessonId}`);
 
   function toggleDone() {
@@ -167,6 +175,7 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
             <TabsList className="h-auto flex-wrap justify-start bg-mist">
               <TabsTrigger value="diapositivas">Diapositivas</TabsTrigger>
               <TabsTrigger value="contenido">Resumen</TabsTrigger>
+              <TabsTrigger value="cuestionario">Cuestionario</TabsTrigger>
               <TabsTrigger value="actividad">Actividad</TabsTrigger>
               <TabsTrigger value="materiales">Materiales</TabsTrigger>
             </TabsList>
@@ -177,6 +186,15 @@ function LessonView({ slug, lessonId }: { slug: string; lessonId: string }) {
               <div className="rounded-2xl border bg-card p-6">
                 <p className="text-base leading-8 text-foreground/90">{lesson.content}</p>
               </div>
+            </TabsContent>
+            <TabsContent value="cuestionario" className="mt-5">
+              <TimedQuiz
+                key={lessonId}
+                questions={quiz}
+                aiAllowed={aiAllowed}
+                aiPolicy={aiPolicy(slug)}
+                {...(pendingRelease ? { opensOn: pendingRelease.date } : {})}
+              />
             </TabsContent>
             <TabsContent value="actividad" className="mt-5 space-y-5">
               <div className="rounded-2xl border bg-card p-6">
