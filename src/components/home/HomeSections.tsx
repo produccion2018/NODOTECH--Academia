@@ -34,7 +34,7 @@ export function ProgramsSection() {
   return (
     <section className="bg-mist py-20 sm:py-24">
       <div className="container-site">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><SectionHeading eyebrow="Programas integrales" title="Elige una ruta. Construye tu futuro." description="Recorridos organizados para pasar de los fundamentos a proyectos cada vez más completos." /><Button asChild variant="outline" className="w-fit"><Link to="/programas">Ver los 7 programas<ArrowRight className="h-4 w-4" /></Link></Button></div>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><SectionHeading eyebrow="Programas integrales" title="Elige una ruta. Construye tu futuro." description="Recorridos organizados para pasar de los fundamentos a proyectos cada vez más completos." /><Button asChild variant="outline" className="w-fit"><Link to="/programas">Ver los {programs.length} programas<ArrowRight className="h-4 w-4" /></Link></Button></div>
         <div className="mt-10 grid gap-6 lg:grid-cols-2">{programs.slice(0, 4).map((program) => <ProgramCard key={program.slug} program={program} />)}</div>
       </div>
     </section>

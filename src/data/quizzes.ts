@@ -34,6 +34,8 @@ const aiUnlock: Record<string, { lessonId: string; label: string } | "siempre" |
   "claude-desde-cero": "siempre",
   "automatizacion-con-n8n": "siempre",
   "frontend-con-ia": "siempre",
+  "producto-digital-con-ia": "siempre",
+  "integraciones-de-ia": "siempre",
 };
 
 export function aiPolicy(courseSlug: string) {

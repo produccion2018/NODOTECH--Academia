@@ -28,6 +28,7 @@ export type Teacher = {
 
 const categoryTeacher: Record<string, string> = {
   "Programación frontend": "mauro",
+  "Programación backend": "mauro",
   "Inteligencia artificial": "daniel",
   "Datos y productividad": "santiago",
   "Marketing y contenidos": "camila",
