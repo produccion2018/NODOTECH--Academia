@@ -1,0 +1,22 @@
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { PortalShell } from "@/components/portal/PortalShell";
+import { studentNav } from "@/components/portal/nav";
+import { demoStudentId, getStudent } from "@/data/academic-demo";
+
+export const Route = createFileRoute("/aula")({
+  head: () => ({ meta: [{ title: "Mi aula | NODOTECH" }, { name: "robots", content: "noindex" }] }),
+  component: StudentPortalLayout,
+});
+
+function StudentPortalLayout() {
+  const student = getStudent(demoStudentId);
+  return (
+    <PortalShell
+      space="Portal del estudiante"
+      groups={studentNav}
+      user={{ name: student?.name ?? "Estudiante", role: "Estudiante" }}
+    >
+      <Outlet />
+    </PortalShell>
+  );
+}
