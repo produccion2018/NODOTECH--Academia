@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileCheck2, MapPin, ShieldCheck, UserCheck } from "lucide-react";
+import { Ban, CheckCircle2, FileCheck2, MapPin, ShieldCheck, UserCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { courses, getCatalogItem, programs } from "@/data/catalog";
-import { activeCities } from "@/data/academic-demo";
+import { activeCities, cities, isCityEnabled } from "@/data/academic-demo";
 
 type EnrollSearch = { type?: "program" | "course"; item?: string };
 
@@ -73,6 +73,8 @@ function EnrollPage() {
   const [selection, setSelection] = useState(preset ? `${preset.type}:${preset.slug}` : "");
   const [consent, setConsent] = useState(false);
   const [ready, setReady] = useState(false);
+  const [issuePlace, setIssuePlace] = useState("");
+  const issueBlocked = issuePlace !== "" && !isCityEnabled(issuePlace);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -200,10 +202,39 @@ function EnrollPage() {
                     <Label htmlFor="e-doc">Número de documento</Label>
                     <Input id="e-doc" required inputMode="numeric" />
                   </div>
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label htmlFor="e-issue">Lugar de expedición del documento</Label>
-                    <Input id="e-issue" required placeholder="Ciudad donde se expidió" />
+                  <div className="space-y-2">
+                    <Label htmlFor="e-issue-date">Fecha de expedición</Label>
+                    <Input id="e-issue-date" type="date" required />
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="e-issue">Lugar de expedición</Label>
+                    <Select value={issuePlace} onValueChange={setIssuePlace} required>
+                      <SelectTrigger id="e-issue" aria-invalid={issueBlocked}>
+                        <SelectValue placeholder="Selecciona la ciudad" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cities.map((city) => (
+                          <SelectItem key={city.id} value={city.name}>
+                            {city.name}, {city.department}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="Otra ciudad">Otra ciudad</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {issueBlocked && (
+                    <div
+                      role="alert"
+                      className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm sm:col-span-2"
+                    >
+                      <Ban className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                      <p className="leading-6 text-destructive">
+                        No puedes continuar: por ahora solo aceptamos documentos expedidos en{" "}
+                        {activeCities.map((city) => city.name).join(", ")}. Te avisaremos cuando
+                        abramos inscripciones en tu ciudad.
+                      </p>
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <Label htmlFor="e-birth">Fecha de nacimiento</Label>
                     <Input id="e-birth" type="date" required />
@@ -296,7 +327,7 @@ function EnrollPage() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={!consent || !selection}
+                disabled={!consent || !selection || !issuePlace || issueBlocked}
                 className="bg-primary text-primary-foreground"
               >
                 Enviar solicitud
