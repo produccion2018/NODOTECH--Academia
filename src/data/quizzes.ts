@@ -31,6 +31,9 @@ const aiUnlock: Record<string, { lessonId: string; label: string } | "siempre" |
   "react-fundamentos": "siempre",
   "chatgpt-desde-cero": "siempre",
   "automatizacion-sin-codigo": "siempre",
+  "claude-desde-cero": "siempre",
+  "automatizacion-con-n8n": "siempre",
+  "frontend-con-ia": "siempre",
 };
 
 export function aiPolicy(courseSlug: string) {
