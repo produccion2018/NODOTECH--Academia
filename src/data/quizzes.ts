@@ -26,17 +26,15 @@ export const quizTiming = {
 
 /** Clase desde la que se permite usar IA en cada curso. Sin entrada: desde el módulo 2. */
 const aiUnlock: Record<string, { lessonId: string; label: string } | "siempre" | "nunca"> = {
-  "html-desde-cero": "nunca",
-  "javascript-desde-cero": { lessonId: "clase-2-3", label: "Eventos en el navegador (DOM)" },
-  "react-fundamentos": "siempre",
-  "chatgpt-desde-cero": "siempre",
-  "automatizacion-sin-codigo": "siempre",
-  "claude-desde-cero": "siempre",
-  "automatizacion-con-n8n": "siempre",
-  "frontend-con-ia": "siempre",
-  "producto-digital-con-ia": "siempre",
-  "integraciones-de-ia": "siempre",
-  "marketing-con-ia": "siempre",
+  "html-css-bootstrap": "nunca",
+  "javascript-typescript": { lessonId: "clase-2-3", label: "Eventos en el navegador (DOM)" },
+  "react-frontend": "siempre",
+  "ia-aplicada": "siempre",
+  "chatgpt-claude-gemini": "siempre",
+  "ingenieria-de-prompts": "siempre",
+  "automatizaciones-n8n-make": "siempre",
+  "agentes-de-ia": "siempre",
+  "lovable-base44": "siempre",
 };
 
 export function aiPolicy(courseSlug: string) {
@@ -57,7 +55,7 @@ export function isAiAllowed(courseSlug: string, lessonId: string, orderedLessonI
 }
 
 const bank: Record<string, Record<string, Omit<QuizQuestion, "id">[]>> = {
-  "html-desde-cero": {
+  "html-css-bootstrap": {
     "clase-1-1": [
       {
         prompt: "¿Qué hace el navegador cuando escribes una dirección web?",
@@ -223,7 +221,7 @@ const bank: Record<string, Record<string, Omit<QuizQuestion, "id">[]>> = {
       },
     ],
   },
-  "javascript-desde-cero": {
+  "javascript-typescript": {
     "clase-1-1": [
       {
         prompt: "¿Qué palabra declara una variable que no se va a reasignar?",

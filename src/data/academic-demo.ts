@@ -140,16 +140,16 @@ export const students: Student[] = [
     status: "activo",
     documentation: "completa",
     joinedAt: "2026-09-02",
-    programSlug: "desarrollo-full-stack-ia",
+    programSlug: "desarrollo-full-stack",
     enrollments: [
       {
-        courseSlug: "chatgpt-desde-cero",
+        courseSlug: "chatgpt-claude-gemini",
         completedLessons: 6,
         status: "finalizado",
         startedAt: "2026-09-08",
       },
       {
-        courseSlug: "html-desde-cero",
+        courseSlug: "html-css-bootstrap",
         completedLessons: 4,
         status: "en curso",
         startedAt: "2026-10-06",
@@ -166,16 +166,16 @@ export const students: Student[] = [
     status: "activo",
     documentation: "completa",
     joinedAt: "2026-09-04",
-    programSlug: "desarrollo-full-stack-ia",
+    programSlug: "desarrollo-full-stack",
     enrollments: [
       {
-        courseSlug: "html-desde-cero",
+        courseSlug: "html-css-bootstrap",
         completedLessons: 6,
         status: "finalizado",
         startedAt: "2026-09-15",
       },
       {
-        courseSlug: "javascript-desde-cero",
+        courseSlug: "javascript-typescript",
         completedLessons: 3,
         status: "en curso",
         startedAt: "2026-11-17",
@@ -194,7 +194,7 @@ export const students: Student[] = [
     joinedAt: "2026-10-01",
     enrollments: [
       {
-        courseSlug: "excel-basico",
+        courseSlug: "excel-power-bi",
         completedLessons: 5,
         status: "en curso",
         startedAt: "2026-10-13",
@@ -213,7 +213,7 @@ export const students: Student[] = [
     joinedAt: "2026-10-03",
     enrollments: [
       {
-        courseSlug: "html-desde-cero",
+        courseSlug: "html-css-bootstrap",
         completedLessons: 2,
         status: "en curso",
         startedAt: "2026-10-06",
@@ -230,10 +230,10 @@ export const students: Student[] = [
     status: "activo",
     documentation: "completa",
     joinedAt: "2026-09-10",
-    programSlug: "marketing-digital",
+    programSlug: "marketing-digital-community-management",
     enrollments: [
       {
-        courseSlug: "marketing-digital-fundamentos",
+        courseSlug: "seo-marketing-digital",
         completedLessons: 5,
         status: "en curso",
         startedAt: "2026-09-21",
@@ -252,13 +252,13 @@ export const students: Student[] = [
     joinedAt: "2026-09-15",
     enrollments: [
       {
-        courseSlug: "sql-desde-cero",
+        courseSlug: "mysql-sql",
         completedLessons: 6,
         status: "finalizado",
         startedAt: "2026-09-22",
       },
       {
-        courseSlug: "javascript-desde-cero",
+        courseSlug: "javascript-typescript",
         completedLessons: 2,
         status: "en curso",
         startedAt: "2026-11-17",
@@ -275,10 +275,10 @@ export const students: Student[] = [
     status: "activo",
     documentation: "pendiente",
     joinedAt: "2026-11-02",
-    programSlug: "ciberseguridad-seguridad-informatica",
+    programSlug: "redes-infraestructura-ciberseguridad",
     enrollments: [
       {
-        courseSlug: "ciberseguridad-desde-cero",
+        courseSlug: "fundamentos-ciberseguridad",
         completedLessons: 3,
         status: "en curso",
         startedAt: "2026-11-09",
@@ -297,7 +297,7 @@ export const students: Student[] = [
     joinedAt: "2026-08-20",
     enrollments: [
       {
-        courseSlug: "react-fundamentos",
+        courseSlug: "react-frontend",
         completedLessons: 2,
         status: "en curso",
         startedAt: "2026-09-01",
@@ -314,10 +314,10 @@ export const students: Student[] = [
     status: "pendiente de activación",
     documentation: "completa",
     joinedAt: "2026-12-10",
-    programSlug: "diseno-ux-ui",
+    programSlug: "ux-ui-experiencia-digital",
     enrollments: [
       {
-        courseSlug: "introduccion-ux-ui",
+        courseSlug: "diseno-ux-ui",
         completedLessons: 0,
         status: "por iniciar",
         startedAt: "2027-01-12",
@@ -336,7 +336,7 @@ export const students: Student[] = [
     joinedAt: "2026-12-12",
     enrollments: [
       {
-        courseSlug: "automatizacion-sin-codigo",
+        courseSlug: "automatizaciones-n8n-make",
         completedLessons: 0,
         status: "por iniciar",
         startedAt: "2027-01-12",
@@ -422,26 +422,26 @@ export function studentAverageProgress(item: Student) {
 export type ClassRelease = { id: string; courseSlug: string; lessonId: string; date: string };
 
 export const classReleases: ClassRelease[] = [
-  { id: "pub-01", courseSlug: "html-desde-cero", lessonId: "clase-2-2", date: "2026-12-10" },
-  { id: "pub-02", courseSlug: "html-desde-cero", lessonId: "clase-2-3", date: "2026-12-17" },
-  { id: "pub-03", courseSlug: "javascript-desde-cero", lessonId: "clase-1-3", date: "2026-12-09" },
-  { id: "pub-04", courseSlug: "javascript-desde-cero", lessonId: "clase-2-1", date: "2026-12-16" },
-  { id: "pub-05", courseSlug: "javascript-desde-cero", lessonId: "clase-2-2", date: "2026-12-23" },
-  { id: "pub-06", courseSlug: "excel-basico", lessonId: "clase-2-3", date: "2026-12-18" },
+  { id: "pub-01", courseSlug: "html-css-bootstrap", lessonId: "clase-2-2", date: "2026-12-10" },
+  { id: "pub-02", courseSlug: "html-css-bootstrap", lessonId: "clase-2-3", date: "2026-12-17" },
+  { id: "pub-03", courseSlug: "javascript-typescript", lessonId: "clase-1-3", date: "2026-12-09" },
+  { id: "pub-04", courseSlug: "javascript-typescript", lessonId: "clase-2-1", date: "2026-12-16" },
+  { id: "pub-05", courseSlug: "javascript-typescript", lessonId: "clase-2-2", date: "2026-12-23" },
+  { id: "pub-06", courseSlug: "excel-power-bi", lessonId: "clase-2-3", date: "2026-12-18" },
   {
     id: "pub-07",
-    courseSlug: "marketing-digital-fundamentos",
+    courseSlug: "seo-marketing-digital",
     lessonId: "clase-2-3",
     date: "2026-12-16",
   },
   {
     id: "pub-08",
-    courseSlug: "ciberseguridad-desde-cero",
+    courseSlug: "fundamentos-ciberseguridad",
     lessonId: "clase-2-2",
     date: "2026-12-17",
   },
-  { id: "pub-09", courseSlug: "react-fundamentos", lessonId: "clase-1-3", date: "2026-12-11" },
-  { id: "pub-10", courseSlug: "introduccion-ux-ui", lessonId: "clase-1-1", date: "2027-01-12" },
+  { id: "pub-09", courseSlug: "react-frontend", lessonId: "clase-1-3", date: "2026-12-11" },
+  { id: "pub-10", courseSlug: "diseno-ux-ui", lessonId: "clase-1-1", date: "2027-01-12" },
 ];
 
 export function isReleased(release: ClassRelease) {
@@ -496,7 +496,7 @@ export type Assessment = {
 export function assessmentsForCourse(course: Course): Assessment[] {
   const flat = flattenLessons(course);
   const base =
-    course.slug === "chatgpt-desde-cero"
+    course.slug === "chatgpt-claude-gemini"
       ? "2026-09-15"
       : course.slug.startsWith("javascript")
         ? "2026-11-24"
@@ -732,7 +732,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Bogotá D. C.",
     neighborhood: "Bocagrande",
     itemType: "course",
-    itemSlug: "sql-desde-cero",
+    itemSlug: "mysql-sql",
     knowledgeLevel: "Básico",
     availability: "Noche",
     motivation: "Me mudé hace poco y quiero aprender consultas para mi trabajo.",
@@ -750,7 +750,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "El Bosque",
     itemType: "course",
-    itemSlug: "excel-basico",
+    itemSlug: "excel-power-bi",
     knowledgeLevel: "Básico",
     availability: "Noche",
     motivation: "Quiero complementar lo que estoy aprendiendo.",
@@ -768,7 +768,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Getsemaní",
     itemType: "program",
-    itemSlug: "desarrollo-full-stack-ia",
+    itemSlug: "desarrollo-full-stack",
     knowledgeLevel: "Básico",
     availability: "Noche",
     motivation: "Quiero cambiar de área laboral y crear aplicaciones para negocios del barrio.",
@@ -786,7 +786,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "La Boquilla",
     itemType: "course",
-    itemSlug: "excel-basico",
+    itemSlug: "excel-power-bi",
     knowledgeLevel: "Ninguno",
     availability: "Tarde",
     motivation: "Necesito organizar el inventario de mi tienda.",
@@ -804,7 +804,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Chiquinquirá",
     itemType: "course",
-    itemSlug: "introduccion-ux-ui",
+    itemSlug: "diseno-ux-ui",
     knowledgeLevel: "Ninguno",
     availability: "Fines de semana",
     motivation: "Me interesa el diseño de aplicaciones.",
@@ -823,7 +823,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Nelson Mandela",
     itemType: "course",
-    itemSlug: "automatizacion-sin-codigo",
+    itemSlug: "automatizaciones-n8n-make",
     knowledgeLevel: "Básico",
     availability: "Noche",
     motivation: "Automatizar reportes en mi trabajo.",
@@ -842,7 +842,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Turbaco",
     itemType: "program",
-    itemSlug: "diseno-ux-ui",
+    itemSlug: "ux-ui-experiencia-digital",
     knowledgeLevel: "Básico",
     availability: "Mañana",
     motivation: "Busco formalizar mis conocimientos de diseño.",
@@ -861,7 +861,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Bazurto",
     itemType: "program",
-    itemSlug: "marketing-digital",
+    itemSlug: "marketing-digital-community-management",
     knowledgeLevel: "Intermedio",
     availability: "Noche",
     motivation: "Quiero mejorar la comunicación de mi emprendimiento.",
@@ -879,7 +879,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "Barrio Chino",
     itemType: "course",
-    itemSlug: "chatgpt-desde-cero",
+    itemSlug: "chatgpt-claude-gemini",
     knowledgeLevel: "Ninguno",
     availability: "Tarde",
     motivation: "Aprender a usar la IA para estudiar.",
@@ -897,7 +897,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Barranquilla",
     neighborhood: "Barranquilla",
     itemType: "program",
-    itemSlug: "ciberseguridad-seguridad-informatica",
+    itemSlug: "redes-infraestructura-ciberseguridad",
     knowledgeLevel: "Intermedio",
     availability: "Noche",
     motivation: "Especializarme en seguridad.",
@@ -916,7 +916,7 @@ export const applications: Application[] = [
     documentIssuePlace: "Cartagena de Indias",
     neighborhood: "San Fernando",
     itemType: "program",
-    itemSlug: "ciberseguridad-seguridad-informatica",
+    itemSlug: "redes-infraestructura-ciberseguridad",
     knowledgeLevel: "Básico",
     availability: "Noche",
     motivation: "Proteger los equipos de mi familia y trabajar en el área.",
@@ -955,7 +955,7 @@ export const invitations: Invitation[] = [
     id: "INV-310",
     name: "Paula Rodríguez",
     email: "paula.rodriguez@correo.demo",
-    courseSlug: "introduccion-ux-ui",
+    courseSlug: "diseno-ux-ui",
     status: "enviada",
     sentAt: "2026-12-10",
     expiresAt: "2026-12-24",
@@ -965,7 +965,7 @@ export const invitations: Invitation[] = [
     id: "INV-309",
     name: "Kevin Salgado",
     email: "kevin.salgado@correo.demo",
-    courseSlug: "automatizacion-sin-codigo",
+    courseSlug: "automatizaciones-n8n-make",
     status: "enviada",
     sentAt: "2026-12-12",
     expiresAt: "2026-12-26",
@@ -975,7 +975,7 @@ export const invitations: Invitation[] = [
     id: "INV-305",
     name: "Daniela Ortiz",
     email: "daniela.ortiz@correo.demo",
-    courseSlug: "ciberseguridad-desde-cero",
+    courseSlug: "fundamentos-ciberseguridad",
     status: "aceptada",
     sentAt: "2026-11-02",
     expiresAt: "2026-11-16",
@@ -985,7 +985,7 @@ export const invitations: Invitation[] = [
     id: "INV-301",
     name: "Julián Castro",
     email: "julian.castro@correo.demo",
-    courseSlug: "html-desde-cero",
+    courseSlug: "html-css-bootstrap",
     status: "aceptada",
     sentAt: "2026-10-03",
     expiresAt: "2026-10-17",
@@ -995,7 +995,7 @@ export const invitations: Invitation[] = [
     id: "INV-298",
     name: "Esteban Lozano",
     email: "esteban.lozano@correo.demo",
-    courseSlug: "excel-basico",
+    courseSlug: "excel-power-bi",
     status: "vencida",
     sentAt: "2026-10-01",
     expiresAt: "2026-10-15",
@@ -1031,7 +1031,7 @@ export const announcements: Announcement[] = [
     body: "La clase se publica en el canal de YouTube el jueves. Ten a mano tu entrega de la clase de listas y tablas para seguir el ejemplo.",
     author: "Mauro",
     audience: "curso",
-    courseSlug: "html-desde-cero",
+    courseSlug: "html-css-bootstrap",
     date: "2026-12-13",
   },
   {
@@ -1040,7 +1040,7 @@ export const announcements: Announcement[] = [
     body: "Agregué una guía de lectura sobre eventos del navegador en la sección de recursos del módulo 2.",
     author: "Mauro",
     audience: "curso",
-    courseSlug: "javascript-desde-cero",
+    courseSlug: "javascript-typescript",
     date: "2026-12-11",
   },
   {
@@ -1057,7 +1057,7 @@ export const announcements: Announcement[] = [
     body: "La plantilla del proyecto integrador ya está disponible en recursos.",
     author: "Camila",
     audience: "curso",
-    courseSlug: "marketing-digital-fundamentos",
+    courseSlug: "seo-marketing-digital",
     date: "2026-12-04",
   },
 ];
@@ -1140,21 +1140,21 @@ export const certificates: Certificate[] = [
   {
     code: "NDT-DEMO-2026-0001",
     studentId: "est-001",
-    courseSlug: "chatgpt-desde-cero",
+    courseSlug: "chatgpt-claude-gemini",
     issuedAt: "2026-10-02",
     status: "emitido",
   },
   {
     code: "NDT-DEMO-2026-0002",
     studentId: "est-002",
-    courseSlug: "html-desde-cero",
+    courseSlug: "html-css-bootstrap",
     issuedAt: "2026-12-01",
     status: "emitido",
   },
   {
     code: "NDT-DEMO-2026-0003",
     studentId: "est-006",
-    courseSlug: "sql-desde-cero",
+    courseSlug: "mysql-sql",
     issuedAt: "2026-11-05",
     status: "en preparación",
   },
@@ -1309,7 +1309,7 @@ export const activityLog: ActivityEntry[] = [
     id: "log-3",
     adminId: "mauro-pinto",
     action: "Calificó 4 entregas de",
-    target: "JavaScript desde cero",
+    target: "JavaScript y TypeScript",
     date: "2026-12-14",
     time: "19:05",
   },
@@ -1325,7 +1325,7 @@ export const activityLog: ActivityEntry[] = [
     id: "log-5",
     adminId: "laura-cano",
     action: "Cargó el temario de",
-    target: "Contenido para redes sociales",
+    target: "Gestión de redes sociales",
     date: "2026-12-13",
     time: "11:30",
   },
@@ -1446,23 +1446,23 @@ export type Slide = {
 };
 
 const codeExamples: Record<string, string[]> = {
-  "html-desde-cero": [
+  "html-css-bootstrap": [
     `<main>\n  <h1>Mi primera página</h1>\n  <p>Hola, Cartagena.</p>\n</main>`,
     `<form>\n  <label for="correo">Correo</label>\n  <input id="correo" type="email" required>\n  <button>Enviar</button>\n</form>`,
   ],
-  "javascript-desde-cero": [
+  "javascript-typescript": [
     `let edad = 18;\nif (edad >= 18) {\n  console.log("Puedes inscribirte");\n}`,
     `function saludar(nombre) {\n  return "Hola, " + nombre;\n}\n\nsaludar("Laura");`,
   ],
-  "react-fundamentos": [
+  "react-frontend": [
     `function Saludo({ nombre }) {\n  return <h1>Hola, {nombre}</h1>;\n}`,
     `const [total, setTotal] = useState(0);`,
   ],
-  "sql-desde-cero": [
+  "mysql-sql": [
     `SELECT nombre, barrio\nFROM estudiantes\nWHERE ciudad = 'Cartagena';`,
     `SELECT barrio, COUNT(*)\nFROM estudiantes\nGROUP BY barrio;`,
   ],
-  "excel-basico": [`=SUMA(B2:B20)`, `=SI(C2>=3; "Aprobado"; "Pendiente")`],
+  "excel-power-bi": [`=SUMA(B2:B20)`, `=SI(C2>=3; "Aprobado"; "Pendiente")`],
 };
 
 /** Diapositivas didácticas de una clase: portada, concepto, ejemplo y práctica. */

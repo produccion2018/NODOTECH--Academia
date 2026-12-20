@@ -12,14 +12,14 @@ const extraPaths = [
   "/inscribirme",
   "/verificar",
   "/recuperar",
-  "/aula/cursos/html-desde-cero",
-  "/aula/cursos/html-desde-cero/clases/clase-1-1",
-  "/docente/cursos/html-desde-cero",
+  "/aula/cursos/html-css-bootstrap",
+  "/aula/cursos/html-css-bootstrap/clases/clase-1-1",
+  "/docente/cursos/html-css-bootstrap",
   "/docente/entregas/sub-1",
   "/institucional/inscripciones/SOL-1042",
   "/institucional/estudiantes/est-001",
   "/institucional/docentes/mauro",
-  "/institucional/academico/html-desde-cero",
+  "/institucional/academico/html-css-bootstrap",
 ];
 
 describe("Portal routing", () => {
