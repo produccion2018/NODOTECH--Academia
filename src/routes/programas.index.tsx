@@ -10,7 +10,7 @@ import { programs } from "@/data/catalog";
 export const Route = createFileRoute("/programas/")({
   head: () => ({ meta: [
     { title: "Programas integrales | NODOTECH" },
-    { name: "description", content: "Siete rutas gratuitas de formación digital para residentes de Cartagena: programación, IA, datos, marketing, seguridad y diseño." },
+    { name: "description", content: "Ocho carreras gratuitas de formación digital para residentes de Cartagena: programación, IA, redes, datos, cloud, marketing, comunicación y diseño." },
     { property: "og:title", content: "Programas integrales | NODOTECH" },
     { property: "og:description", content: "Elige una ruta y desarrolla habilidades digitales paso a paso." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
