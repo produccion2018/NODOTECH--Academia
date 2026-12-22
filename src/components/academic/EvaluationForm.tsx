@@ -1,26 +1,61 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import type { Evaluation } from "@/data/curriculum-types";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { db, describeDbError } from "@/lib/admin";
+
+type Attempt = { grade: number; created_at: string };
 
 /**
  * Cuestionario de comprensión. Corrige en el momento y muestra la retroalimentación.
- * El resultado se informa al terminar; guardar intentos requiere la tabla de evaluaciones (ver informe).
+ * Con `persist`, cada intento se guarda en la tabla evaluation_attempts y los intentos previos cuentan
+ * para el límite. Sin la tabla, corrige igual y avisa que el intento no quedó guardado.
  */
 export function EvaluationForm({
   evaluation,
   onPassed,
+  persist,
 }: {
   evaluation: Evaluation;
   onPassed?: () => void;
+  persist?: { itemSlug: string; classId: string };
 }) {
+  const { user } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const historyKey = ["evaluation-attempts", user?.id, persist?.itemSlug, persist?.classId];
+  const history = useQuery({
+    queryKey: historyKey,
+    enabled: Boolean(persist && user),
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("evaluation_attempts")
+        .select("grade,created_at")
+        .eq("user_id", user!.id)
+        .eq("item_slug", persist!.itemSlug)
+        .eq("class_id", persist!.classId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Attempt[];
+    },
+  });
+  const [saveNote, setSaveNote] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ grade: number; passed: boolean } | null>(null);
   const [attempts, setAttempts] = useState(0);
   const gradable = evaluation.questions.filter((q) => q.kind !== "abierta");
   const maxPoints = gradable.reduce((t, q) => t + q.points, 0);
-  const outOfAttempts = attempts >= evaluation.attemptsAllowed;
+  const previous = history.data ?? [];
+  const used = Math.max(attempts, previous.length);
+  const best = previous.reduce<number | null>(
+    (b, a) => (b === null || Number(a.grade) > b ? Number(a.grade) : b),
+    null,
+  );
+  const alreadyPassed = best !== null && best >= evaluation.passingGrade;
+  const outOfAttempts = used >= evaluation.attemptsAllowed;
 
-  function grade(event: React.FormEvent) {
+  async function grade(event: React.FormEvent) {
     event.preventDefault();
     let points = 0;
     for (const q of gradable) {
@@ -30,9 +65,24 @@ export function EvaluationForm({
     }
     const value = maxPoints ? Math.round((points / maxPoints) * 50) / 10 : 0;
     const passed = value >= evaluation.passingGrade;
-    setAttempts((n) => n + 1);
+    setAttempts(used + 1);
     setResult({ grade: value, passed });
     if (passed) onPassed?.();
+    if (persist && user) {
+      const { error } = await db.from("evaluation_attempts").insert({
+        user_id: user.id,
+        item_slug: persist.itemSlug,
+        class_id: persist.classId,
+        grade: value,
+        answers,
+      });
+      setSaveNote(
+        error
+          ? `El intento no quedó guardado: ${describeDbError(error)}`
+          : "Intento guardado en tu historial.",
+      );
+      if (!error) await queryClient.invalidateQueries({ queryKey: historyKey });
+    }
   }
 
   return (
@@ -83,13 +133,14 @@ export function EvaluationForm({
         <Button
           type="submit"
           className="min-h-11"
-          disabled={outOfAttempts || result?.passed === true}
+          disabled={outOfAttempts || result?.passed === true || alreadyPassed}
         >
           Corregir
         </Button>
         <span className="text-sm text-muted-foreground">
-          Intentos: {attempts} de {evaluation.attemptsAllowed} · Mínimo para aprobar:{" "}
+          Intentos: {used} de {evaluation.attemptsAllowed} · Mínimo para aprobar:{" "}
           {evaluation.passingGrade.toFixed(1)}
+          {best !== null && ` · Mejor nota guardada: ${best.toFixed(1)}`}
         </span>
       </div>
       {result && (
@@ -103,6 +154,10 @@ export function EvaluationForm({
             : "Revisa la retroalimentación y vuelve a intentarlo."}
         </p>
       )}
+      {alreadyPassed && !result && (
+        <p className="font-semibold text-teal">Ya aprobaste esta evaluación.</p>
+      )}
+      {saveNote && <p className="text-sm text-muted-foreground">{saveNote}</p>}
     </form>
   );
 }

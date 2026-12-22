@@ -60,3 +60,28 @@ export function resolveItem(type: string, slug: string, rows: ContentRow[] | und
     isNew: !base,
   };
 }
+
+export type PanelItem = {
+  type: "program" | "course";
+  slug: string;
+  title: string;
+  summary: string;
+  duration: string;
+};
+
+/** Carreras y cursos creados desde el panel (no están en el catálogo base) y publicados. */
+export function panelOnlyItems(rows: ContentRow[] | undefined): PanelItem[] {
+  return (rows ?? [])
+    .filter(
+      (r) =>
+        r.published === true &&
+        !(r.item_type === "program" ? getProgram(r.item_slug) : getCourse(r.item_slug)),
+    )
+    .map((r) => ({
+      type: r.item_type,
+      slug: r.item_slug,
+      title: r.data.title ?? r.item_slug,
+      summary: r.data.summary ?? "",
+      duration: r.data.duration ?? "A definir",
+    }));
+}

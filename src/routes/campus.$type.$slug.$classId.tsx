@@ -148,7 +148,7 @@ function ClassPage() {
                 {cls.evaluation ? (
                   <section>
                     <h2 className="mb-4 text-lg font-bold text-foreground">{cls.evaluation.title}</h2>
-                    <EvaluationForm evaluation={cls.evaluation} />
+                    <EvaluationForm evaluation={cls.evaluation} persist={{ itemSlug: slug, classId: cls.id }} />
                   </section>
                 ) : (
                   <Pending text="La evaluación de esta clase está en preparación." />

@@ -44,3 +44,15 @@ describe("Editor de clases del panel", () => {
     expect(last?.evaluation?.passingGrade).toBe(3);
   });
 });
+
+describe("Carreras y cursos creados en el panel", () => {
+  it("solo lista los publicados que no están en el catálogo", async () => {
+    const { panelOnlyItems } = await import("@/lib/content-overrides");
+    const items = panelOnlyItems([
+      { item_type: "program", item_slug: "nueva-carrera", published: true, data: { title: "Nueva" }, updated_at: "" },
+      { item_type: "program", item_slug: "borrador", published: false, data: {}, updated_at: "" },
+      { item_type: "program", item_slug: "desarrollo-full-stack", published: true, data: {}, updated_at: "" },
+    ]);
+    expect(items.map((i) => i.slug)).toEqual(["nueva-carrera"]);
+  });
+});

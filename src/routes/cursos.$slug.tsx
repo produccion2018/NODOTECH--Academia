@@ -1,26 +1,29 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Check, Clock3, Signal } from "lucide-react";
 import { AnchorNav, FactList, Section, SectionHeader, StickyCta, TechTags } from "@/components/ds";
+import { PanelItemPage } from "@/components/academic/PanelItemPage";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
-import { countCourseLessons, getCourse, getProgram } from "@/data/catalog";
+import { countCourseLessons, getCourse, getProgram, type Course } from "@/data/catalog";
 import { useContentOverrides } from "@/lib/admin";
 import { findOverride } from "@/lib/content-overrides";
 
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
     const course = getCourse(params.slug);
-    if (!course || !course.published) throw notFound();
-    return { course };
+    // Lo que no está en el catálogo puede ser una curso creada desde el panel: se resuelve en el navegador.
+    if (!course) return { course: null, slug: params.slug };
+    if (!course.published) throw notFound();
+    return { course, slug: params.slug };
   },
   head: ({ loaderData }) => ({ meta: [
-    { title: `${loaderData?.course.title ?? "Curso"} | NODOTECH` },
-    { name: "description", content: loaderData?.course.summary ?? "Curso gratuito de NODOTECH." },
-    { property: "og:title", content: `${loaderData?.course.title ?? "Curso"} | NODOTECH` },
-    { property: "og:description", content: loaderData?.course.summary ?? "Curso gratuito de NODOTECH." },
+    { title: `${loaderData?.course?.title ?? "Curso"} | NODOTECH` },
+    { name: "description", content: loaderData?.course?.summary ?? "Curso gratuito de NODOTECH." },
+    { property: "og:title", content: `${loaderData?.course?.title ?? "Curso"} | NODOTECH` },
+    { property: "og:description", content: loaderData?.course?.summary ?? "Curso gratuito de NODOTECH." },
     { property: "og:type", content: "website" },
-    ...(loaderData ? [{ property: "og:image", content: loaderData.course.image }, { name: "twitter:image", content: loaderData.course.image }] : []),
+    ...(loaderData?.course ? [{ property: "og:image", content: loaderData.course.image }, { name: "twitter:image", content: loaderData.course.image }] : []),
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: CourseDetailPage,
@@ -34,7 +37,12 @@ const anchors = [
 ];
 
 function CourseDetailPage() {
-  const { course: baseCourse } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  if (!data.course) return <PanelItemPage type="course" slug={data.slug} />;
+  return <CourseDetailPageContent baseCourse={data.course} />;
+}
+
+function CourseDetailPageContent({ baseCourse }: { baseCourse: Course }) {
   const override = findOverride(useContentOverrides().data, "course", baseCourse.slug);
   const course = {
     ...baseCourse,

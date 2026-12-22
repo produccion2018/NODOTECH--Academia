@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Award, Check, Clock3, Layers, Signal } from "lucide-react";
 import { AnchorNav, FactList, ProgramTile, Section, SectionHeader, StickyCta } from "@/components/ds";
+import { PanelItemPage } from "@/components/academic/PanelItemPage";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
-import { getCoursesForProgram, getProgram } from "@/data/catalog";
+import { getCoursesForProgram, getProgram, type Program } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import { useContentOverrides } from "@/lib/admin";
 import { findOverride } from "@/lib/content-overrides";
@@ -14,16 +15,18 @@ import { courseToTile } from "@/lib/catalog-tiles";
 export const Route = createFileRoute("/programas/$slug")({
   loader: ({ params }) => {
     const program = getProgram(params.slug);
-    if (!program || !program.published) throw notFound();
-    return { program };
+    // Lo que no está en el catálogo puede ser una carrera creada desde el panel: se resuelve en el navegador.
+    if (!program) return { program: null, slug: params.slug };
+    if (!program.published) throw notFound();
+    return { program, slug: params.slug };
   },
   head: ({ loaderData }) => ({ meta: [
-    { title: `${loaderData?.program.title ?? "Programa"} | NODOTECH` },
-    { name: "description", content: loaderData?.program.summary ?? "Programa gratuito de NODOTECH." },
-    { property: "og:title", content: `${loaderData?.program.title ?? "Programa"} | NODOTECH` },
-    { property: "og:description", content: loaderData?.program.summary ?? "Programa gratuito de NODOTECH." },
+    { title: `${loaderData?.program?.title ?? "Programa"} | NODOTECH` },
+    { name: "description", content: loaderData?.program?.summary ?? "Programa gratuito de NODOTECH." },
+    { property: "og:title", content: `${loaderData?.program?.title ?? "Programa"} | NODOTECH` },
+    { property: "og:description", content: loaderData?.program?.summary ?? "Programa gratuito de NODOTECH." },
     { property: "og:type", content: "website" },
-    ...(loaderData ? [{ property: "og:image", content: loaderData.program.image }, { name: "twitter:image", content: loaderData.program.image }] : []),
+    ...(loaderData?.program ? [{ property: "og:image", content: loaderData.program.image }, { name: "twitter:image", content: loaderData.program.image }] : []),
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: ProgramDetailPage,
@@ -46,7 +49,12 @@ const requirements = [
 ];
 
 function ProgramDetailPage() {
-  const { program: baseProgram } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  if (!data.program) return <PanelItemPage type="program" slug={data.slug} />;
+  return <ProgramDetailPageContent baseProgram={data.program} />;
+}
+
+function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
   // Cambios hechos por los propietarios en el panel (si la tabla existe); si no, se usa el catálogo.
   const override = findOverride(useContentOverrides().data, "program", baseProgram.slug);
   const program = {

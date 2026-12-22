@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useIsAdmin } from "@/lib/admin";
+import { OwnerMfa } from "./OwnerMfa";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -76,10 +77,10 @@ export function AdminShell({ title, children }: { title: string; children: React
             }
           />
         ) : (
-          <>
+          <OwnerMfa>
             <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">{title}</h1>
             <div className="mt-6">{children}</div>
-          </>
+          </OwnerMfa>
         )}
       </main>
     </div>

@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { courses, getCatalogItem, programs } from "@/data/catalog";
+import { useContentOverrides } from "@/lib/admin";
+import { panelOnlyItems } from "@/lib/content-overrides";
 import {
   activeCities,
   cities,
@@ -95,8 +97,16 @@ const steps = [
 
 function EnrollPage() {
   const search = Route.useSearch();
-  const preset = getCatalogItem(search.type, search.item);
+  // Carreras y cursos creados y publicados desde el panel de propietarios.
+  const panelItems = panelOnlyItems(useContentOverrides().data);
+  const findItem = (type: string | undefined, slug: string | undefined) =>
+    getCatalogItem(type, slug) ?? panelItems.find((p) => p.type === type && p.slug === slug);
+  const preset = findItem(search.type, search.item);
   const [selection, setSelection] = useState(preset ? `${preset.type}:${preset.slug}` : "");
+  const presetKey = preset ? `${preset.type}:${preset.slug}` : "";
+  useEffect(() => {
+    if (presetKey && !selection) setSelection(presetKey);
+  }, [presetKey, selection]);
   const [consent, setConsent] = useState(false);
   const [ready, setReady] = useState(false);
   const [issuePlace, setIssuePlace] = useState("");
@@ -121,7 +131,7 @@ function EnrollPage() {
       return;
     }
     const [type, slug] = selection.split(":");
-    const item = getCatalogItem(type, slug);
+    const item = findItem(type, slug);
     if (!item) {
       setSendError("Elige un programa o curso publicado.");
       return;
@@ -262,6 +272,13 @@ function EnrollPage() {
                             {program.title}
                           </SelectItem>
                         ))}
+                        {panelItems
+                          .filter((p) => p.type === "program")
+                          .map((p) => (
+                            <SelectItem key={p.slug} value={`program:${p.slug}`}>
+                              {p.title}
+                            </SelectItem>
+                          ))}
                       </SelectGroup>
                       <SelectGroup>
                         <SelectLabel>Cursos cortos</SelectLabel>
@@ -270,6 +287,13 @@ function EnrollPage() {
                             {course.title}
                           </SelectItem>
                         ))}
+                        {panelItems
+                          .filter((p) => p.type === "course")
+                          .map((p) => (
+                            <SelectItem key={p.slug} value={`course:${p.slug}`}>
+                              {p.title}
+                            </SelectItem>
+                          ))}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
