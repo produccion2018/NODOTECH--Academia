@@ -1,3 +1,5 @@
+import { courseSyllabi } from "./course-syllabi";
+
 export type Lesson = {
   id: string;
   title: string;
@@ -13,6 +15,10 @@ export type CourseModule = {
 };
 
 export type Course = {
+  /** Objetivo propio del curso. */
+  objective?: string;
+  prerequisites?: string[];
+  project?: string;
   /** Solo los cursos publicados se muestran en el sitio. */
   published: boolean;
   slug: string;
@@ -988,6 +994,16 @@ export const allCourses: Course[] = [
  * Oferta publicada. Decisión de los propietarios del 22/12/2026: 8 carreras y 13 cursos.
  * El resto queda guardado sin publicar y se puede activar más adelante.
  */
+// Temarios completos de los cursos publicados (src/data/course-syllabi.ts).
+for (const course of allCourses) {
+  const syllabus = courseSyllabi[course.slug];
+  if (!syllabus) continue;
+  course.objective = syllabus.objective;
+  course.prerequisites = syllabus.prerequisites;
+  if (syllabus.project) course.project = syllabus.project;
+  course.modules = modulesFor(course.title, course.summary, syllabus.modules);
+}
+
 export const programs: Program[] = allPrograms.filter((program) => program.published);
 export const courses: Course[] = allCourses.filter((course) => course.published);
 

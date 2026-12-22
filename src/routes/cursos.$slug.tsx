@@ -25,7 +25,7 @@ export const Route = createFileRoute("/cursos/$slug")({
 
 const anchors = [
   { id: "descripcion", label: "Descripción" },
-  { id: "temario", label: "Temario" },
+  { id: "temario", label: "Contenido" },
   { id: "habilidades", label: "Habilidades" },
   { id: "certificado", label: "Certificado" },
 ];
@@ -81,6 +81,22 @@ function CourseDetailPage() {
           <div>
             <SectionHeader label="Descripción" title="De qué se trata" />
             <p className="mt-5 text-base leading-8 text-muted-foreground">{course.description}</p>
+            {course.objective && (
+              <>
+                <h3 className="mt-8 text-lg font-bold text-foreground">Objetivo</h3>
+                <p className="mt-2 text-base leading-7 text-muted-foreground">{course.objective}</p>
+              </>
+            )}
+            {course.prerequisites && course.prerequisites.length > 0 && (
+              <>
+                <h3 className="mt-8 text-lg font-bold text-foreground">Requisitos previos</h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-base leading-7 text-muted-foreground">
+                  {course.prerequisites.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
           {program && (
             <Link
@@ -100,7 +116,7 @@ function CourseDetailPage() {
       </Section>
 
       <Section id="temario" tone="muted">
-        <SectionHeader label="Temario" title="Un recorrido claro, paso a paso" />
+        <SectionHeader label="Contenido del curso" title="Módulos, clases y duración" />
         {course.syllabusStatus === "propuesta" && course.modules.length > 0 && (
           <p className="mt-4 text-sm text-muted-foreground">Temario propuesto, en revisión por el equipo académico.</p>
         )}
@@ -132,7 +148,14 @@ function CourseDetailPage() {
         </div>
       </Section>
 
-      <Section id="habilidades">
+      {course.project && (
+        <Section id="proyecto">
+          <SectionHeader label="Proyecto" title="Lo que vas a construir" />
+          <p className="mt-5 max-w-3xl rounded-xl border border-border bg-card p-5 text-base leading-7 text-foreground">{course.project}</p>
+        </Section>
+      )}
+
+      <Section id="habilidades" tone={course.project ? "muted" : "light"}>
         <SectionHeader label="Habilidades" title="Lo que practicarás" />
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {course.skills.map((skill) => (
