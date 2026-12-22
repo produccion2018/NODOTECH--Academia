@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Ban,
@@ -105,10 +107,69 @@ function EnrollPage() {
   const windowState = today ? enrollmentWindowState(today) : "abierta";
   const daysLeft = today ? daysUntil(today, enrollmentWindow.closesAt) : null;
 
-  function submit(event: React.FormEvent) {
+  const { user } = useCurrentUser();
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+
+  // Guarda la solicitud de verdad: perfil, soporte de residencia y la inscripción en estado pendiente.
+  // Las políticas RLS de la base deciden qué puede escribir cada usuario.
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setReady(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSendError("");
+    if (!user) {
+      setSendError("Para enviar la solicitud primero crea tu cuenta o ingresa con ella.");
+      return;
+    }
+    const [type, slug] = selection.split(":");
+    const item = getCatalogItem(type, slug);
+    if (!item) {
+      setSendError("Elige un programa o curso publicado.");
+      return;
+    }
+    const form = new FormData(event.currentTarget);
+    const text = (key: string) => String(form.get(key) ?? "").trim();
+    setSending(true);
+    try {
+      const { error: profileError } = await supabase.from("profiles").upsert({
+        id: user.id,
+        full_name: text("full_name"),
+        document_type: text("document_type"),
+        document_number: text("document_number"),
+        birth_date: text("birth_date") || null,
+        phone: text("phone"),
+        neighborhood: text("neighborhood"),
+        municipality: "Cartagena de Indias",
+        department: "Bolívar",
+      });
+      if (profileError) throw profileError;
+
+      let residencePath: string | null = null;
+      const file = form.get("residence_file");
+      if (file instanceof File && file.size > 0) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        residencePath = `${user.id}/${Date.now()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("residence-documents").upload(residencePath, file);
+        if (uploadError) throw uploadError;
+      }
+
+      const { error: enrollError } = await supabase.from("enrollments").insert({
+        user_id: user.id,
+        item_type: item.type,
+        item_slug: item.slug,
+        item_title: item.title,
+        knowledge_level: text("knowledge_level") || "Ninguno",
+        availability: text("availability") || "Noche",
+        residence_document_path: residencePath,
+      });
+      if (enrollError) throw enrollError;
+
+      setReady(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setSendError(`No pudimos guardar la solicitud: ${error instanceof Error ? error.message : "error desconocido"}. Inténtalo de nuevo.`);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -216,7 +277,7 @@ function EnrollPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label>Conocimientos previos</Label>
-                    <Select defaultValue="Ninguno">
+                    <Select name="knowledge_level" defaultValue="Ninguno">
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -231,7 +292,7 @@ function EnrollPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Disponibilidad</Label>
-                    <Select defaultValue="Noche">
+                    <Select name="availability" defaultValue="Noche">
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -252,11 +313,11 @@ function EnrollPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="e-name">Nombre completo</Label>
-                    <Input id="e-name" required minLength={3} maxLength={120} />
+                    <Input id="e-name" name="full_name" required minLength={3} maxLength={120} />
                   </div>
                   <div className="space-y-2">
                     <Label>Tipo de documento</Label>
-                    <Select defaultValue="CC">
+                    <Select name="document_type" defaultValue="CC">
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -269,7 +330,7 @@ function EnrollPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-doc">Número de documento</Label>
-                    <Input id="e-doc" required inputMode="numeric" />
+                    <Input id="e-doc" name="document_number" required inputMode="numeric" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-issue-date">Fecha de expedición</Label>
@@ -306,15 +367,15 @@ function EnrollPage() {
                   )}
                   <div className="space-y-2">
                     <Label htmlFor="e-birth">Fecha de nacimiento</Label>
-                    <Input id="e-birth" type="date" required />
+                    <Input id="e-birth" name="birth_date" type="date" required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-phone">Teléfono</Label>
-                    <Input id="e-phone" type="tel" required />
+                    <Input id="e-phone" name="phone" type="tel" required />
                   </div>
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="e-email">Correo electrónico</Label>
-                    <Input id="e-email" type="email" required placeholder="tu@correo.com" />
+                    <Input id="e-email" name="email" type="email" required placeholder="tu@correo.com" />
                   </div>
                 </div>
               </fieldset>
@@ -324,7 +385,7 @@ function EnrollPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="e-hood">Barrio o corregimiento</Label>
-                    <Input id="e-hood" required />
+                    <Input id="e-hood" name="neighborhood" required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-city">Municipio</Label>
@@ -346,7 +407,7 @@ function EnrollPage() {
                       Certificado de residencia o recibo de servicio público
                     </Label>
                     <Input
-                      id="e-file"
+                      id="e-file" name="residence_file"
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
                       required
@@ -365,7 +426,7 @@ function EnrollPage() {
                 <div className="space-y-2">
                   <Label htmlFor="e-why">¿Por qué quieres estudiar esta formación?</Label>
                   <Textarea
-                    id="e-why"
+                    id="e-why" name="motivation"
                     rows={4}
                     maxLength={1000}
                     placeholder="Cuéntanos brevemente qué te gustaría lograr."
@@ -397,12 +458,25 @@ function EnrollPage() {
                 type="submit"
                 size="lg"
                 disabled={
-                  !consent || !selection || !issuePlace || issueBlocked || windowState !== "abierta"
+                  sending || !consent || !selection || !issuePlace || issueBlocked || windowState !== "abierta"
                 }
                 className="bg-primary text-primary-foreground"
               >
-                Enviar solicitud
+                {sending ? "Enviando…" : "Enviar solicitud"}
               </Button>
+              {!user && (
+                <p className="text-sm text-muted-foreground">
+                  Necesitas una cuenta para enviar la solicitud.{" "}
+                  <Link to="/auth" className="font-semibold text-teal hover:underline">
+                    Crear cuenta o ingresar
+                  </Link>
+                </p>
+              )}
+              {sendError && (
+                <p role="alert" className="text-sm font-semibold text-destructive">
+                  {sendError}
+                </p>
+              )}
             </form>
           )}
 

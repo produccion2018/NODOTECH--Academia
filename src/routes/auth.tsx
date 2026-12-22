@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, BookOpen, Building2, Presentation } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -48,10 +50,47 @@ const spaces = [
 
 function AuthPage() {
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  function submit(event: React.FormEvent, message: string) {
+  // Ingreso real con Supabase Auth: la contraseña nunca pasa por nuestro código ni se guarda en texto plano.
+  async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(message);
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setNotice("");
+    const { error } = await supabase.auth.signInWithPassword({
+      email: String(form.get("email") ?? "").trim(),
+      password: String(form.get("password") ?? ""),
+    });
+    setBusy(false);
+    if (error) {
+      setNotice("El correo o la contraseña no coinciden. Revisa los datos e inténtalo de nuevo.");
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+    navigate({ to: "/campus" });
+  }
+
+  async function signup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setNotice("");
+    const { data, error } = await supabase.auth.signUp({
+      email: String(form.get("email") ?? "").trim(),
+      password: String(form.get("password") ?? ""),
+      options: { data: { full_name: String(form.get("full_name") ?? "").trim() }, emailRedirectTo: `${window.location.origin}/inscribirme` },
+    });
+    setBusy(false);
+    if (error) {
+      setNotice(`No pudimos crear la cuenta: ${error.message}`);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+    if (data.session) navigate({ to: "/inscribirme" });
+    else setNotice("Te enviamos un correo para confirmar tu cuenta. Después de confirmarla, completa la solicitud de inscripción.");
   }
 
   return (
@@ -62,28 +101,23 @@ function AuthPage() {
             <span className="eyebrow">Acceso a la plataforma</span>
             <h1 className="mt-4 text-3xl font-extrabold text-primary">Ingresa a tu aula</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              El acceso se habilita cuando tu inscripción es aprobada. Si recibiste una invitación,
-              actívala primero.
+              Crea tu cuenta para solicitar tu cupo. El acceso a las clases se habilita cuando tu inscripción es aprobada.
             </p>
             <Tabs defaultValue="ingresar" className="mt-6" onValueChange={() => setNotice("")}>
               <TabsList className="grid w-full grid-cols-2 bg-mist">
                 <TabsTrigger value="ingresar">Ingresar</TabsTrigger>
-                <TabsTrigger value="activar">Activar invitación</TabsTrigger>
+                <TabsTrigger value="crear">Crear cuenta</TabsTrigger>
               </TabsList>
               <TabsContent value="ingresar">
                 <form
                   className="mt-5 space-y-4"
-                  onSubmit={(event) =>
-                    submit(
-                      event,
-                      "El ingreso con cuenta se habilitará cuando se conecte la plataforma. Mientras tanto puedes recorrer los espacios de demostración.",
-                    )
-                  }
+                  onSubmit={login}
                 >
                   <div className="space-y-2">
                     <Label htmlFor="login-email">Correo electrónico</Label>
                     <Input
                       id="login-email"
+                      name="email"
                       type="email"
                       required
                       placeholder="tu@correo.com"
@@ -102,47 +136,35 @@ function AuthPage() {
                     </div>
                     <Input
                       id="login-password"
+                      name="password"
                       type="password"
                       required
                       autoComplete="current-password"
                     />
                   </div>
-                  <Button type="submit" className="w-full bg-primary text-primary-foreground">
-                    Ingresar
+                  <Button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground">
+                    {busy ? "Ingresando…" : "Ingresar"}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </form>
               </TabsContent>
-              <TabsContent value="activar">
-                <form
-                  className="mt-5 space-y-4"
-                  onSubmit={(event) =>
-                    submit(
-                      event,
-                      "La activación de invitaciones se habilitará cuando se conecte la plataforma.",
-                    )
-                  }
-                >
+              <TabsContent value="crear">
+                <form className="mt-5 space-y-4" onSubmit={signup}>
                   <div className="space-y-2">
-                    <Label htmlFor="invite-email">Correo con el que te inscribiste</Label>
-                    <Input id="invite-email" type="email" required placeholder="tu@correo.com" />
+                    <Label htmlFor="signup-name">Nombre completo</Label>
+                    <Input id="signup-name" name="full_name" required minLength={3} autoComplete="name" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="invite-code">Código de invitación</Label>
-                    <Input id="invite-code" required placeholder="INV-000" />
+                    <Label htmlFor="signup-email">Correo electrónico</Label>
+                    <Input id="signup-email" name="email" type="email" required placeholder="tu@correo.com" autoComplete="email" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="invite-password">Crea una contraseña</Label>
-                    <Input
-                      id="invite-password"
-                      type="password"
-                      required
-                      minLength={8}
-                      autoComplete="new-password"
-                    />
+                    <Label htmlFor="signup-password">Crea una contraseña</Label>
+                    <Input id="signup-password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+                    <p className="text-xs text-muted-foreground">Mínimo 8 caracteres.</p>
                   </div>
-                  <Button type="submit" className="w-full bg-primary text-primary-foreground">
-                    Activar mi acceso
+                  <Button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground">
+                    {busy ? "Creando…" : "Crear mi cuenta"}
                   </Button>
                 </form>
               </TabsContent>

@@ -31,6 +31,7 @@ import { Route as AulaPerfilRouteImport } from './routes/aula.perfil'
 import { Route as AulaProgresoRouteImport } from './routes/aula.progreso'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CampusIndexRouteImport } from './routes/campus.index'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as DocenteIndexRouteImport } from './routes/docente.index'
@@ -63,6 +64,8 @@ import { Route as InstitucionalEstudiantesIdRouteImport } from './routes/institu
 import { Route as InstitucionalInscripcionesIndexRouteImport } from './routes/institucional.inscripciones.index'
 import { Route as InstitucionalInscripcionesIdRouteImport } from './routes/institucional.inscripciones.$id'
 import { Route as AulaCursosSlugIndexRouteImport } from './routes/aula.cursos.$slug.index'
+import { Route as CampusTypeSlugIndexRouteImport } from './routes/campus.$type.$slug.index'
+import { Route as CampusTypeSlugClassIdRouteImport } from './routes/campus.$type.$slug.$classId'
 import { Route as AulaCursosSlugClasesLessonIdRouteImport } from './routes/aula.cursos.$slug.clases.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -173,6 +176,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampusIndexRoute = CampusIndexRouteImport.update({
+  id: '/campus/',
+  path: '/campus/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CursosIndexRoute = CursosIndexRouteImport.update({
@@ -347,6 +355,16 @@ const AulaCursosSlugIndexRoute = AulaCursosSlugIndexRouteImport.update({
   path: '/cursos/$slug/',
   getParentRoute: () => AulaRoute,
 } as any)
+const CampusTypeSlugIndexRoute = CampusTypeSlugIndexRouteImport.update({
+  id: '/campus/$type/$slug/',
+  path: '/campus/$type/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampusTypeSlugClassIdRoute = CampusTypeSlugClassIdRouteImport.update({
+  id: '/campus/$type/$slug/$classId',
+  path: '/campus/$type/$slug/$classId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AulaCursosSlugClasesLessonIdRoute =
   AulaCursosSlugClasesLessonIdRouteImport.update({
     id: '/cursos/$slug/clases/$lessonId',
@@ -391,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/programas/$slug': typeof ProgramasSlugRoute
   '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/campus/': typeof CampusIndexRoute
   '/cursos/': typeof CursosIndexRoute
   '/docente/': typeof DocenteIndexRoute
   '/institucional/': typeof InstitucionalIndexRoute
@@ -408,7 +427,9 @@ export interface FileRoutesByFullPath {
   '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
+  '/campus/$type/$slug/': typeof CampusTypeSlugIndexRoute
   '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRoutesByTo {
@@ -445,6 +466,7 @@ export interface FileRoutesByTo {
   '/programas/$slug': typeof ProgramasSlugRoute
   '/aula': typeof AulaIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/campus': typeof CampusIndexRoute
   '/cursos': typeof CursosIndexRoute
   '/docente': typeof DocenteIndexRoute
   '/institucional': typeof InstitucionalIndexRoute
@@ -462,7 +484,9 @@ export interface FileRoutesByTo {
   '/institucional/docentes': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones': typeof InstitucionalInscripcionesIndexRoute
+  '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug': typeof AulaCursosSlugIndexRoute
+  '/campus/$type/$slug': typeof CampusTypeSlugIndexRoute
   '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRoutesById {
@@ -503,6 +527,7 @@ export interface FileRoutesById {
   '/programas/$slug': typeof ProgramasSlugRoute
   '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/campus/': typeof CampusIndexRoute
   '/cursos/': typeof CursosIndexRoute
   '/docente/': typeof DocenteIndexRoute
   '/institucional/': typeof InstitucionalIndexRoute
@@ -520,7 +545,9 @@ export interface FileRoutesById {
   '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
+  '/campus/$type/$slug/': typeof CampusTypeSlugIndexRoute
   '/aula/cursos/$slug/clases/$lessonId': typeof AulaCursosSlugClasesLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -562,6 +589,7 @@ export interface FileRouteTypes {
     | '/programas/$slug'
     | '/aula/'
     | '/blog/'
+    | '/campus/'
     | '/cursos/'
     | '/docente/'
     | '/institucional/'
@@ -579,7 +607,9 @@ export interface FileRouteTypes {
     | '/institucional/docentes/'
     | '/institucional/estudiantes/'
     | '/institucional/inscripciones/'
+    | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug/'
+    | '/campus/$type/$slug/'
     | '/aula/cursos/$slug/clases/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -616,6 +646,7 @@ export interface FileRouteTypes {
     | '/programas/$slug'
     | '/aula'
     | '/blog'
+    | '/campus'
     | '/cursos'
     | '/docente'
     | '/institucional'
@@ -633,7 +664,9 @@ export interface FileRouteTypes {
     | '/institucional/docentes'
     | '/institucional/estudiantes'
     | '/institucional/inscripciones'
+    | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug'
+    | '/campus/$type/$slug'
     | '/aula/cursos/$slug/clases/$lessonId'
   id:
     | '__root__'
@@ -673,6 +706,7 @@ export interface FileRouteTypes {
     | '/programas/$slug'
     | '/aula/'
     | '/blog/'
+    | '/campus/'
     | '/cursos/'
     | '/docente/'
     | '/institucional/'
@@ -690,7 +724,9 @@ export interface FileRouteTypes {
     | '/institucional/docentes/'
     | '/institucional/estudiantes/'
     | '/institucional/inscripciones/'
+    | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug/'
+    | '/campus/$type/$slug/'
     | '/aula/cursos/$slug/clases/$lessonId'
   fileRoutesById: FileRoutesById
 }
@@ -712,8 +748,11 @@ export interface RootRouteChildren {
   CursosSlugRoute: typeof CursosSlugRoute
   ProgramasSlugRoute: typeof ProgramasSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CampusIndexRoute: typeof CampusIndexRoute
   CursosIndexRoute: typeof CursosIndexRoute
   ProgramasIndexRoute: typeof ProgramasIndexRoute
+  CampusTypeSlugClassIdRoute: typeof CampusTypeSlugClassIdRoute
+  CampusTypeSlugIndexRoute: typeof CampusTypeSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -870,6 +909,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campus/': {
+      id: '/campus/'
+      path: '/campus'
+      fullPath: '/campus/'
+      preLoaderRoute: typeof CampusIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cursos/': {
@@ -1096,6 +1142,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AulaCursosSlugIndexRouteImport
       parentRoute: typeof AulaRoute
     }
+    '/campus/$type/$slug/': {
+      id: '/campus/$type/$slug/'
+      path: '/campus/$type/$slug'
+      fullPath: '/campus/$type/$slug/'
+      preLoaderRoute: typeof CampusTypeSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campus/$type/$slug/$classId': {
+      id: '/campus/$type/$slug/$classId'
+      path: '/campus/$type/$slug/$classId'
+      fullPath: '/campus/$type/$slug/$classId'
+      preLoaderRoute: typeof CampusTypeSlugClassIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aula/cursos/$slug/clases/$lessonId': {
       id: '/aula/cursos/$slug/clases/$lessonId'
       path: '/cursos/$slug/clases/$lessonId'
@@ -1223,8 +1283,11 @@ const rootRouteChildren: RootRouteChildren = {
   CursosSlugRoute: CursosSlugRoute,
   ProgramasSlugRoute: ProgramasSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CampusIndexRoute: CampusIndexRoute,
   CursosIndexRoute: CursosIndexRoute,
   ProgramasIndexRoute: ProgramasIndexRoute,
+  CampusTypeSlugClassIdRoute: CampusTypeSlugClassIdRoute,
+  CampusTypeSlugIndexRoute: CampusTypeSlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

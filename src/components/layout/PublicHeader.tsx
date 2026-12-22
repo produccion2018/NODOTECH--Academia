@@ -49,7 +49,7 @@ export function PublicHeader() {
         <div className="hidden items-center gap-2 sm:flex">
           {user ? (
             <Button asChild className="min-h-11">
-              <Link to="/aula">
+              <Link to="/campus">
                 Mi aula
                 <ArrowUpRight />
               </Link>
@@ -93,7 +93,7 @@ export function PublicHeader() {
             ))}
             <div className="mt-3 grid gap-2 border-t border-border pt-4 sm:hidden">
               <Button asChild className="min-h-12 w-full">
-                <Link to={user ? "/aula" : "/inscribirme"}>{user ? "Mi aula" : "Inscribirme"}</Link>
+                <Link to={user ? "/campus" : "/inscribirme"}>{user ? "Mi aula" : "Inscribirme"}</Link>
               </Button>
               {!user && (
                 <Button asChild variant="outline" className="min-h-12 w-full">
