@@ -3,7 +3,10 @@ import { ArrowLeft, ArrowRight, Award, Check, Clock3, Layers, Signal } from "luc
 import { AnchorNav, FactList, ProgramTile, Section, SectionHeader, StickyCta } from "@/components/ds";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
+import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { getCoursesForProgram, getProgram } from "@/data/catalog";
+import { getProgramCurriculum } from "@/data/curricula";
+import { countCurriculumClasses, countCurriculumModules } from "@/data/curriculum-types";
 import { courseToTile } from "@/lib/catalog-tiles";
 
 export const Route = createFileRoute("/programas/$slug")({
@@ -25,15 +28,25 @@ export const Route = createFileRoute("/programas/$slug")({
 });
 
 const anchors = [
-  { id: "objetivo", label: "Objetivo" },
+  { id: "que-vas-a-aprender", label: "Qué vas a aprender" },
+  { id: "temario", label: "Temario" },
   { id: "cursos", label: "Cursos" },
-  { id: "competencias", label: "Competencias" },
+  { id: "requisitos", label: "Requisitos" },
   { id: "certificado", label: "Certificado" },
+];
+
+// Requisitos que el sitio ya publica para toda la oferta.
+const requirements = [
+  "Residir en Cartagena de Indias",
+  "Tener un correo electrónico activo",
+  "Presentar identificación y soporte de residencia",
+  "Contar con acceso a internet y disposición para practicar",
 ];
 
 function ProgramDetailPage() {
   const { program } = Route.useLoaderData();
   const programCourses = getCoursesForProgram(program);
+  const curriculum = getProgramCurriculum(program.slug);
   const enroll = (
     <Button asChild className="min-h-11">
       <Link to="/inscribirme" search={{ type: "program", item: program.slug }}>
@@ -75,12 +88,58 @@ function ProgramDetailPage() {
 
       <AnchorNav anchors={anchors} />
 
-      <Section id="objetivo">
-        <SectionHeader label="Propósito de la ruta" title="Qué vas a lograr" />
-        <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">{program.objective}</p>
+      <Section id="que-vas-a-aprender">
+        <SectionHeader label="Qué vas a aprender" title="Lo que lograrás al terminar" />
+        <FactList
+          className="mt-8"
+          facts={[
+            { label: "Duración total", value: program.duration === "A definir" ? null : program.duration, icon: Clock3 },
+            { label: "Nivel", value: program.level, icon: Signal },
+            { label: "Etapas", value: curriculum?.stages.length, icon: Layers },
+            { label: "Módulos", value: curriculum ? countCurriculumModules(curriculum) : null, icon: Layers },
+          ]}
+        />
+        <div className="mt-10 grid gap-10 lg:grid-cols-2">
+          <div>
+            <h3 className="text-lg font-bold text-foreground">Objetivo</h3>
+            <p className="mt-3 text-base leading-8 text-muted-foreground">{program.objective}</p>
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-foreground">Competencias</h3>
+            <ul className="mt-3 space-y-3">
+              {program.competencies.map((item) => (
+                <li key={item} className="flex gap-3 text-sm leading-6 text-foreground">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </Section>
 
-      <Section id="cursos" tone="muted">
+      <Section id="temario" tone="muted">
+        <SectionHeader
+          label="Temario"
+          title="Etapas, módulos y clases"
+          lead={
+            curriculum
+              ? `Propuesta curricular inicial: ${countCurriculumModules(curriculum)} módulos y ${countCurriculumClasses(curriculum)} clases definidas hasta ahora. Abre cada módulo para ver sus clases.`
+              : undefined
+          }
+        />
+        {curriculum ? (
+          <CurriculumOutline className="mt-8" curriculum={curriculum} />
+        ) : (
+          <p className="mt-8 rounded-xl border border-border bg-card p-5 text-sm leading-6 text-muted-foreground">
+            El equipo académico de NODOTECH está preparando el temario de esta carrera. Se publicará aquí cuando esté listo.
+          </p>
+        )}
+      </Section>
+
+      <Section id="cursos">
         <SectionHeader label="Plan de estudios" title="Cursos que abren esta ruta" lead="Cada curso muestra su temario. Si un dato todavía no está definido, lo indicamos." />
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {programCourses.map((course, index) => (
@@ -89,10 +148,10 @@ function ProgramDetailPage() {
         </div>
       </Section>
 
-      <Section id="competencias">
-        <SectionHeader label="Competencias" title="Lo que practicarás" />
+      <Section id="requisitos" tone="muted">
+        <SectionHeader label="Requisitos" title="Lo esencial para empezar" />
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {program.competencies.map((item) => (
+          {requirements.map((item) => (
             <li key={item} className="flex gap-3 rounded-xl border border-border bg-card p-4 text-sm leading-6 text-foreground">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
                 <Check className="h-3 w-3" aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BarChart3, Clock3, FolderOpen, GraduationCap, Layers, Signal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { SlideDeck } from "@/components/academic/SlideDeck";
 import { Logo } from "@/components/brand/Logo";
 import {
   AnchorNav,
@@ -25,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { courses, programs, type Course } from "@/data/catalog";
+import { javascriptVariables } from "@/data/presentations/javascript-variables";
 
 /**
  * Página interna de muestra del sistema visual (etapa 2 del plan). No se enlaza desde el sitio
@@ -46,6 +48,7 @@ const anchors = [
   { id: "formularios", label: "Formularios" },
   { id: "panel", label: "Panel" },
   { id: "preguntas", label: "Preguntas" },
+  { id: "presentacion", label: "Presentación" },
 ];
 
 const swatches = [
@@ -277,6 +280,15 @@ function DesignSystemPage() {
       <Section id="preguntas" tone="muted">
         <SectionHeader label="Preguntas frecuentes" title="Filtradas por categoría" />
         <FaqList className="mt-8 max-w-3xl" faqs={faqs} />
+      </Section>
+
+      <Section id="presentacion">
+        <SectionHeader
+          label="Material previo"
+          title="Visor de presentaciones"
+          lead="Fondo oscuro, letra grande y código legible. Flechas del teclado, deslizar en el celular y pantalla completa."
+        />
+        <SlideDeck className="mt-8" presentation={javascriptVariables} />
       </Section>
 
       <StickyCta
