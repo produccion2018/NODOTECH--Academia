@@ -8,7 +8,7 @@ import { countCourseLessons, getCourse, getProgram } from "@/data/catalog";
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
     const course = getCourse(params.slug);
-    if (!course) throw notFound();
+    if (!course || !course.published) throw notFound();
     return { course };
   },
   head: ({ loaderData }) => ({ meta: [

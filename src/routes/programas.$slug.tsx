@@ -12,7 +12,7 @@ import { courseToTile } from "@/lib/catalog-tiles";
 export const Route = createFileRoute("/programas/$slug")({
   loader: ({ params }) => {
     const program = getProgram(params.slug);
-    if (!program) throw notFound();
+    if (!program || !program.published) throw notFound();
     return { program };
   },
   head: ({ loaderData }) => ({ meta: [

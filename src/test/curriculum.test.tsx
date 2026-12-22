@@ -23,6 +23,17 @@ describe("Temarios de carrera", () => {
     expect(fs!.finalProject.steps).toContain("Despliegue");
   });
 
+  it("las 8 carreras publicadas tienen temario", () => {
+    expect(programs).toHaveLength(8);
+    for (const p of programs) expect(getProgramCurriculum(p.slug), p.slug).toBeDefined();
+  });
+
+  it("se publican 13 cursos y el resto queda guardado", async () => {
+    const { courses, allCourses } = await import("@/data/catalog");
+    expect(courses).toHaveLength(13);
+    expect(allCourses.length).toBeGreaterThan(13);
+  });
+
   it("los identificadores de clase no se repiten", () => {
     for (const c of programCurricula) {
       const ids = c.stages.flatMap((s) => s.modules.flatMap((m) => m.units.flatMap((u) => u.classes.map((k) => k.id))));
@@ -31,7 +42,7 @@ describe("Temarios de carrera", () => {
   });
 
   it("un módulo sin clases dice que está en preparación, no inventa contenido", () => {
-    render(<CurriculumOutline curriculum={getProgramCurriculum("ux-ui-experiencia-digital")!} />);
+    render(<CurriculumOutline curriculum={getProgramCurriculum("diseno-ux-ui")!} />);
     expect(screen.getAllByText(/está definiendo las unidades y clases/).length).toBeGreaterThan(0);
   });
 });

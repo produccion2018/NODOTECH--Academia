@@ -13,6 +13,8 @@ export type CourseModule = {
 };
 
 export type Course = {
+  /** Solo los cursos publicados se muestran en el sitio. */
+  published: boolean;
   slug: string;
   title: string;
   category: string;
@@ -31,6 +33,8 @@ export type Course = {
 };
 
 export type Program = {
+  /** Solo las carreras publicadas se muestran en el sitio. */
+  published: boolean;
   slug: string;
   title: string;
   shortTitle: string;
@@ -73,8 +77,10 @@ function modulesFor(
   }));
 }
 
-export const programs: Program[] = [
+/** Todas las carreras guardadas, publicadas o no. */
+export const allPrograms: Program[] = [
   {
+    published: true,
     slug: "desarrollo-full-stack",
     title: "Desarrollo Full Stack",
     shortTitle: "Full Stack",
@@ -85,9 +91,108 @@ export const programs: Program[] = [
     objective: "Desarrollar las habilidades para convertir una necesidad real en una aplicación web funcional, desde la estructura visual hasta la lógica, los datos y la publicación.",
     image: images.code,
     competencies: ["Estructurar interfaces web accesibles", "Programar con JavaScript, TypeScript y React", "Construir APIs con Node.js y bases de datos", "Versionar el trabajo con Git y GitHub"],
-    courseSlugs: ["html-css-bootstrap", "javascript-typescript", "git-github", "react-frontend", "nodejs-backend", "apis-bases-de-datos", "mysql-sql"],
+    courseSlugs: ["html-desde-cero", "javascript-desde-cero", "react-fundamentos", "sql-desde-cero"],
   },
   {
+    published: true,
+    slug: "desarrollo-full-stack-ia",
+    title: "Desarrollo Full Stack con Inteligencia Artificial",
+    shortTitle: "Desarrollo Full Stack + IA",
+    area: "Programación",
+    duration: "18 meses",
+    level: "Desde cero",
+    summary: "Construye aplicaciones web completas y aprende a incorporar inteligencia artificial en soluciones útiles.",
+    objective: "Desarrollar las habilidades necesarias para convertir una necesidad real en una aplicación web funcional, desde la estructura visual hasta la lógica, los datos y el despliegue.",
+    image: images.code,
+    competencies: ["Estructurar interfaces web accesibles", "Programar con JavaScript y React", "Trabajar con bases de datos y APIs", "Usar IA como apoyo al desarrollo"],
+    courseSlugs: ["html-desde-cero", "javascript-desde-cero", "react-fundamentos", "chatgpt-desde-cero"],
+  },
+  {
+    published: true,
+    slug: "marketing-digital",
+    title: "Marketing Digital",
+    shortTitle: "Marketing Digital",
+    area: "Marketing",
+    duration: "9 meses",
+    level: "Desde cero",
+    summary: "Diseña estrategias de comunicación, contenido y medición para proyectos y negocios digitales.",
+    objective: "Planificar acciones de marketing con objetivos claros, audiencias definidas y resultados que puedan medirse y mejorarse.",
+    image: images.marketing,
+    competencies: ["Investigar audiencias", "Crear planes de contenido", "Interpretar métricas", "Plantear campañas responsables"],
+    courseSlugs: ["marketing-digital-fundamentos", "contenido-para-redes", "excel-basico"],
+  },
+  {
+    published: true,
+    slug: "community-manager",
+    title: "Community Manager y Gestión de Redes Sociales",
+    shortTitle: "Community Manager",
+    area: "Comunicación digital",
+    duration: "6 meses",
+    level: "Desde cero",
+    summary: "Gestiona comunidades, conversaciones y calendarios de contenido con criterio profesional.",
+    objective: "Administrar la presencia digital de una marca con una voz coherente, escucha activa y protocolos de respuesta.",
+    image: images.social,
+    competencies: ["Construir calendarios editoriales", "Redactar para distintas redes", "Atender comunidades", "Analizar el desempeño del contenido"],
+    courseSlugs: ["contenido-para-redes", "marketing-digital-fundamentos", "chatgpt-desde-cero"],
+  },
+  {
+    published: true,
+    slug: "inteligencia-artificial-automatizacion",
+    title: "Inteligencia Artificial y Automatización",
+    shortTitle: "IA y Automatización",
+    area: "Inteligencia artificial",
+    duration: "9 meses",
+    level: "Desde cero",
+    summary: "Aplica herramientas de IA y automatización para resolver tareas y mejorar procesos cotidianos.",
+    objective: "Evaluar oportunidades de automatización y crear flujos de trabajo que combinen criterio humano, datos y herramientas de inteligencia artificial.",
+    image: images.ai,
+    competencies: ["Escribir instrucciones efectivas", "Verificar respuestas de IA", "Mapear procesos automatizables", "Proteger datos sensibles"],
+    courseSlugs: ["chatgpt-desde-cero", "automatizacion-sin-codigo", "excel-basico"],
+  },
+  {
+    published: true,
+    slug: "analisis-datos-herramientas-digitales",
+    title: "Análisis de Datos y Herramientas Digitales",
+    shortTitle: "Análisis de Datos",
+    area: "Datos",
+    duration: "10 meses",
+    level: "Desde cero",
+    summary: "Organiza información, crea tableros y comunica hallazgos para tomar mejores decisiones.",
+    objective: "Transformar datos desordenados en información clara, útil y visualmente comprensible para distintos públicos.",
+    image: images.data,
+    competencies: ["Limpiar bases de datos", "Usar fórmulas y tablas dinámicas", "Crear visualizaciones", "Comunicar conclusiones con evidencia"],
+    courseSlugs: ["excel-basico", "visualizacion-de-datos", "sql-desde-cero"],
+  },
+  {
+    published: true,
+    slug: "ciberseguridad-seguridad-informatica",
+    title: "Ciberseguridad y Seguridad Informática",
+    shortTitle: "Ciberseguridad",
+    area: "Seguridad",
+    duration: "12 meses",
+    level: "Desde cero",
+    summary: "Reconoce riesgos digitales y aplica prácticas para proteger personas, equipos e información.",
+    objective: "Desarrollar criterios de prevención y respuesta ante riesgos digitales comunes, con énfasis en hábitos seguros y protección de datos.",
+    image: images.security,
+    competencies: ["Identificar señales de fraude", "Configurar accesos seguros", "Evaluar riesgos básicos", "Responder ante incidentes"],
+    courseSlugs: ["ciberseguridad-desde-cero", "redes-fundamentos"],
+  },
+  {
+    published: true,
+    slug: "diseno-ux-ui",
+    title: "Diseño UX/UI y Experiencia Digital",
+    shortTitle: "Diseño UX/UI",
+    area: "Diseño",
+    duration: "9 meses",
+    level: "Desde cero",
+    summary: "Diseña experiencias digitales claras, accesibles y centradas en las personas.",
+    objective: "Investigar necesidades y convertirlas en prototipos navegables que puedan probarse, discutirse y mejorarse.",
+    image: images.design,
+    competencies: ["Investigar necesidades de usuarios", "Crear wireframes y prototipos", "Aplicar jerarquía visual", "Evaluar accesibilidad"],
+    courseSlugs: ["introduccion-ux-ui", "html-desde-cero", "chatgpt-desde-cero"],
+  },
+  {
+    published: false,
     slug: "inteligencia-artificial-automatizacion",
     title: "Inteligencia Artificial y Automatización",
     shortTitle: "IA y Automatización",
@@ -101,6 +206,7 @@ export const programs: Program[] = [
     courseSlugs: ["ia-aplicada", "chatgpt-claude-gemini", "ingenieria-de-prompts", "automatizaciones-n8n-make", "agentes-de-ia", "lovable-base44", "python"],
   },
   {
+    published: false,
     slug: "redes-infraestructura-ciberseguridad",
     title: "Redes, Infraestructura y Ciberseguridad",
     shortTitle: "Redes y Ciberseguridad",
@@ -114,6 +220,7 @@ export const programs: Program[] = [
     courseSlugs: ["redes-informaticas", "windows-linux", "fundamentos-ciberseguridad"],
   },
   {
+    published: false,
     slug: "ciencia-datos-business-intelligence",
     title: "Ciencia de Datos y Business Intelligence",
     shortTitle: "Datos y BI",
@@ -127,6 +234,7 @@ export const programs: Program[] = [
     courseSlugs: ["excel-power-bi", "mysql-sql", "python"],
   },
   {
+    published: false,
     slug: "cloud-computing-devops",
     title: "Cloud Computing y DevOps",
     shortTitle: "Cloud y DevOps",
@@ -140,6 +248,7 @@ export const programs: Program[] = [
     courseSlugs: ["git-github", "windows-linux", "cloud-computing-despliegues", "vercel-render"],
   },
   {
+    published: false,
     slug: "marketing-digital-community-management",
     title: "Marketing Digital y Community Management",
     shortTitle: "Marketing Digital",
@@ -153,6 +262,7 @@ export const programs: Program[] = [
     courseSlugs: ["seo-marketing-digital", "google-ads-meta-ads", "gestion-redes-sociales", "excel-power-bi"],
   },
   {
+    published: false,
     slug: "comunicacion-digital-redes-sociales",
     title: "Comunicación Digital y Gestión de Redes Sociales",
     shortTitle: "Comunicación Digital",
@@ -166,6 +276,7 @@ export const programs: Program[] = [
     courseSlugs: ["gestion-redes-sociales", "seo-marketing-digital", "google-ads-meta-ads"],
   },
   {
+    published: false,
     slug: "ux-ui-experiencia-digital",
     title: "UX/UI y Experiencia Digital",
     shortTitle: "UX/UI",
@@ -180,8 +291,261 @@ export const programs: Program[] = [
   },
 ];
 
-export const courses: Course[] = [
+/** Todos los cursos guardados, publicados o no. */
+export const allCourses: Course[] = [
   {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "html-desde-cero",
+    title: "HTML desde cero",
+    category: "Programación frontend",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 12,
+    summary: "Aprende a estructurar páginas web con contenido semántico, formularios y buenas prácticas de accesibilidad.",
+    description: "Un recorrido práctico por el lenguaje que da estructura a la web. Terminarás con una página personal organizada y lista para continuar con CSS.",
+    image: images.web,
+    programSlug: "desarrollo-full-stack-ia",
+    featured: true,
+    skills: ["Etiquetas semánticas", "Formularios", "Accesibilidad"],
+    modules: modulesFor("HTML desde cero", "Comprenderás cómo la estructura facilita la lectura y el acceso al contenido.", [
+      { title: "Fundamentos de la web", lessons: [["Cómo funciona una página web", "25 min"], ["Estructura de un documento HTML", "30 min"], ["Texto, títulos y párrafos", "20 min"]] },
+      { title: "Contenido y participación", lessons: [["Enlaces e imágenes", "25 min"], ["Listas y tablas", "25 min"], ["Formularios y validación básica", "35 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "javascript-desde-cero",
+    title: "JavaScript desde cero",
+    category: "Programación frontend",
+    level: "Principiante",
+    duration: "6 semanas",
+    hours: 18,
+    summary: "Da tus primeros pasos en programación con variables, condiciones, funciones y manipulación del navegador.",
+    description: "Aprende la lógica necesaria para crear interacciones y resolver problemas paso a paso con JavaScript.",
+    image: images.code,
+    programSlug: "desarrollo-full-stack-ia",
+    featured: true,
+    skills: ["Lógica de programación", "Funciones", "DOM"],
+    modules: modulesFor("JavaScript desde cero", "Practicarás cómo dividir un problema en instrucciones claras y comprobables.", [
+      { title: "Pensamiento lógico", lessons: [["Variables y tipos de datos", "30 min"], ["Condiciones y decisiones", "30 min"], ["Ciclos y repetición", "30 min"]] },
+      { title: "Interactividad", lessons: [["Funciones reutilizables", "30 min"], ["Arreglos y objetos", "35 min"], ["Eventos en el navegador", "35 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "react-fundamentos",
+    title: "React: fundamentos",
+    category: "Programación frontend",
+    level: "Intermedio",
+    duration: "6 semanas",
+    hours: 18,
+    summary: "Construye interfaces por componentes y administra el estado de una aplicación moderna.",
+    description: "Convierte tus conocimientos de JavaScript en interfaces reutilizables con React.",
+    image: images.code,
+    programSlug: "desarrollo-full-stack-ia",
+    skills: ["Componentes", "Propiedades", "Estado"],
+    modules: modulesFor("React: fundamentos", "Relacionarás cada componente con una responsabilidad concreta de la interfaz.", [
+      { title: "Componentes", lessons: [["Pensar en componentes", "30 min"], ["Propiedades y composición", "35 min"], ["Renderizado de listas", "30 min"]] },
+      { title: "Estado e interacción", lessons: [["Estado local", "35 min"], ["Formularios controlados", "35 min"], ["Pequeña aplicación final", "45 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "chatgpt-desde-cero",
+    title: "ChatGPT desde cero",
+    category: "Inteligencia artificial",
+    level: "Principiante",
+    duration: "2 semanas",
+    hours: 6,
+    summary: "Usa asistentes de IA con instrucciones claras, verificación de resultados y cuidado de la información.",
+    description: "Aprende a conversar con herramientas de IA para estudiar, idear y trabajar sin renunciar al criterio humano.",
+    image: images.ai,
+    programSlug: "inteligencia-artificial-automatizacion",
+    featured: true,
+    skills: ["Prompts", "Verificación", "Privacidad"],
+    modules: modulesFor("ChatGPT desde cero", "Aprenderás que una respuesta convincente también necesita revisión y contexto.", [
+      { title: "Conversar con propósito", lessons: [["Qué puede y qué no puede hacer la IA", "20 min"], ["Contexto, tarea y formato", "25 min"], ["Iterar una instrucción", "20 min"]] },
+      { title: "Uso responsable", lessons: [["Verificar datos y fuentes", "25 min"], ["Proteger información privada", "20 min"], ["Crear tu guía de prompts", "30 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "automatizacion-sin-codigo",
+    title: "Automatización sin código",
+    category: "Inteligencia artificial",
+    level: "Principiante",
+    duration: "3 semanas",
+    hours: 8,
+    summary: "Detecta tareas repetitivas y diseña flujos que conecten formularios, hojas de cálculo y avisos.",
+    description: "Una introducción práctica al pensamiento de automatización antes de elegir cualquier herramienta.",
+    image: images.ai,
+    programSlug: "inteligencia-artificial-automatizacion",
+    skills: ["Mapas de proceso", "Disparadores", "Control de errores"],
+    modules: modulesFor("Automatización sin código", "Diseñarás procesos comprensibles antes de conectar herramientas.", [
+      { title: "Preparar el proceso", lessons: [["Detectar una tarea repetitiva", "25 min"], ["Dibujar entradas y salidas", "25 min"], ["Elegir un disparador", "20 min"]] },
+      { title: "Construir con control", lessons: [["Conectar acciones", "30 min"], ["Probar casos inesperados", "25 min"], ["Documentar el flujo", "20 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "excel-basico",
+    title: "Excel básico para el trabajo",
+    category: "Datos y productividad",
+    level: "Principiante",
+    duration: "3 semanas",
+    hours: 9,
+    summary: "Organiza información, utiliza fórmulas y presenta resultados con hojas de cálculo claras.",
+    description: "Desde tablas ordenadas hasta indicadores sencillos para el estudio y el trabajo.",
+    image: images.data,
+    programSlug: "analisis-datos-herramientas-digitales",
+    featured: true,
+    skills: ["Fórmulas", "Tablas", "Gráficos"],
+    modules: modulesFor("Excel básico para el trabajo", "Trabajarás con datos ordenados para evitar errores y facilitar el análisis.", [
+      { title: "Ordenar la información", lessons: [["Filas, columnas y formatos", "25 min"], ["Referencias y fórmulas", "30 min"], ["Funciones esenciales", "35 min"]] },
+      { title: "Presentar resultados", lessons: [["Ordenar y filtrar", "20 min"], ["Tablas dinámicas iniciales", "35 min"], ["Gráficos que sí comunican", "25 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "visualizacion-de-datos",
+    title: "Visualización de datos",
+    category: "Datos y productividad",
+    level: "Intermedio",
+    duration: "4 semanas",
+    hours: 10,
+    summary: "Elige gráficos adecuados y construye relatos visuales que faciliten la comprensión.",
+    description: "Convierte resultados numéricos en mensajes visuales honestos y fáciles de explorar.",
+    image: images.data,
+    programSlug: "analisis-datos-herramientas-digitales",
+    skills: ["Elección de gráficos", "Jerarquía", "Narrativa"],
+    modules: modulesFor("Visualización de datos", "Cada gráfico responderá una pregunta concreta sin exagerar los resultados.", [
+      { title: "Leer antes de dibujar", lessons: [["Preguntas y audiencias", "25 min"], ["Tipos de gráficos", "30 min"], ["Escalas y comparaciones", "25 min"]] },
+      { title: "Contar el hallazgo", lessons: [["Color con intención", "20 min"], ["Títulos que explican", "20 min"], ["Tablero final", "40 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "sql-desde-cero",
+    title: "SQL desde cero",
+    category: "Datos y productividad",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 12,
+    summary: "Consulta bases de datos y obtiene respuestas usando selección, filtros y agrupaciones.",
+    description: "Una introducción a las consultas SQL basada en preguntas cotidianas sobre conjuntos de datos.",
+    image: images.data,
+    programSlug: "analisis-datos-herramientas-digitales",
+    skills: ["SELECT", "Filtros", "Agrupaciones"],
+    modules: modulesFor("SQL desde cero", "Practicarás cómo traducir una pregunta a una consulta precisa.", [
+      { title: "Consultar", lessons: [["Tablas, filas y columnas", "20 min"], ["SELECT y WHERE", "30 min"], ["Orden y límites", "20 min"]] },
+      { title: "Resumir", lessons: [["Funciones de agregación", "30 min"], ["GROUP BY", "30 min"], ["Consulta final", "40 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "marketing-digital-fundamentos",
+    title: "Fundamentos de marketing digital",
+    category: "Marketing y contenidos",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 10,
+    summary: "Define audiencias, objetivos, mensajes y métricas para una presencia digital con propósito.",
+    description: "Una base estratégica para promocionar ideas y proyectos sin perseguir tendencias a ciegas.",
+    image: images.marketing,
+    programSlug: "marketing-digital",
+    skills: ["Audiencias", "Objetivos", "Métricas"],
+    modules: modulesFor("Fundamentos de marketing digital", "Relacionarás cada acción con una necesidad de la audiencia y un objetivo medible.", [
+      { title: "Estrategia", lessons: [["Escuchar a la audiencia", "25 min"], ["Propuesta de valor", "30 min"], ["Objetivos y canales", "25 min"]] },
+      { title: "Acción y medición", lessons: [["Mensajes y llamados a la acción", "25 min"], ["Métricas útiles", "25 min"], ["Plan de campaña", "40 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "contenido-para-redes",
+    title: "Contenido para redes sociales",
+    category: "Marketing y contenidos",
+    level: "Principiante",
+    duration: "3 semanas",
+    hours: 8,
+    summary: "Planifica publicaciones útiles, adapta el mensaje y construye un calendario sostenible.",
+    description: "Crea contenido con intención y una voz coherente para distintos formatos y comunidades.",
+    image: images.social,
+    programSlug: "community-manager",
+    skills: ["Calendario editorial", "Copywriting", "Análisis"],
+    modules: modulesFor("Contenido para redes sociales", "Aprenderás a adaptar una idea sin perder coherencia ni claridad.", [
+      { title: "Ideas con intención", lessons: [["Pilares de contenido", "25 min"], ["Formatos y narrativas", "25 min"], ["Escritura para redes", "25 min"]] },
+      { title: "Publicar y aprender", lessons: [["Calendario editorial", "30 min"], ["Conversación con la comunidad", "20 min"], ["Revisión de resultados", "25 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "ciberseguridad-desde-cero",
+    title: "Ciberseguridad desde cero",
+    category: "Seguridad y redes",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 10,
+    summary: "Protege tus cuentas, reconoce fraudes y adopta hábitos digitales más seguros.",
+    description: "Conceptos esenciales para reducir riesgos en la vida personal y en entornos de trabajo.",
+    image: images.security,
+    programSlug: "ciberseguridad-seguridad-informatica",
+    skills: ["Contraseñas", "Phishing", "Respaldo"],
+    modules: modulesFor("Ciberseguridad desde cero", "Aprenderás a prevenir antes de tener que responder a un incidente.", [
+      { title: "Proteger el acceso", lessons: [["Contraseñas y gestores", "25 min"], ["Verificación en dos pasos", "20 min"], ["Dispositivos y actualizaciones", "25 min"]] },
+      { title: "Reconocer riesgos", lessons: [["Señales de phishing", "30 min"], ["Respaldos y recuperación", "25 min"], ["Plan ante un incidente", "30 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "introduccion-ux-ui",
+    title: "Introducción a UX/UI",
+    category: "Diseño digital",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 12,
+    summary: "Investiga necesidades, dibuja wireframes y evalúa la claridad de una experiencia digital.",
+    description: "Un recorrido inicial por el diseño centrado en las personas y la creación de prototipos.",
+    image: images.design,
+    programSlug: "diseno-ux-ui",
+    skills: ["Investigación", "Wireframes", "Accesibilidad"],
+    modules: modulesFor("Introducción a UX/UI", "Tomarás decisiones visuales a partir de necesidades observadas y no de gustos personales.", [
+      { title: "Comprender", lessons: [["Personas y contextos", "25 min"], ["Entrevistas y observación", "30 min"], ["Arquitectura de información", "30 min"]] },
+      { title: "Prototipar y probar", lessons: [["Wireframes de baja fidelidad", "30 min"], ["Jerarquía y accesibilidad", "30 min"], ["Prueba con usuarios", "35 min"]] },
+    ]),
+  },
+  {
+    published: true,
+    syllabusStatus: "propuesta",
+    slug: "redes-fundamentos",
+    title: "Redes: fundamentos",
+    category: "Seguridad y redes",
+    level: "Principiante",
+    duration: "4 semanas",
+    hours: 10,
+    summary: "Comprende cómo se conectan los dispositivos y cómo diagnosticar problemas básicos de red.",
+    description: "Los conceptos necesarios para entender direcciones, conexiones y servicios de red.",
+    image: images.security,
+    programSlug: "ciberseguridad-seguridad-informatica",
+    skills: ["TCP/IP", "DNS", "Diagnóstico"],
+    modules: modulesFor("Redes: fundamentos", "Usarás ejemplos cotidianos para comprender el recorrido de la información.", [
+      { title: "Conectar dispositivos", lessons: [["Qué es una red", "20 min"], ["Direcciones IP", "30 min"], ["DNS y servicios", "25 min"]] },
+      { title: "Diagnosticar", lessons: [["Herramientas básicas", "30 min"], ["Problemas frecuentes", "25 min"], ["Mapa de una red", "35 min"]] },
+    ]),
+  },
+  {
+    published: false,
     slug: "html-css-bootstrap",
     title: "HTML, CSS y Bootstrap",
     category: "Programación frontend",
@@ -201,6 +565,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "javascript-typescript",
     title: "JavaScript y TypeScript",
     category: "Programación frontend",
@@ -220,6 +585,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "python",
     title: "Python",
     category: "Programación backend",
@@ -239,6 +605,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "react-frontend",
     title: "React y desarrollo frontend",
     category: "Programación frontend",
@@ -257,6 +624,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "nodejs-backend",
     title: "Node.js y desarrollo backend",
     category: "Programación backend",
@@ -275,6 +643,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "apis-bases-de-datos",
     title: "APIs y bases de datos",
     category: "Programación backend",
@@ -293,6 +662,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "mysql-sql",
     title: "MySQL y SQL",
     category: "Datos y productividad",
@@ -311,6 +681,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "git-github",
     title: "Git y GitHub",
     category: "Programación",
@@ -326,6 +697,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "ia-aplicada",
     title: "Inteligencia artificial aplicada",
     category: "Inteligencia artificial",
@@ -341,6 +713,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "chatgpt-claude-gemini",
     title: "ChatGPT, Claude y Gemini",
     category: "Inteligencia artificial",
@@ -362,6 +735,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "ingenieria-de-prompts",
     title: "Ingeniería de prompts",
     category: "Inteligencia artificial",
@@ -377,6 +751,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "automatizaciones-n8n-make",
     title: "Automatizaciones con n8n y Make",
     category: "Inteligencia artificial",
@@ -395,6 +770,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "agentes-de-ia",
     title: "Agentes de inteligencia artificial",
     category: "Inteligencia artificial",
@@ -410,6 +786,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "lovable-base44",
     title: "Lovable y Base44",
     category: "Inteligencia artificial",
@@ -425,6 +802,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "diseno-ux-ui",
     title: "Diseño UX/UI",
     category: "Diseño digital",
@@ -443,6 +821,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "seo-marketing-digital",
     title: "SEO y marketing digital",
     category: "Marketing y contenidos",
@@ -461,6 +840,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "google-ads-meta-ads",
     title: "Google Ads y Meta Ads",
     category: "Marketing y contenidos",
@@ -476,6 +856,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "gestion-redes-sociales",
     title: "Gestión de redes sociales",
     category: "Marketing y contenidos",
@@ -494,6 +875,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "excel-power-bi",
     title: "Excel y Power BI",
     category: "Datos y productividad",
@@ -515,6 +897,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "redes-informaticas",
     title: "Redes informáticas",
     category: "Seguridad y redes",
@@ -533,6 +916,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "windows-linux",
     title: "Windows y Linux",
     category: "Seguridad y redes",
@@ -548,6 +932,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "fundamentos-ciberseguridad",
     title: "Fundamentos de ciberseguridad",
     category: "Seguridad y redes",
@@ -566,6 +951,7 @@ export const courses: Course[] = [
     ]),
   },
   {
+    published: false,
     slug: "cloud-computing-despliegues",
     title: "Cloud Computing y despliegues",
     category: "Infraestructura",
@@ -581,6 +967,7 @@ export const courses: Course[] = [
     modules: [],
   },
   {
+    published: false,
     slug: "vercel-render",
     title: "Vercel y Render",
     category: "Infraestructura",
@@ -597,14 +984,21 @@ export const courses: Course[] = [
   },
 ];
 
+/**
+ * Oferta publicada. Decisión de los propietarios del 22/12/2026: 8 carreras y 13 cursos.
+ * El resto queda guardado sin publicar y se puede activar más adelante.
+ */
+export const programs: Program[] = allPrograms.filter((program) => program.published);
+export const courses: Course[] = allCourses.filter((course) => course.published);
+
 export const courseCategories = [...new Set(courses.map((course) => course.category))];
 
 export function getProgram(slug: string) {
-  return programs.find((program) => program.slug === slug);
+  return allPrograms.find((program) => program.slug === slug);
 }
 
 export function getCourse(slug: string) {
-  return courses.find((course) => course.slug === slug);
+  return allCourses.find((course) => course.slug === slug);
 }
 
 export function getCoursesForProgram(program: Program) {
@@ -614,11 +1008,11 @@ export function getCoursesForProgram(program: Program) {
 export function getCatalogItem(type: string | undefined, slug: string | undefined) {
   if (type === "program" && slug) {
     const program = getProgram(slug);
-    return program ? { type, slug: program.slug, title: program.title } : undefined;
+    return program?.published ? { type, slug: program.slug, title: program.title } : undefined;
   }
   if (slug) {
     const course = getCourse(slug);
-    return course ? { type: "course", slug: course.slug, title: course.title } : undefined;
+    return course?.published ? { type: "course", slug: course.slug, title: course.title } : undefined;
   }
   return undefined;
 }

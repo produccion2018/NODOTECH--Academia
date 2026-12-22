@@ -39,6 +39,52 @@ const fullStack = buildCurriculum({
   },
 });
 
+// Los módulos de Full Stack se reutilizan: primero fundamentos, JavaScript y DOM; después la IA.
+const fullStackBase = [
+  { title: "Introducción al desarrollo web", topics: ["Funcionamiento de Internet", "Navegadores y servidores", "HTML", "Estructura de documentos", "Etiquetas semánticas", "Formularios"] },
+  { title: "Diseño y desarrollo frontend", topics: ["CSS", "Selectores", "Flexbox", "Grid", "Responsive Design", "Bootstrap", "Sass", "Accesibilidad"] },
+  {
+    title: "Fundamentos de programación",
+    topics: ["Algoritmos", "Variables", "Constantes", "Tipos de datos", "Operadores", "Condicionales", "Bucles", "Funciones", "Arrays", "Objetos", "Resolución de problemas"],
+  },
+  { title: "JavaScript en el navegador", topics: ["DOM", "Manipulación de elementos", "Eventos", "Formularios", "Validaciones", "LocalStorage", "JSON", "Fetch", "APIs"] },
+  { title: "Git y GitHub", topics: ["Repositorios", "Commits", "Branches", "Merge", "Pull requests", "GitHub Pages", "Trabajo colaborativo"] },
+  { title: "React", topics: ["Componentes", "JSX", "Props", "State", "Hooks", "Formularios", "React Router", "Consumo de APIs", "Arquitectura de componentes"] },
+  { title: "Backend", topics: ["Node.js", "Express", "APIs REST", "Middleware", "Validaciones", "Autenticación", "Autorización"] },
+  { title: "Bases de datos", topics: ["Modelo relacional", "MySQL", "SQL", "Relaciones", "Consultas", "CRUD", "Neon como alternativa PostgreSQL"] },
+];
+
+const fullStackIa = buildCurriculum({
+  programSlug: "desarrollo-full-stack-ia",
+  proposedDuration: "18 meses",
+  stageCount: 3,
+  modules: [
+    ...fullStackBase,
+    ...[
+      "Fundamentos de inteligencia artificial",
+      "Funcionamiento de los modelos generativos",
+      "Uso profesional de ChatGPT",
+      "Uso de Claude",
+      "Ingeniería de prompts",
+      "Contexto e instrucciones",
+      "Uso de IA para investigar y resolver problemas",
+      "Desarrollo asistido por IA",
+      "Lovable",
+      "Base44",
+      "Construcción de interfaces mediante IA",
+      "Integración de APIs de inteligencia artificial",
+      "Automatizaciones con n8n",
+      "Webhooks",
+      "Integración de formularios y bases de datos",
+      "Agentes de IA",
+      "Automatización de WhatsApp mediante proveedores autorizados",
+      "Seguridad y privacidad en aplicaciones con IA",
+      "Pruebas y verificación de código generado",
+    ].map((title) => ({ title })),
+  ],
+  finalProject: { title: "Proyecto integrador: aplicación web con IA y automatización", steps: [] },
+});
+
 const iaAutomatizacion = buildCurriculum({
   programSlug: "inteligencia-artificial-automatizacion",
   proposedDuration: "9 meses",
@@ -65,7 +111,7 @@ const iaAutomatizacion = buildCurriculum({
 });
 
 const marketing = buildCurriculum({
-  programSlug: "marketing-digital-community-management",
+  programSlug: "marketing-digital",
   proposedDuration: "9 meses",
   stageCount: 2,
   modules: [
@@ -89,7 +135,7 @@ const marketing = buildCurriculum({
 });
 
 const comunidad = buildCurriculum({
-  programSlug: "comunicacion-digital-redes-sociales",
+  programSlug: "community-manager",
   proposedDuration: "6 meses",
   stageCount: 1,
   modules: [
@@ -113,7 +159,7 @@ const comunidad = buildCurriculum({
 });
 
 const datos = buildCurriculum({
-  programSlug: "ciencia-datos-business-intelligence",
+  programSlug: "analisis-datos-herramientas-digitales",
   proposedDuration: "10 meses",
   stageCount: 2,
   modules: [
@@ -135,7 +181,7 @@ const datos = buildCurriculum({
 });
 
 const ciberseguridad = buildCurriculum({
-  programSlug: "redes-infraestructura-ciberseguridad",
+  programSlug: "ciberseguridad-seguridad-informatica",
   proposedDuration: "12 meses",
   stageCount: 2,
   modules: [
@@ -163,7 +209,7 @@ const ciberseguridad = buildCurriculum({
 });
 
 const uxui = buildCurriculum({
-  programSlug: "ux-ui-experiencia-digital",
+  programSlug: "diseno-ux-ui",
   proposedDuration: "9 meses",
   stageCount: 2,
   modules: [
@@ -197,7 +243,7 @@ function attachPresentation(curriculum: ProgramCurriculum, classTitle: string, p
         for (const item of unit.classes) if (item.title === classTitle && !item.presentation) item.presentation = presentation;
 }
 
-export const programCurricula: ProgramCurriculum[] = [fullStack, iaAutomatizacion, marketing, comunidad, datos, ciberseguridad, uxui];
+export const programCurricula: ProgramCurriculum[] = [fullStack, fullStackIa, iaAutomatizacion, marketing, comunidad, datos, ciberseguridad, uxui];
 
 export function getProgramCurriculum(programSlug: string) {
   return programCurricula.find((c) => c.programSlug === programSlug);
