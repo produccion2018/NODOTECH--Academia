@@ -20,6 +20,7 @@ const extraPaths = [
   "/institucional/estudiantes/est-001",
   "/institucional/docentes/mauro",
   "/institucional/academico/html-css-bootstrap",
+  "/sistema-visual",
 ];
 
 describe("Portal routing", () => {
