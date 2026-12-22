@@ -22,6 +22,8 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminInscripcionesRouteImport } from './routes/admin.inscripciones'
 import { Route as AulaIndexRouteImport } from './routes/aula.index'
 import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
 import { Route as AulaAvisosRouteImport } from './routes/aula.avisos'
@@ -50,6 +52,7 @@ import { Route as InstitucionalInstitucionRouteImport } from './routes/instituci
 import { Route as InstitucionalReportesRouteImport } from './routes/institucional.reportes'
 import { Route as ProgramasIndexRouteImport } from './routes/programas.index'
 import { Route as ProgramasSlugRouteImport } from './routes/programas.$slug'
+import { Route as AdminAcademicoIndexRouteImport } from './routes/admin.academico.index'
 import { Route as AulaCursosIndexRouteImport } from './routes/aula.cursos.index'
 import { Route as DocenteCursosIndexRouteImport } from './routes/docente.cursos.index'
 import { Route as DocenteCursosSlugRouteImport } from './routes/docente.cursos.$slug'
@@ -63,6 +66,7 @@ import { Route as InstitucionalEstudiantesIndexRouteImport } from './routes/inst
 import { Route as InstitucionalEstudiantesIdRouteImport } from './routes/institucional.estudiantes.$id'
 import { Route as InstitucionalInscripcionesIndexRouteImport } from './routes/institucional.inscripciones.index'
 import { Route as InstitucionalInscripcionesIdRouteImport } from './routes/institucional.inscripciones.$id'
+import { Route as AdminAcademicoTypeSlugRouteImport } from './routes/admin.academico.$type.$slug'
 import { Route as AulaCursosSlugIndexRouteImport } from './routes/aula.cursos.$slug.index'
 import { Route as CampusTypeSlugIndexRouteImport } from './routes/campus.$type.$slug.index'
 import { Route as CampusTypeSlugClassIdRouteImport } from './routes/campus.$type.$slug.$classId'
@@ -131,6 +135,16 @@ const SistemaVisualRoute = SistemaVisualRouteImport.update({
 const VerificarRoute = VerificarRouteImport.update({
   id: '/verificar',
   path: '/verificar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInscripcionesRoute = AdminInscripcionesRouteImport.update({
+  id: '/admin/inscripciones',
+  path: '/admin/inscripciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AulaIndexRoute = AulaIndexRouteImport.update({
@@ -278,6 +292,11 @@ const ProgramasSlugRoute = ProgramasSlugRouteImport.update({
   path: '/programas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAcademicoIndexRoute = AdminAcademicoIndexRouteImport.update({
+  id: '/admin/academico/',
+  path: '/admin/academico/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AulaCursosIndexRoute = AulaCursosIndexRouteImport.update({
   id: '/cursos/',
   path: '/cursos/',
@@ -350,6 +369,11 @@ const InstitucionalInscripcionesIdRoute =
     path: '/inscripciones/$id',
     getParentRoute: () => InstitucionalRoute,
   } as any)
+const AdminAcademicoTypeSlugRoute = AdminAcademicoTypeSlugRouteImport.update({
+  id: '/admin/academico/$type/$slug',
+  path: '/admin/academico/$type/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AulaCursosSlugIndexRoute = AulaCursosSlugIndexRouteImport.update({
   id: '/cursos/$slug/',
   path: '/cursos/$slug/',
@@ -386,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -407,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/campus/': typeof CampusIndexRoute
@@ -420,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
   '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
   '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/admin/academico/': typeof AdminAcademicoIndexRoute
   '/aula/cursos/': typeof AulaCursosIndexRoute
   '/docente/cursos/': typeof DocenteCursosIndexRoute
   '/docente/entregas/': typeof DocenteEntregasIndexRoute
@@ -427,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/admin/academico/$type/$slug': typeof AdminAcademicoTypeSlugRoute
   '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
   '/campus/$type/$slug/': typeof CampusTypeSlugIndexRoute
@@ -443,6 +471,7 @@ export interface FileRoutesByTo {
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -464,6 +493,7 @@ export interface FileRoutesByTo {
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/aula': typeof AulaIndexRoute
   '/blog': typeof BlogIndexRoute
   '/campus': typeof CampusIndexRoute
@@ -477,6 +507,7 @@ export interface FileRoutesByTo {
   '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
   '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
   '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/admin/academico': typeof AdminAcademicoIndexRoute
   '/aula/cursos': typeof AulaCursosIndexRoute
   '/docente/cursos': typeof DocenteCursosIndexRoute
   '/docente/entregas': typeof DocenteEntregasIndexRoute
@@ -484,6 +515,7 @@ export interface FileRoutesByTo {
   '/institucional/docentes': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones': typeof InstitucionalInscripcionesIndexRoute
+  '/admin/academico/$type/$slug': typeof AdminAcademicoTypeSlugRoute
   '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug': typeof AulaCursosSlugIndexRoute
   '/campus/$type/$slug': typeof CampusTypeSlugIndexRoute
@@ -504,6 +536,7 @@ export interface FileRoutesById {
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -525,6 +558,7 @@ export interface FileRoutesById {
   '/institucional/institucion': typeof InstitucionalInstitucionRoute
   '/institucional/reportes': typeof InstitucionalReportesRoute
   '/programas/$slug': typeof ProgramasSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/aula/': typeof AulaIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/campus/': typeof CampusIndexRoute
@@ -538,6 +572,7 @@ export interface FileRoutesById {
   '/institucional/docentes/$id': typeof InstitucionalDocentesIdRoute
   '/institucional/estudiantes/$id': typeof InstitucionalEstudiantesIdRoute
   '/institucional/inscripciones/$id': typeof InstitucionalInscripcionesIdRoute
+  '/admin/academico/': typeof AdminAcademicoIndexRoute
   '/aula/cursos/': typeof AulaCursosIndexRoute
   '/docente/cursos/': typeof DocenteCursosIndexRoute
   '/docente/entregas/': typeof DocenteEntregasIndexRoute
@@ -545,6 +580,7 @@ export interface FileRoutesById {
   '/institucional/docentes/': typeof InstitucionalDocentesIndexRoute
   '/institucional/estudiantes/': typeof InstitucionalEstudiantesIndexRoute
   '/institucional/inscripciones/': typeof InstitucionalInscripcionesIndexRoute
+  '/admin/academico/$type/$slug': typeof AdminAcademicoTypeSlugRoute
   '/campus/$type/$slug/$classId': typeof CampusTypeSlugClassIdRoute
   '/aula/cursos/$slug/': typeof AulaCursosSlugIndexRoute
   '/campus/$type/$slug/': typeof CampusTypeSlugIndexRoute
@@ -566,6 +602,7 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -587,6 +624,7 @@ export interface FileRouteTypes {
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
+    | '/admin/'
     | '/aula/'
     | '/blog/'
     | '/campus/'
@@ -600,6 +638,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes/$id'
     | '/institucional/estudiantes/$id'
     | '/institucional/inscripciones/$id'
+    | '/admin/academico/'
     | '/aula/cursos/'
     | '/docente/cursos/'
     | '/docente/entregas/'
@@ -607,6 +646,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes/'
     | '/institucional/estudiantes/'
     | '/institucional/inscripciones/'
+    | '/admin/academico/$type/$slug'
     | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug/'
     | '/campus/$type/$slug/'
@@ -623,6 +663,7 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -644,6 +685,7 @@ export interface FileRouteTypes {
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
+    | '/admin'
     | '/aula'
     | '/blog'
     | '/campus'
@@ -657,6 +699,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes/$id'
     | '/institucional/estudiantes/$id'
     | '/institucional/inscripciones/$id'
+    | '/admin/academico'
     | '/aula/cursos'
     | '/docente/cursos'
     | '/docente/entregas'
@@ -664,6 +707,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes'
     | '/institucional/estudiantes'
     | '/institucional/inscripciones'
+    | '/admin/academico/$type/$slug'
     | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug'
     | '/campus/$type/$slug'
@@ -683,6 +727,7 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -704,6 +749,7 @@ export interface FileRouteTypes {
     | '/institucional/institucion'
     | '/institucional/reportes'
     | '/programas/$slug'
+    | '/admin/'
     | '/aula/'
     | '/blog/'
     | '/campus/'
@@ -717,6 +763,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes/$id'
     | '/institucional/estudiantes/$id'
     | '/institucional/inscripciones/$id'
+    | '/admin/academico/'
     | '/aula/cursos/'
     | '/docente/cursos/'
     | '/docente/entregas/'
@@ -724,6 +771,7 @@ export interface FileRouteTypes {
     | '/institucional/docentes/'
     | '/institucional/estudiantes/'
     | '/institucional/inscripciones/'
+    | '/admin/academico/$type/$slug'
     | '/campus/$type/$slug/$classId'
     | '/aula/cursos/$slug/'
     | '/campus/$type/$slug/'
@@ -744,13 +792,17 @@ export interface RootRouteChildren {
   RecuperarRoute: typeof RecuperarRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
+  AdminInscripcionesRoute: typeof AdminInscripcionesRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
   ProgramasSlugRoute: typeof ProgramasSlugRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CampusIndexRoute: typeof CampusIndexRoute
   CursosIndexRoute: typeof CursosIndexRoute
   ProgramasIndexRoute: typeof ProgramasIndexRoute
+  AdminAcademicoIndexRoute: typeof AdminAcademicoIndexRoute
+  AdminAcademicoTypeSlugRoute: typeof AdminAcademicoTypeSlugRoute
   CampusTypeSlugClassIdRoute: typeof CampusTypeSlugClassIdRoute
   CampusTypeSlugIndexRoute: typeof CampusTypeSlugIndexRoute
 }
@@ -846,6 +898,20 @@ declare module '@tanstack/react-router' {
       path: '/verificar'
       fullPath: '/verificar'
       preLoaderRoute: typeof VerificarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/inscripciones': {
+      id: '/admin/inscripciones'
+      path: '/admin/inscripciones'
+      fullPath: '/admin/inscripciones'
+      preLoaderRoute: typeof AdminInscripcionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aula/': {
@@ -1044,6 +1110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgramasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/academico/': {
+      id: '/admin/academico/'
+      path: '/admin/academico'
+      fullPath: '/admin/academico/'
+      preLoaderRoute: typeof AdminAcademicoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aula/cursos/': {
       id: '/aula/cursos/'
       path: '/cursos'
@@ -1134,6 +1207,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/institucional/inscripciones/$id'
       preLoaderRoute: typeof InstitucionalInscripcionesIdRouteImport
       parentRoute: typeof InstitucionalRoute
+    }
+    '/admin/academico/$type/$slug': {
+      id: '/admin/academico/$type/$slug'
+      path: '/admin/academico/$type/$slug'
+      fullPath: '/admin/academico/$type/$slug'
+      preLoaderRoute: typeof AdminAcademicoTypeSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/aula/cursos/$slug/': {
       id: '/aula/cursos/$slug/'
@@ -1279,13 +1359,17 @@ const rootRouteChildren: RootRouteChildren = {
   RecuperarRoute: RecuperarRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,
+  AdminInscripcionesRoute: AdminInscripcionesRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,
   ProgramasSlugRoute: ProgramasSlugRoute,
+  AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CampusIndexRoute: CampusIndexRoute,
   CursosIndexRoute: CursosIndexRoute,
   ProgramasIndexRoute: ProgramasIndexRoute,
+  AdminAcademicoIndexRoute: AdminAcademicoIndexRoute,
+  AdminAcademicoTypeSlugRoute: AdminAcademicoTypeSlugRoute,
   CampusTypeSlugClassIdRoute: CampusTypeSlugClassIdRoute,
   CampusTypeSlugIndexRoute: CampusTypeSlugIndexRoute,
 }

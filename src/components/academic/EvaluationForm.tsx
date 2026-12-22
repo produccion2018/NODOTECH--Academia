@@ -6,7 +6,13 @@ import type { Evaluation } from "@/data/curriculum-types";
  * Cuestionario de comprensión. Corrige en el momento y muestra la retroalimentación.
  * El resultado se informa al terminar; guardar intentos requiere la tabla de evaluaciones (ver informe).
  */
-export function EvaluationForm({ evaluation, onPassed }: { evaluation: Evaluation; onPassed?: () => void }) {
+export function EvaluationForm({
+  evaluation,
+  onPassed,
+}: {
+  evaluation: Evaluation;
+  onPassed?: () => void;
+}) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ grade: number; passed: boolean } | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -37,31 +43,64 @@ export function EvaluationForm({ evaluation, onPassed }: { evaluation: Evaluatio
             {i + 1}. {q.prompt}
           </legend>
           {q.kind === "abierta" ? (
-            <textarea className="mt-3 w-full rounded-md border border-input bg-background p-3 text-sm" rows={3} onChange={(e) => setAnswers((s) => ({ ...s, [q.id]: e.target.value }))} />
+            <textarea
+              className="mt-3 w-full rounded-md border border-input bg-background p-3 text-sm"
+              rows={3}
+              onChange={(e) => setAnswers((s) => ({ ...s, [q.id]: e.target.value }))}
+            />
           ) : (
             <div className="mt-3 space-y-2">
-              {(q.kind === "opcion-multiple" ? q.options.map((o, idx) => [String(idx), o] as const) : ([["true", "Verdadero"], ["false", "Falso"]] as const)).map(([value, label]) => (
-                <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 text-sm hover:bg-muted">
-                  <input type="radio" name={q.id} value={value} required checked={answers[q.id] === value} onChange={() => setAnswers((s) => ({ ...s, [q.id]: value }))} />
+              {(q.kind === "opcion-multiple"
+                ? q.options.map((o, idx) => [String(idx), o] as const)
+                : ([
+                    ["true", "Verdadero"],
+                    ["false", "Falso"],
+                  ] as const)
+              ).map(([value, label]) => (
+                <label
+                  key={value}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 text-sm hover:bg-muted"
+                >
+                  <input
+                    type="radio"
+                    name={q.id}
+                    value={value}
+                    required
+                    checked={answers[q.id] === value}
+                    onChange={() => setAnswers((s) => ({ ...s, [q.id]: value }))}
+                  />
                   {label}
                 </label>
               ))}
             </div>
           )}
-          {result && q.kind !== "abierta" && "feedback" in q && q.feedback && <p className="mt-3 text-sm text-muted-foreground">{q.feedback}</p>}
+          {result && q.kind !== "abierta" && "feedback" in q && q.feedback && (
+            <p className="mt-3 text-sm text-muted-foreground">{q.feedback}</p>
+          )}
         </fieldset>
       ))}
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" className="min-h-11" disabled={outOfAttempts || result?.passed === true}>
+        <Button
+          type="submit"
+          className="min-h-11"
+          disabled={outOfAttempts || result?.passed === true}
+        >
           Corregir
         </Button>
         <span className="text-sm text-muted-foreground">
-          Intentos: {attempts} de {evaluation.attemptsAllowed} · Mínimo para aprobar: {evaluation.passingGrade.toFixed(1)}
+          Intentos: {attempts} de {evaluation.attemptsAllowed} · Mínimo para aprobar:{" "}
+          {evaluation.passingGrade.toFixed(1)}
         </span>
       </div>
       {result && (
-        <p role="status" className={result.passed ? "font-semibold text-teal" : "font-semibold text-destructive"}>
-          Nota: {result.grade.toFixed(1)} de 5,0. {result.passed ? "Aprobaste la comprobación." : "Revisa la retroalimentación y vuelve a intentarlo."}
+        <p
+          role="status"
+          className={result.passed ? "font-semibold text-teal" : "font-semibold text-destructive"}
+        >
+          Nota: {result.grade.toFixed(1)} de 5,0.{" "}
+          {result.passed
+            ? "Aprobaste la comprobación."
+            : "Revisa la retroalimentación y vuelve a intentarlo."}
         </p>
       )}
     </form>

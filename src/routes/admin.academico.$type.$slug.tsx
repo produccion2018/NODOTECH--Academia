@@ -1,0 +1,481 @@
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { ClassEditor } from "@/components/admin/ClassEditor";
+import { FormField } from "@/components/ds";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import type { CurriculumClass, ProgramCurriculum } from "@/data/curriculum-types";
+import {
+  describeDbError,
+  useContentOverrides,
+  useSaveContent,
+  type ContentData,
+} from "@/lib/admin";
+import { findOverride, resolveItem } from "@/lib/content-overrides";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/admin/academico/$type/$slug")({
+  head: () => ({
+    meta: [{ title: "Editar temario | NODOTECH" }, { name: "robots", content: "noindex" }],
+  }),
+  component: ItemEditor,
+});
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+type Level = "stage" | "module" | "unit" | "class";
+type Path = [number, number?, number?, number?];
+
+function move<T>(list: T[], index: number, delta: number) {
+  const target = index + delta;
+  if (target < 0 || target >= list.length) return;
+  [list[index], list[target]] = [list[target]!, list[index]!];
+}
+
+function Tools({
+  label,
+  onUp,
+  onDown,
+  onDelete,
+}: {
+  label: string;
+  onUp: () => void;
+  onDown: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <span className="flex shrink-0">
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="size-11"
+        aria-label={`Subir ${label}`}
+        onClick={onUp}
+      >
+        <ArrowUp className="size-4" />
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="size-11"
+        aria-label={`Bajar ${label}`}
+        onClick={onDown}
+      >
+        <ArrowDown className="size-4" />
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="size-11 text-destructive"
+        aria-label={`Eliminar ${label}`}
+        onClick={onDelete}
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </span>
+  );
+}
+
+function ItemEditor() {
+  const { type, slug } = Route.useParams();
+  const overrides = useContentOverrides();
+  const save = useSaveContent();
+  const itemType = type === "course" ? "course" : "program";
+  const resolved = resolveItem(itemType, slug, overrides.data);
+  const override = findOverride(overrides.data, itemType, slug);
+
+  const [draft, setDraft] = useState<ContentData | null>(null);
+  const [published, setPublished] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (draft || overrides.isLoading || !resolved) return;
+    setDraft({
+      title: resolved.title,
+      summary: resolved.summary,
+      duration: resolved.duration,
+      ...(override?.data.hours !== undefined ? { hours: override.data.hours } : {}),
+      curriculum: structuredClone(resolved.curriculum) ?? {
+        programSlug: slug,
+        proposedDuration: resolved.duration,
+        status: "borrador",
+        stages: [],
+        finalProject: { title: "Proyecto final", steps: [] },
+      },
+    });
+    setPublished(resolved.published);
+  }, [draft, overrides.isLoading, resolved, override, slug]);
+
+  if (!resolved && !overrides.isLoading)
+    return (
+      <AdminShell title="No encontrado">
+        <p className="text-sm text-muted-foreground">Este programa no existe.</p>
+        <Button asChild variant="outline" className="mt-4 min-h-11">
+          <Link to="/admin/academico">Volver</Link>
+        </Button>
+      </AdminShell>
+    );
+
+  if (!draft || !draft.curriculum)
+    return (
+      <AdminShell title="Cargando…">
+        <p className="text-sm text-muted-foreground">Cargando temario…</p>
+      </AdminShell>
+    );
+
+  const curriculum = draft.curriculum;
+  const update = (fn: (c: ProgramCurriculum) => void) => {
+    const next = structuredClone(curriculum);
+    fn(next);
+    setDraft({ ...draft, curriculum: next });
+    setDirty(true);
+  };
+  const setField = (patch: { [K in keyof ContentData]?: ContentData[K] | undefined }) => {
+    setDraft({ ...draft, ...patch } as ContentData);
+    setDirty(true);
+  };
+
+  function rename(level: Level, path: Path, title: string) {
+    update((c) => {
+      const [s, m, u, k] = path;
+      const stage = c.stages[s]!;
+      if (level === "stage") stage.title = title;
+      else if (level === "module") stage.modules[m!]!.title = title;
+      else if (level === "unit") stage.modules[m!]!.units[u!]!.title = title;
+      else stage.modules[m!]!.units[u!]!.classes[k!]!.title = title;
+    });
+  }
+
+  function listAt(c: ProgramCurriculum, level: Level, path: Path): { id: string }[] {
+    const [s, m, u] = path;
+    if (level === "stage") return c.stages;
+    if (level === "module") return c.stages[s]!.modules;
+    if (level === "unit") return c.stages[s]!.modules[m!]!.units;
+    return c.stages[s]!.modules[m!]!.units[u!]!.classes;
+  }
+  const indexOf = (level: Level, path: Path) =>
+    ({ stage: path[0], module: path[1], unit: path[2], class: path[3] })[level]!;
+
+  function remove(level: Level, path: Path, title: string) {
+    if (!window.confirm(`¿Eliminar «${title}» y todo su contenido? Se aplica al guardar.`)) return;
+    update((c) => listAt(c, level, path).splice(indexOf(level, path), 1));
+  }
+
+  async function onSave() {
+    setSaving(true);
+    setMessage("");
+    try {
+      await save(
+        { item_type: itemType, item_slug: slug, published, data: draft! },
+        "editar temario",
+      );
+      setDirty(false);
+      setMessage("Cambios guardados en la base de datos.");
+    } catch (error) {
+      setMessage(`No se pudo guardar: ${describeDbError(error)}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  let selectedClass: { value: CurriculumClass; path: Path } | null = null;
+  curriculum.stages.forEach((st, s) =>
+    st.modules.forEach((mod, m) =>
+      mod.units.forEach((unit, u) =>
+        unit.classes.forEach((cls, k) => {
+          if (cls.id === selected) selectedClass = { value: cls, path: [s, m, u, k] };
+        }),
+      ),
+    ),
+  );
+  const current = selectedClass as { value: CurriculumClass; path: Path } | null;
+
+  return (
+    <AdminShell title={draft.title || slug}>
+      <div className="sticky top-0 z-10 -mx-4 mb-6 flex flex-wrap items-center gap-3 border-b border-border bg-mist/95 px-4 py-3 backdrop-blur">
+        <Button asChild variant="ghost" className="min-h-11">
+          <Link to="/admin/academico">← Volver</Link>
+        </Button>
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={published}
+            onChange={(e) => {
+              setPublished(e.target.checked);
+              setDirty(true);
+            }}
+          />
+          Publicado
+        </label>
+        <Button className="ml-auto min-h-11" onClick={onSave} disabled={saving || !dirty}>
+          {saving ? "Guardando…" : dirty ? "Guardar cambios" : "Sin cambios"}
+        </Button>
+        {message && (
+          <p role="status" className="w-full text-sm font-semibold text-foreground">
+            {message}
+          </p>
+        )}
+      </div>
+      {overrides.error && (
+        <p className="mb-6 rounded-xl border border-gold/50 bg-gold/10 p-4 text-sm">
+          {describeDbError(overrides.error)}
+        </p>
+      )}
+
+      <section
+        className="grid gap-4 rounded-xl border border-border bg-card p-5 md:grid-cols-2"
+        aria-label="Datos generales"
+      >
+        <FormField label="Nombre">
+          <Input
+            className="h-11"
+            value={draft.title ?? ""}
+            onChange={(e) => setField({ title: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Duración">
+          <Input
+            className="h-11"
+            value={draft.duration ?? ""}
+            onChange={(e) => setField({ duration: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Descripción" className="md:col-span-2">
+          <Textarea
+            value={draft.summary ?? ""}
+            onChange={(e) => setField({ summary: e.target.value })}
+          />
+        </FormField>
+        {itemType === "course" && (
+          <FormField label="Horas">
+            <Input
+              className="h-11"
+              type="number"
+              min={0}
+              value={draft.hours ?? ""}
+              onChange={(e) =>
+                setField(e.target.value ? { hours: Number(e.target.value) } : { hours: undefined })
+              }
+            />
+          </FormField>
+        )}
+        <FormField label="Proyecto final: título">
+          <Input
+            className="h-11"
+            value={curriculum.finalProject.title}
+            onChange={(e) => update((c) => (c.finalProject.title = e.target.value))}
+          />
+        </FormField>
+        <FormField label="Proyecto final: pasos" hint="Uno por línea." className="md:col-span-2">
+          <Textarea
+            value={curriculum.finalProject.steps.join("\n")}
+            onChange={(e) =>
+              update(
+                (c) => (c.finalProject.steps = e.target.value.split("\n").filter((l) => l.trim())),
+              )
+            }
+          />
+        </FormField>
+      </section>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <section aria-label="Temario" className="space-y-4">
+          <h2 className="text-lg font-bold">
+            {itemType === "program"
+              ? "Etapas, módulos, unidades y clases"
+              : "Módulos, unidades y clases"}
+          </h2>
+          {curriculum.stages.map((stage, s) => (
+            <div key={stage.id} className="rounded-xl border border-border bg-card p-3">
+              <div className="flex items-center gap-1">
+                <Input
+                  aria-label="Nombre de la etapa"
+                  className="h-11 font-bold"
+                  value={stage.title}
+                  onChange={(e) => rename("stage", [s], e.target.value)}
+                />
+                <Tools
+                  label={stage.title}
+                  onUp={() => update((c) => move(c.stages, s, -1))}
+                  onDown={() => update((c) => move(c.stages, s, 1))}
+                  onDelete={() => remove("stage", [s], stage.title)}
+                />
+              </div>
+              <div className="mt-2 space-y-3 border-l-2 border-border pl-3">
+                {stage.modules.map((mod, m) => (
+                  <div key={mod.id}>
+                    <div className="flex items-center gap-1">
+                      <Input
+                        aria-label="Nombre del módulo"
+                        className="h-11 font-semibold"
+                        value={mod.title}
+                        onChange={(e) => rename("module", [s, m], e.target.value)}
+                      />
+                      <Tools
+                        label={mod.title}
+                        onUp={() => update((c) => move(c.stages[s]!.modules, m, -1))}
+                        onDown={() => update((c) => move(c.stages[s]!.modules, m, 1))}
+                        onDelete={() => remove("module", [s, m], mod.title)}
+                      />
+                    </div>
+                    <div className="mt-1 space-y-2 border-l border-dashed border-border pl-3">
+                      {mod.units.map((unit, u) => (
+                        <div key={unit.id}>
+                          <div className="flex items-center gap-1">
+                            <Input
+                              aria-label="Nombre de la unidad"
+                              className="h-11 text-sm"
+                              value={unit.title}
+                              onChange={(e) => rename("unit", [s, m, u], e.target.value)}
+                            />
+                            <Tools
+                              label={unit.title}
+                              onUp={() =>
+                                update((c) => move(c.stages[s]!.modules[m]!.units, u, -1))
+                              }
+                              onDown={() =>
+                                update((c) => move(c.stages[s]!.modules[m]!.units, u, 1))
+                              }
+                              onDelete={() => remove("unit", [s, m, u], unit.title)}
+                            />
+                          </div>
+                          <ul className="mt-1 space-y-1 pl-3">
+                            {unit.classes.map((cls, k) => (
+                              <li key={cls.id} className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelected(cls.id)}
+                                  aria-current={selected === cls.id}
+                                  className={cn(
+                                    "min-h-11 flex-1 truncate rounded-md px-3 text-left text-sm",
+                                    selected === cls.id ? "bg-ink text-white" : "hover:bg-muted",
+                                  )}
+                                >
+                                  {cls.title}
+                                </button>
+                                <Tools
+                                  label={cls.title}
+                                  onUp={() =>
+                                    update((c) =>
+                                      move(c.stages[s]!.modules[m]!.units[u]!.classes, k, -1),
+                                    )
+                                  }
+                                  onDown={() =>
+                                    update((c) =>
+                                      move(c.stages[s]!.modules[m]!.units[u]!.classes, k, 1),
+                                    )
+                                  }
+                                  onDelete={() => remove("class", [s, m, u, k], cls.title)}
+                                />
+                              </li>
+                            ))}
+                          </ul>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="ml-3 min-h-11"
+                            onClick={() => {
+                              const id = `${slug}-${uid()}`;
+                              update((c) =>
+                                c.stages[s]!.modules[m]!.units[u]!.classes.push({
+                                  id,
+                                  title: "Nueva clase",
+                                  topics: [],
+                                  status: "borrador",
+                                }),
+                              );
+                              setSelected(id);
+                            }}
+                          >
+                            <Plus className="size-4" /> Clase
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-11"
+                        onClick={() =>
+                          update((c) =>
+                            c.stages[s]!.modules[m]!.units.push({
+                              id: uid(),
+                              title: "Nueva unidad",
+                              classes: [],
+                            }),
+                          )
+                        }
+                      >
+                        <Plus className="size-4" /> Unidad
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-11"
+                  onClick={() =>
+                    update((c) =>
+                      c.stages[s]!.modules.push({ id: uid(), title: "Nuevo módulo", units: [] }),
+                    )
+                  }
+                >
+                  <Plus className="size-4" /> Módulo
+                </Button>
+              </div>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() =>
+              update((c) =>
+                c.stages.push({
+                  id: uid(),
+                  title: itemType === "program" ? `Etapa ${c.stages.length + 1}` : "Contenido",
+                  modules: [],
+                }),
+              )
+            }
+          >
+            <Plus className="size-4" /> {itemType === "program" ? "Etapa" : "Bloque"}
+          </Button>
+        </section>
+
+        <section aria-label="Clase seleccionada">
+          {current ? (
+            <ClassEditor
+              key={current.value.id}
+              value={current.value}
+              storagePrefix={`${itemType}/${slug}`}
+              onChange={(next) =>
+                update((c) => {
+                  const [s, m, u, k] = current.path;
+                  c.stages[s]!.modules[m!]!.units[u!]!.classes[k!] = next;
+                })
+              }
+            />
+          ) : (
+            <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              Elige una clase del temario para editar su presentación, video, actividad, evaluación
+              y recursos.
+            </p>
+          )}
+        </section>
+      </div>
+    </AdminShell>
+  );
+}

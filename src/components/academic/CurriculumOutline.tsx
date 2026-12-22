@@ -8,7 +8,13 @@ import { cn } from "@/lib/utils";
  * Los módulos se despliegan uno por uno para que la página no sea interminable.
  * Solo muestra títulos y temas: los videos y materiales quedan dentro del aula.
  */
-export function CurriculumOutline({ curriculum, className }: { curriculum: ProgramCurriculum; className?: string }) {
+export function CurriculumOutline({
+  curriculum,
+  className,
+}: {
+  curriculum: ProgramCurriculum;
+  className?: string;
+}) {
   let moduleNumber = 0;
   return (
     <div className={cn("space-y-10", className)}>
@@ -23,21 +29,32 @@ export function CurriculumOutline({ curriculum, className }: { curriculum: Progr
           <div className="mt-4 space-y-3">
             {stage.modules.map((module) => {
               moduleNumber += 1;
-              const classCount = module.units.reduce((total, unit) => total + unit.classes.length, 0);
+              const classCount = module.units.reduce(
+                (total, unit) => total + unit.classes.length,
+                0,
+              );
               return (
                 <details key={module.id} className="group rounded-xl border border-border bg-card">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                    <span className="label-mono w-8 shrink-0 text-teal">{String(moduleNumber).padStart(2, "0")}</span>
-                    <span className="min-w-0 flex-1 text-base font-bold text-foreground">{module.title}</span>
+                    <span className="label-mono w-8 shrink-0 text-teal">
+                      {String(moduleNumber).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 text-base font-bold text-foreground">
+                      {module.title}
+                    </span>
                     <span className="label-mono hidden shrink-0 text-muted-foreground sm:inline">
                       {classCount > 0 ? `${classCount} clases` : "En preparación"}
                     </span>
-                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
                   </summary>
                   <div className="border-t border-border px-5 py-4">
                     {module.units.length === 0 ? (
                       <p className="text-sm leading-6 text-muted-foreground">
-                        El equipo académico está definiendo las unidades y clases de este módulo. Se publicarán aquí cuando estén listas.
+                        El equipo académico está definiendo las unidades y clases de este módulo. Se
+                        publicarán aquí cuando estén listas.
                       </p>
                     ) : (
                       module.units.map((unit, unitIndex) => (
@@ -49,9 +66,15 @@ export function CurriculumOutline({ curriculum, className }: { curriculum: Progr
                           <ol className="mt-2 divide-y divide-border">
                             {unit.classes.map((item, classIndex) => (
                               <li key={item.id} className="flex items-start gap-3 py-2.5 text-sm">
-                                <span className="label-mono w-16 shrink-0 pt-0.5 text-muted-foreground">Clase {classIndex + 1}</span>
+                                <span className="label-mono w-16 shrink-0 pt-0.5 text-muted-foreground">
+                                  Clase {classIndex + 1}
+                                </span>
                                 <span className="min-w-0 flex-1 text-foreground">{item.title}</span>
-                                {item.presentation && <span className="label-mono shrink-0 text-teal">Material previo</span>}
+                                {item.presentation && (
+                                  <span className="label-mono shrink-0 text-teal">
+                                    Material previo
+                                  </span>
+                                )}
                               </li>
                             ))}
                           </ol>
@@ -66,7 +89,10 @@ export function CurriculumOutline({ curriculum, className }: { curriculum: Progr
         </section>
       ))}
 
-      <section aria-labelledby="proyecto-final" className="rounded-xl border border-border bg-card p-6">
+      <section
+        aria-labelledby="proyecto-final"
+        className="rounded-xl border border-border bg-card p-6"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="proyecto-final" className="text-xl font-extrabold text-foreground">
             {curriculum.finalProject.title}
@@ -76,13 +102,18 @@ export function CurriculumOutline({ curriculum, className }: { curriculum: Progr
         {curriculum.finalProject.steps.length > 0 ? (
           <ol className="mt-4 flex flex-wrap gap-2">
             {curriculum.finalProject.steps.map((step, i) => (
-              <li key={step} className="label-mono rounded-md border border-border bg-muted px-2.5 py-1.5 text-muted-foreground">
+              <li
+                key={step}
+                className="label-mono rounded-md border border-border bg-muted px-2.5 py-1.5 text-muted-foreground"
+              >
                 {i + 1}. {step}
               </li>
             ))}
           </ol>
         ) : (
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">Proyecto individual. Las consignas se publicarán junto con la última etapa.</p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Proyecto individual. Las consignas se publicarán junto con la última etapa.
+          </p>
         )}
       </section>
     </div>

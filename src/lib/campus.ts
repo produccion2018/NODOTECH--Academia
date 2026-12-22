@@ -2,7 +2,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { supabase } from "@/integrations/supabase/client";
 
-export type EnrollmentRow = { id: string; item_type: string; item_slug: string; item_title: string; status: string; created_at: string };
+export type EnrollmentRow = {
+  id: string;
+  item_type: string;
+  item_slug: string;
+  item_title: string;
+  status: string;
+  created_at: string;
+};
 export type ProgressRow = { course_slug: string; lesson_id: string; completed_at: string };
 
 /** Inscripciones y clases completadas del usuario actual, leídas de la base (RLS: cada estudiante ve lo suyo). */
@@ -25,7 +32,10 @@ export function useCampus() {
     queryKey: ["campus-progress", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.from("lesson_progress").select("course_slug,lesson_id,completed_at").eq("user_id", user!.id);
+      const { data, error } = await supabase
+        .from("lesson_progress")
+        .select("course_slug,lesson_id,completed_at")
+        .eq("user_id", user!.id);
       if (error) throw error;
       return data as ProgressRow[];
     },
@@ -44,7 +54,9 @@ export function useMarkComplete() {
   const { user } = useCurrentUser();
   return async (itemSlug: string, classId: string) => {
     if (!user) throw new Error("Sesión vencida");
-    const { error } = await supabase.from("lesson_progress").upsert({ user_id: user.id, course_slug: itemSlug, lesson_id: classId });
+    const { error } = await supabase
+      .from("lesson_progress")
+      .upsert({ user_id: user.id, course_slug: itemSlug, lesson_id: classId });
     if (error) throw error;
     await queryClient.invalidateQueries({ queryKey: ["campus-progress", user.id] });
   };

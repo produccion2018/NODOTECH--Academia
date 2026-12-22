@@ -3,7 +3,10 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Check, Clock3, Si
 import { AnchorNav, FactList, Section, SectionHeader, StickyCta, TechTags } from "@/components/ds";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
+import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { countCourseLessons, getCourse, getProgram } from "@/data/catalog";
+import { useContentOverrides } from "@/lib/admin";
+import { findOverride } from "@/lib/content-overrides";
 
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
@@ -31,7 +34,15 @@ const anchors = [
 ];
 
 function CourseDetailPage() {
-  const { course } = Route.useLoaderData();
+  const { course: baseCourse } = Route.useLoaderData();
+  const override = findOverride(useContentOverrides().data, "course", baseCourse.slug);
+  const course = {
+    ...baseCourse,
+    title: override?.data.title ?? baseCourse.title,
+    summary: override?.data.summary ?? baseCourse.summary,
+    duration: override?.data.duration ?? baseCourse.duration,
+    hours: override?.data.hours ?? baseCourse.hours,
+  };
   const program = course.programSlug ? getProgram(course.programSlug) : undefined;
   const lessonCount = countCourseLessons(course);
   const enroll = (
@@ -42,6 +53,13 @@ function CourseDetailPage() {
       </Link>
     </Button>
   );
+
+  if (override?.published === false)
+    return (
+      <PublicLayout>
+        <p className="container-site py-24 text-center text-muted-foreground">Este curso no está disponible en este momento.</p>
+      </PublicLayout>
+    );
 
   return (
     <PublicLayout>
@@ -120,6 +138,9 @@ function CourseDetailPage() {
         {course.syllabusStatus === "propuesta" && course.modules.length > 0 && (
           <p className="mt-4 text-sm text-muted-foreground">Temario propuesto, en revisión por el equipo académico.</p>
         )}
+        {override?.data.curriculum ? (
+          <CurriculumOutline className="mt-8" curriculum={override.data.curriculum} />
+        ) : (
         <div className="mt-8 space-y-4">
           {course.modules.length === 0 && (
             <p className="rounded-xl border border-border bg-card p-5 text-sm leading-6 text-muted-foreground">
@@ -146,6 +167,7 @@ function CourseDetailPage() {
             </details>
           ))}
         </div>
+        )}
       </Section>
 
       {course.project && (

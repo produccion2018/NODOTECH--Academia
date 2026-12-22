@@ -36,8 +36,12 @@ export function CampusShell({
             }
           />
         ) : error ? (
-          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
-            No pudimos leer tus datos: {error instanceof Error ? error.message : "error desconocido"}.
+          <p
+            role="alert"
+            className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
+          >
+            No pudimos leer tus datos:{" "}
+            {error instanceof Error ? error.message : "error desconocido"}.
           </p>
         ) : (
           children

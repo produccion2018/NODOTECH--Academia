@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { getCoursesForProgram, getProgram } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
+import { useContentOverrides } from "@/lib/admin";
+import { findOverride } from "@/lib/content-overrides";
 import { countCurriculumClasses, countCurriculumModules } from "@/data/curriculum-types";
 import { courseToTile } from "@/lib/catalog-tiles";
 
@@ -44,9 +46,17 @@ const requirements = [
 ];
 
 function ProgramDetailPage() {
-  const { program } = Route.useLoaderData();
+  const { program: baseProgram } = Route.useLoaderData();
+  // Cambios hechos por los propietarios en el panel (si la tabla existe); si no, se usa el catálogo.
+  const override = findOverride(useContentOverrides().data, "program", baseProgram.slug);
+  const program = {
+    ...baseProgram,
+    title: override?.data.title ?? baseProgram.title,
+    summary: override?.data.summary ?? baseProgram.summary,
+    duration: override?.data.duration ?? baseProgram.duration,
+  };
   const programCourses = getCoursesForProgram(program);
-  const curriculum = getProgramCurriculum(program.slug);
+  const curriculum = override?.data.curriculum ?? getProgramCurriculum(program.slug);
   const enroll = (
     <Button asChild className="min-h-11">
       <Link to="/inscribirme" search={{ type: "program", item: program.slug }}>
@@ -55,6 +65,13 @@ function ProgramDetailPage() {
       </Link>
     </Button>
   );
+
+  if (override?.published === false)
+    return (
+      <PublicLayout>
+        <p className="container-site py-24 text-center text-muted-foreground">Esta carrera no está disponible en este momento.</p>
+      </PublicLayout>
+    );
 
   return (
     <PublicLayout>

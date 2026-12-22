@@ -6,7 +6,9 @@ import { EvaluationForm } from "@/components/academic/EvaluationForm";
 import { SlideDeck } from "@/components/academic/SlideDeck";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
+import { useContentOverrides } from "@/lib/admin";
 import { embedUrl, useCampus, useMarkComplete } from "@/lib/campus";
+import { findOverride } from "@/lib/content-overrides";
 import { getLearningPath, isApproved } from "@/lib/learning-path";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +30,13 @@ function Pending({ text }: { text: string }) {
 function ClassPage() {
   const { type, slug, classId } = Route.useParams();
   const { user, loading, error, enrollments, progress } = useCampus();
+  const overrides = useContentOverrides();
   const markComplete = useMarkComplete();
   const [stage, setStage] = useState<(typeof stages)[number]["id"]>("preparacion");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  const path = getLearningPath(type, slug);
+  const path = getLearningPath(type, slug, findOverride(overrides.data, type, slug)?.data.curriculum);
   const enrollment = enrollments.find((e) => e.item_type === type && e.item_slug === slug);
   const allowed = Boolean(enrollment && isApproved(enrollment.status));
   const index = path?.classes.findIndex((c) => c.id === classId) ?? -1;
@@ -101,6 +104,29 @@ function ClassPage() {
               ) : (
                 <Pending text="El material previo de esta clase está en preparación." />
               ))}
+            {stage === "clase" && (cls.description || cls.theory || cls.example || cls.resources?.length) && (
+              <div className="mb-6 max-w-3xl space-y-4 text-sm leading-7 text-muted-foreground">
+                {cls.description && <p>{cls.description}</p>}
+                {cls.theory && <p className="whitespace-pre-line">{cls.theory}</p>}
+                {cls.example && (
+                  <pre className="dark overflow-x-auto rounded-xl border border-border bg-background p-4 font-mono text-xs text-foreground">
+                    <code>{cls.example}</code>
+                  </pre>
+                )}
+                {cls.resources && cls.resources.length > 0 && (
+                  <ul className="space-y-1">
+                    {cls.resources.map((r) => (
+                      <li key={r.url}>
+                        <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline-offset-4 hover:underline">
+                          {r.title || r.url}
+                        </a>{" "}
+                        <span className="label-mono uppercase">{r.kind}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {stage === "clase" &&
               (videoSrc ? (
                 <div className="aspect-video overflow-hidden rounded-xl border border-border bg-black">

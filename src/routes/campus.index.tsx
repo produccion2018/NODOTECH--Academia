@@ -3,6 +3,8 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { CampusShell } from "@/components/academic/CampusShell";
 import { EmptyState, Stat, StatusBadge } from "@/components/ds";
 import { Button } from "@/components/ui/button";
+import { useContentOverrides } from "@/lib/admin";
+import { findOverride } from "@/lib/content-overrides";
 import { useCampus } from "@/lib/campus";
 import { getLearningPath, isApproved } from "@/lib/learning-path";
 
@@ -13,10 +15,11 @@ export const Route = createFileRoute("/campus/")({
 
 function CampusHome() {
   const { user, loading, error, enrollments, progress } = useCampus();
+  const overrides = useContentOverrides();
   const done = new Set(progress.map((p) => `${p.course_slug}:${p.lesson_id}`));
 
   const items = enrollments.map((enrollment) => {
-    const path = getLearningPath(enrollment.item_type, enrollment.item_slug);
+    const path = getLearningPath(enrollment.item_type, enrollment.item_slug, findOverride(overrides.data, enrollment.item_type, enrollment.item_slug)?.data.curriculum);
     const total = path?.classes.length ?? 0;
     const completed = path?.classes.filter((c) => done.has(`${enrollment.item_slug}:${c.id}`)).length ?? 0;
     const next = path?.classes.find((c) => !done.has(`${enrollment.item_slug}:${c.id}`));

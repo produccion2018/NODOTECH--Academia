@@ -16,6 +16,8 @@ export type Slide = {
   title: string;
   /** Párrafos o viñetas de la diapositiva. */
   points?: string[];
+  /** Imagen ilustrativa opcional (URL pública). */
+  image?: string;
   /** Fragmento de código opcional. */
   code?: { language: string; source: string };
   /** Pie de la diapositiva: aclaración, error frecuente o dato clave. */
@@ -70,6 +72,9 @@ export type CurriculumClass = {
   /** Temas que el visitante ve en la ficha pública. */
   topics: string[];
   objectives?: string[];
+  description?: string;
+  /** Contenido teórico de la clase. */
+  theory?: string;
   status: PublishStatus;
   presentation?: Presentation;
   video?: ClassVideo;
