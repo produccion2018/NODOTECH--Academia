@@ -3,43 +3,70 @@ import { MapPin } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
 
+const groups = [
+  {
+    title: "Explora",
+    links: [
+      { to: "/programas", label: "Carreras" },
+      { to: "/cursos", label: "Cursos" },
+      { to: "/inteligencia-artificial", label: "Inteligencia artificial" },
+      { to: "/blog", label: "Blog" },
+    ],
+  },
+  {
+    title: "NODOTECH",
+    links: [
+      { to: "/nosotros", label: "Nosotros" },
+      { to: "/contacto", label: "Contacto" },
+      { to: "/verificar", label: "Verificar certificado" },
+      { to: "/privacidad", label: "Privacidad" },
+    ],
+  },
+] as const;
+
 export function PublicFooter() {
   return (
-    <footer className="bg-primary text-primary-foreground">
+    <footer className="dark border-t border-border bg-background text-foreground">
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.15fr_0.65fr_0.65fr_1.25fr]">
         <div>
-          <Link to="/"><Logo light /></Link>
-          <p className="mt-5 max-w-sm text-sm leading-6 text-primary-foreground/65">El conocimiento abre caminos. Formación digital gratuita para personas que residen en Cartagena de Indias.</p>
-          <p className="mt-5 inline-flex items-center gap-2 text-sm text-primary-foreground/75"><MapPin className="h-4 w-4 text-gold" />Cartagena de Indias, Colombia</p>
+          <Link to="/" aria-label="NODOTECH, ir al inicio">
+            <Logo />
+          </Link>
+          <p className="mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
+            El conocimiento abre caminos. Formación digital gratuita para personas que residen en Cartagena de Indias.
+          </p>
+          <p className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <MapPin className="h-4 w-4 text-gold" />
+            Cartagena de Indias, Colombia
+          </p>
         </div>
-        <div>
-          <h2 className="text-sm font-bold">Explora</h2>
-          <div className="mt-4 flex flex-col gap-3 text-sm text-primary-foreground/65">
-            <Link to="/programas" className="hover:text-gold">Programas integrales</Link>
-            <Link to="/cursos" className="hover:text-gold">Cursos cortos</Link>
-            <Link to="/inteligencia-artificial" className="hover:text-gold">Inteligencia artificial</Link>
-            <Link to="/blog" className="hover:text-gold">Actualidad</Link>
+        {groups.map((group) => (
+          <div key={group.title}>
+            <h2 className="label-mono uppercase text-muted-foreground">{group.title}</h2>
+            <ul className="mt-3 flex flex-col">
+              {group.links.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="inline-flex min-h-11 items-center text-sm text-foreground/80 transition-colors hover:text-teal">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        ))}
         <div>
-          <h2 className="text-sm font-bold">NODOTECH</h2>
-          <div className="mt-4 flex flex-col gap-3 text-sm text-primary-foreground/65">
-            <Link to="/nosotros" className="hover:text-gold">Nosotros</Link>
-            <Link to="/contacto" className="hover:text-gold">Contacto</Link>
-            <Link to="/verificar" className="hover:text-gold">Verificar certificado</Link>
-            <Link to="/privacidad" className="hover:text-gold">Privacidad</Link>
-          </div>
-        </div>
-        <div>
-          <h2 className="text-sm font-bold">Aprende con nuestra comunidad</h2>
-          <p className="mb-4 mt-3 text-sm leading-6 text-primary-foreground/65">Recibe nuevos cursos, artículos y oportunidades de formación.</p>
-          <NewsletterForm dark />
+          <h2 className="label-mono uppercase text-muted-foreground">Novedades</h2>
+          <p className="mb-4 mt-3 text-sm leading-6 text-muted-foreground">Recibe nuevos cursos, artículos y oportunidades de formación.</p>
+          <NewsletterForm />
         </div>
       </div>
-      <div className="border-t border-primary-foreground/10">
+      <div className="border-t border-border">
         <div className="container-site py-7">
-          <p className="text-xs leading-5 text-primary-foreground/50">NODOTECH es una plataforma educativa independiente. No es una universidad ni una institución de educación superior. Sus certificados son de finalización, no constituyen títulos oficiales ni habilitan para el ejercicio profesional.</p>
-          <p className="mt-4 text-xs text-primary-foreground/45">© NODOTECH · Tratamiento de datos conforme a la Ley 1581 de 2012.</p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            NODOTECH es una plataforma educativa independiente. No es una universidad ni una institución de educación superior. Sus certificados son
+            de finalización, no constituyen títulos oficiales ni habilitan para el ejercicio profesional.
+          </p>
+          <p className="mt-4 text-xs text-muted-foreground">© NODOTECH · Tratamiento de datos conforme a la Ley 1581 de 2012.</p>
         </div>
       </div>
     </footer>
