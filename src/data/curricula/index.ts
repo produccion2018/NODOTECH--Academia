@@ -1,6 +1,6 @@
 import type { ProgramCurriculum } from "@/data/curriculum-types";
 import { javascriptVariables } from "@/data/presentations/javascript-variables";
-import { buildCurriculum } from "./build";
+import { buildCurriculum, type ModuleSpec } from "./build";
 
 /**
  * Temarios de carrera enviados por los propietarios el 22/12/2026 (propuesta curricular inicial).
@@ -8,51 +8,162 @@ import { buildCurriculum } from "./build";
  * pueden reorganizar desde el panel cuando exista la base de datos.
  */
 
+// Los módulos de base se reutilizan en Full Stack con IA: primero fundamentos, JavaScript y DOM.
+// Cada tema lleva «archivo#clase» para tomar su material de src/data/classes.
+const fullStackBase: ModuleSpec[] = [
+  {
+    title: "Introducción al desarrollo web",
+    topics: [
+      ["Funcionamiento de Internet", "html-desde-cero#Qué pasa cuando abres una página"],
+      ["Navegadores y servidores", "carrera-frontend#Navegadores y servidores"],
+      ["HTML", "html-desde-cero#Estructura mínima de un documento HTML"],
+      ["Estructura de documentos", "html-desde-cero#Títulos, párrafos y énfasis"],
+      [
+        "Etiquetas semánticas",
+        "html-desde-cero#Etiquetas semánticas: header, main, section, footer",
+      ],
+      ["Formularios", "html-desde-cero#Campos de formulario y etiquetas"],
+    ],
+  },
+  {
+    title: "Diseño y desarrollo frontend",
+    topics: [
+      ["CSS", "carrera-frontend#CSS"],
+      ["Selectores", "carrera-frontend#Selectores"],
+      ["Flexbox", "carrera-frontend#Flexbox"],
+      ["Grid", "carrera-frontend#Grid"],
+      ["Responsive Design", "carrera-frontend#Responsive Design"],
+      ["Bootstrap", "carrera-frontend#Bootstrap"],
+      ["Sass", "carrera-frontend#Sass"],
+      ["Accesibilidad", "html-desde-cero#Revisión de accesibilidad con el teclado"],
+    ],
+  },
+  {
+    title: "Fundamentos de programación",
+    topics: [
+      ["Algoritmos", "carrera-programacion#Algoritmos"],
+      ["Variables", "javascript-desde-cero#Variables con let y const"],
+      ["Constantes", "carrera-programacion#Constantes"],
+      ["Tipos de datos", "javascript-desde-cero#Tipos de datos y operadores"],
+      ["Operadores", "carrera-programacion#Operadores"],
+      ["Condicionales", "javascript-desde-cero#Condicionales: if, else y switch"],
+      ["Bucles", "javascript-desde-cero#Bucles: for y while"],
+      ["Funciones", "javascript-desde-cero#Funciones y parámetros"],
+      ["Arrays", "javascript-desde-cero#Arrays y objetos"],
+      ["Objetos", "carrera-programacion#Objetos"],
+      ["Resolución de problemas", "carrera-programacion#Resolución de problemas"],
+    ],
+  },
+  {
+    title: "JavaScript en el navegador",
+    topics: [
+      ["DOM", "javascript-desde-cero#Seleccionar elementos del DOM"],
+      ["Manipulación de elementos", "carrera-programacion#Manipulación de elementos"],
+      ["Eventos", "javascript-desde-cero#Eventos: clic, teclado y envío"],
+      ["Formularios", "carrera-programacion#Formularios en JavaScript"],
+      ["Validaciones", "javascript-desde-cero#Validar un formulario"],
+      ["LocalStorage", "javascript-desde-cero#Guardar datos con localStorage"],
+      ["JSON", "carrera-programacion#JSON"],
+      ["Fetch", "carrera-programacion#Fetch"],
+      ["APIs", "carrera-programacion#APIs"],
+    ],
+  },
+  {
+    title: "Git y GitHub",
+    topics: [
+      ["Repositorios", "carrera-git#Repositorios"],
+      ["Commits", "carrera-git#Commits"],
+      ["Branches", "carrera-git#Branches"],
+      ["Merge", "carrera-git#Merge"],
+      ["Pull requests", "carrera-git#Pull requests"],
+      ["GitHub Pages", "carrera-git#GitHub Pages"],
+      ["Trabajo colaborativo", "carrera-git#Trabajo colaborativo"],
+    ],
+  },
+  {
+    title: "React",
+    topics: [
+      ["Componentes", "carrera-react#Pensar en componentes"],
+      ["JSX", "react-fundamentos#JSX: HTML dentro de JavaScript"],
+      ["Props", "react-fundamentos#Componentes y props"],
+      ["State", "react-fundamentos#useState: datos que cambian"],
+      ["Hooks", "carrera-react#Hooks"],
+      ["Formularios", "react-fundamentos#Eventos y formularios controlados"],
+      ["React Router", "react-fundamentos#Navegación entre páginas con React Router"],
+      ["Consumo de APIs", "react-fundamentos#useEffect y consumo de una API"],
+      ["Arquitectura de componentes", "carrera-react#Arquitectura de componentes"],
+    ],
+  },
+  {
+    title: "Backend",
+    topics: [
+      ["Node.js", "carrera-backend#Node.js"],
+      ["Express", "carrera-backend#Express"],
+      ["APIs REST", "carrera-backend#APIs REST"],
+      ["Middleware", "carrera-backend#Middleware"],
+      ["Validaciones", "carrera-backend#Validaciones en el servidor"],
+      ["Autenticación", "carrera-backend#Autenticación"],
+      ["Autorización", "carrera-backend#Autorización"],
+    ],
+  },
+  {
+    title: "Bases de datos",
+    topics: [
+      ["Modelo relacional", "sql-desde-cero#Tablas, filas, columnas y claves"],
+      ["MySQL", "carrera-backend#MySQL"],
+      ["SQL", "sql-desde-cero#SELECT y WHERE"],
+      ["Relaciones", "sql-desde-cero#JOIN entre tablas"],
+      ["Consultas", "sql-desde-cero#Funciones de agregación y GROUP BY"],
+      ["CRUD", "sql-desde-cero#INSERT, UPDATE y DELETE con cuidado"],
+      ["Neon como alternativa PostgreSQL", "carrera-backend#Neon como alternativa PostgreSQL"],
+    ],
+  },
+];
+
 const fullStack = buildCurriculum({
   programSlug: "desarrollo-full-stack",
   proposedDuration: "18 meses",
   stageCount: 3,
   modules: [
-    { title: "Introducción al desarrollo web", topics: ["Funcionamiento de Internet", "Navegadores y servidores", "HTML", "Estructura de documentos", "Etiquetas semánticas", "Formularios"] },
-    { title: "Diseño y desarrollo frontend", topics: ["CSS", "Selectores", "Flexbox", "Grid", "Responsive Design", "Bootstrap", "Sass", "Accesibilidad"] },
-    {
-      title: "Fundamentos de programación",
-      topics: ["Algoritmos", "Variables", "Constantes", "Tipos de datos", "Operadores", "Condicionales", "Bucles", "Funciones", "Arrays", "Objetos", "Resolución de problemas"],
-    },
-    { title: "JavaScript en el navegador", topics: ["DOM", "Manipulación de elementos", "Eventos", "Formularios", "Validaciones", "LocalStorage", "JSON", "Fetch", "APIs"] },
-    { title: "Git y GitHub", topics: ["Repositorios", "Commits", "Branches", "Merge", "Pull requests", "GitHub Pages", "Trabajo colaborativo"] },
-    { title: "React", topics: ["Componentes", "JSX", "Props", "State", "Hooks", "Formularios", "React Router", "Consumo de APIs", "Arquitectura de componentes"] },
-    { title: "Backend", topics: ["Node.js", "Express", "APIs REST", "Middleware", "Validaciones", "Autenticación", "Autorización"] },
-    { title: "Bases de datos", topics: ["Modelo relacional", "MySQL", "SQL", "Relaciones", "Consultas", "CRUD", "Neon como alternativa PostgreSQL"] },
+    ...fullStackBase,
     {
       title: "Seguridad y buenas prácticas",
-      topics: ["Variables de entorno", "Protección de credenciales", "Validación de entradas", "CORS", "Manejo de errores", "Seguridad de APIs"],
+      topics: [
+        ["Variables de entorno", "carrera-seguridad-web#Variables de entorno en desarrollo"],
+        ["Protección de credenciales", "carrera-seguridad-web#Protección de credenciales"],
+        ["Validación de entradas", "carrera-seguridad-web#Validación de entradas"],
+        ["CORS", "carrera-seguridad-web#CORS"],
+        ["Manejo de errores", "carrera-seguridad-web#Manejo de errores"],
+        ["Seguridad de APIs", "carrera-seguridad-web#Seguridad de APIs"],
+      ],
     },
     {
       title: "Despliegue y producción",
-      topics: ["Vercel", "Render", "Configuración de dominios", "Variables de entorno", "Resend", "Cloudinary", "Publicación de proyectos"],
+      topics: [
+        ["Vercel", "carrera-despliegue#Vercel"],
+        ["Render", "carrera-despliegue#Render"],
+        ["Configuración de dominios", "carrera-despliegue#Configuración de dominios"],
+        ["Variables de entorno", "carrera-despliegue#Variables de entorno en producción"],
+        ["Resend", "carrera-despliegue#Resend"],
+        ["Cloudinary", "carrera-despliegue#Cloudinary"],
+        ["Publicación de proyectos", "carrera-despliegue#Publicación de proyectos"],
+      ],
     },
   ],
   finalProject: {
     title: "Proyecto integrador",
-    steps: ["Planificación", "Diseño", "Frontend", "Backend", "Base de datos", "Seguridad", "Despliegue", "Presentación final"],
+    steps: [
+      "Planificación",
+      "Diseño",
+      "Frontend",
+      "Backend",
+      "Base de datos",
+      "Seguridad",
+      "Despliegue",
+      "Presentación final",
+    ],
   },
 });
-
-// Los módulos de Full Stack se reutilizan: primero fundamentos, JavaScript y DOM; después la IA.
-const fullStackBase = [
-  { title: "Introducción al desarrollo web", topics: ["Funcionamiento de Internet", "Navegadores y servidores", "HTML", "Estructura de documentos", "Etiquetas semánticas", "Formularios"] },
-  { title: "Diseño y desarrollo frontend", topics: ["CSS", "Selectores", "Flexbox", "Grid", "Responsive Design", "Bootstrap", "Sass", "Accesibilidad"] },
-  {
-    title: "Fundamentos de programación",
-    topics: ["Algoritmos", "Variables", "Constantes", "Tipos de datos", "Operadores", "Condicionales", "Bucles", "Funciones", "Arrays", "Objetos", "Resolución de problemas"],
-  },
-  { title: "JavaScript en el navegador", topics: ["DOM", "Manipulación de elementos", "Eventos", "Formularios", "Validaciones", "LocalStorage", "JSON", "Fetch", "APIs"] },
-  { title: "Git y GitHub", topics: ["Repositorios", "Commits", "Branches", "Merge", "Pull requests", "GitHub Pages", "Trabajo colaborativo"] },
-  { title: "React", topics: ["Componentes", "JSX", "Props", "State", "Hooks", "Formularios", "React Router", "Consumo de APIs", "Arquitectura de componentes"] },
-  { title: "Backend", topics: ["Node.js", "Express", "APIs REST", "Middleware", "Validaciones", "Autenticación", "Autorización"] },
-  { title: "Bases de datos", topics: ["Modelo relacional", "MySQL", "SQL", "Relaciones", "Consultas", "CRUD", "Neon como alternativa PostgreSQL"] },
-];
 
 const fullStackIa = buildCurriculum({
   programSlug: "desarrollo-full-stack-ia",
@@ -236,14 +347,30 @@ const uxui = buildCurriculum({
 // Material previo cargado hasta ahora.
 attachPresentation(fullStack, "Variables", javascriptVariables);
 
-function attachPresentation(curriculum: ProgramCurriculum, classTitle: string, presentation: NonNullable<ProgramCurriculum["stages"][number]["modules"][number]["units"][number]["classes"][number]["presentation"]>) {
+function attachPresentation(
+  curriculum: ProgramCurriculum,
+  classTitle: string,
+  presentation: NonNullable<
+    ProgramCurriculum["stages"][number]["modules"][number]["units"][number]["classes"][number]["presentation"]
+  >,
+) {
   for (const stage of curriculum.stages)
     for (const mod of stage.modules)
       for (const unit of mod.units)
-        for (const item of unit.classes) if (item.title === classTitle && !item.presentation) item.presentation = presentation;
+        for (const item of unit.classes)
+          if (item.title === classTitle && !item.presentation) item.presentation = presentation;
 }
 
-export const programCurricula: ProgramCurriculum[] = [fullStack, fullStackIa, iaAutomatizacion, marketing, comunidad, datos, ciberseguridad, uxui];
+export const programCurricula: ProgramCurriculum[] = [
+  fullStack,
+  fullStackIa,
+  iaAutomatizacion,
+  marketing,
+  comunidad,
+  datos,
+  ciberseguridad,
+  uxui,
+];
 
 export function getProgramCurriculum(programSlug: string) {
   return programCurricula.find((c) => c.programSlug === programSlug);

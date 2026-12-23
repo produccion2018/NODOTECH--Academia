@@ -1,5 +1,5 @@
 import { getCourse, getProgram, type Course } from "@/data/catalog";
-import { cachedClassContent } from "@/data/classes";
+import { cachedClassContent, withClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { ProgramCurriculum } from "@/data/curriculum-types";
 import type { ContentRow } from "@/lib/admin";
@@ -40,7 +40,24 @@ export function courseCurriculum(course: Course): ProgramCurriculum {
 
 /** Temario base de un programa o curso, antes de los cambios hechos en el panel. */
 export function baseCurriculum(type: string, slug: string): ProgramCurriculum | undefined {
-  if (type === "program") return getProgramCurriculum(slug);
+  if (type === "program") {
+    const curriculum = getProgramCurriculum(slug);
+    return (
+      curriculum && {
+        ...curriculum,
+        stages: curriculum.stages.map((stage) => ({
+          ...stage,
+          modules: stage.modules.map((mod) => ({
+            ...mod,
+            units: mod.units.map((unit) => ({
+              ...unit,
+              classes: unit.classes.map(withClassContent),
+            })),
+          })),
+        })),
+      }
+    );
+  }
   const course = getCourse(slug);
   return course ? courseCurriculum(course) : undefined;
 }

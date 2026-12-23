@@ -82,6 +82,11 @@ export type CurriculumClass = {
   title: string;
   /** Temas que el visitante ve en la ficha pública. */
   topics: string[];
+  /**
+   * De dónde sale el material cuando varias carreras y cursos comparten la clase:
+   * «archivo#Título». Se resuelve al cargar y no se guarda en el temario editado.
+   */
+  contentRef?: string;
   objectives?: string[];
   description?: string;
   /** Duración estimada en minutos. */

@@ -3,14 +3,43 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ClassEditor } from "@/components/admin/ClassEditor";
-import { getCourse } from "@/data/catalog";
-import { coursesWithContent, loadClassContent } from "@/data/classes";
+import { getCourse, programs } from "@/data/catalog";
+import {
+  contentLibraries,
+  coursesWithContent,
+  loadClassContent,
+  programHasContent,
+} from "@/data/classes";
+import type { ClassContent } from "@/data/classes/define";
 import type { CurriculumClass } from "@/data/curriculum-types";
-import { courseCurriculum } from "@/lib/content-overrides";
+import { baseCurriculum, courseCurriculum } from "@/lib/content-overrides";
 import { diagramToText, textToDiagram } from "@/lib/diagram-text";
 import { getLearningPath } from "@/lib/learning-path";
 
 const words = (text = "") => text.split(/\s+/).filter(Boolean).length;
+
+function expectComplete(cls: ClassContent, at: string) {
+  expect(cls.status, at).toBe("en revisión");
+  expect(cls.durationMinutes, at).toBeGreaterThan(0);
+  expect(cls.objectives!.length, at).toBeGreaterThanOrEqual(3);
+  expect(cls.concepts!.length, at).toBeGreaterThanOrEqual(4);
+  for (const c of cls.concepts!) expect(c.definition, `${at}: ${c.term}`).toBeTruthy();
+  expect(words(cls.theory), at).toBeGreaterThanOrEqual(180);
+  expect(words(cls.example), at).toBeGreaterThanOrEqual(10);
+  expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(7);
+  for (const s of cls.presentation!.slides)
+    expect(Boolean(s.points?.length || s.code || s.diagram), `${at}: ${s.title}`).toBe(true);
+  expect(words(cls.activity!.instructions), at).toBeGreaterThanOrEqual(35);
+  expect(cls.evaluation!.questions.length, at).toBeGreaterThanOrEqual(5);
+  expect(cls.resources!.length, at).toBeGreaterThanOrEqual(1);
+  for (const q of cls.evaluation!.questions) {
+    expect("feedback" in q && q.feedback, `${at}: ${q.prompt}`).toBeTruthy();
+    if (q.kind === "opcion-multiple") {
+      expect(new Set(q.options).size, `${at}: ${q.prompt}`).toBe(q.options.length);
+      expect(q.options[q.correctIndex], at).toBeTruthy();
+    }
+  }
+}
 
 describe.each(coursesWithContent)("Material de %s", (slug) => {
   it("cubre todas las clases del temario, sin claves sobrantes", async () => {
@@ -21,36 +50,41 @@ describe.each(coursesWithContent)("Material de %s", (slug) => {
 
   it("cada clase tiene todas sus partes desarrolladas", async () => {
     await loadClassContent(slug);
-    for (const cls of getLearningPath("course", slug)!.classes) {
-      const at = `${slug} › ${cls.title}`;
-      expect(cls.status, at).toBe("en revisión");
-      expect(cls.durationMinutes, at).toBeGreaterThan(0);
-      expect(cls.objectives!.length, at).toBeGreaterThanOrEqual(3);
-      expect(cls.concepts!.length, at).toBeGreaterThanOrEqual(4);
-      for (const c of cls.concepts!) expect(c.definition, `${at}: ${c.term}`).toBeTruthy();
-      expect(words(cls.theory), at).toBeGreaterThanOrEqual(180);
-      expect(words(cls.example), at).toBeGreaterThanOrEqual(10);
-      expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(7);
-      for (const s of cls.presentation!.slides)
-        expect(Boolean(s.points?.length || s.code || s.diagram), `${at}: ${s.title}`).toBe(true);
-      expect(words(cls.activity!.instructions), at).toBeGreaterThanOrEqual(35);
-      expect(cls.evaluation!.questions.length, at).toBeGreaterThanOrEqual(5);
-      expect(cls.resources!.length, at).toBeGreaterThanOrEqual(1);
-      for (const q of cls.evaluation!.questions) {
-        expect("feedback" in q && q.feedback, `${at}: ${q.prompt}`).toBeTruthy();
-        if (q.kind === "opcion-multiple") {
-          expect(new Set(q.options).size, `${at}: ${q.prompt}`).toBe(q.options.length);
-          expect(q.options[q.correctIndex], at).toBeTruthy();
-        }
-      }
+    for (const cls of getLearningPath("course", slug)!.classes)
+      expectComplete(cls, `${slug} › ${cls.title}`);
+  });
+});
+
+const programsWithContent = programs.filter((p) => p.published && programHasContent(p.slug));
+
+describe.each(programsWithContent.map((p) => p.slug))("Material de la carrera %s", (slug) => {
+  it("cada clase tiene su propio material completo", async () => {
+    await loadClassContent(slug);
+    const { classes } = getLearningPath("program", slug)!;
+    for (const cls of classes) expectComplete(cls, `${slug} › ${cls.moduleTitle} › ${cls.title}`);
+    const theories = new Map<string, string>();
+    for (const cls of classes) {
+      const at = `${cls.moduleTitle} › ${cls.title}`;
+      expect(theories.get(cls.theory!), at).toBeUndefined();
+      theories.set(cls.theory!, at);
     }
+  });
+
+  it("el panel recibe el mismo material y no guarda la referencia interna", async () => {
+    await loadClassContent(slug);
+    for (const stage of baseCurriculum("program", slug)!.stages)
+      for (const mod of stage.modules)
+        for (const cls of mod.units.flatMap((u) => u.classes)) {
+          expect(cls.presentation?.slides.length, cls.title).toBeGreaterThan(0);
+          expect(cls).not.toHaveProperty("contentRef");
+        }
   });
 });
 
 describe("Material sin repeticiones", () => {
   it("ninguna clase repite teoría, actividad, preguntas ni definiciones de otra", async () => {
     const seen = new Map<string, string>();
-    for (const slug of coursesWithContent) {
+    for (const slug of [...coursesWithContent, ...contentLibraries]) {
       const content = await loadClassContent(slug);
       for (const [title, cls] of Object.entries(content!)) {
         const texts = [

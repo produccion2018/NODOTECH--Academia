@@ -4,19 +4,22 @@ import { ClassView } from "@/components/academic/ClassView";
 import { StatusBadge } from "@/components/ds";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
-import { courses } from "@/data/catalog";
-import { coursesWithContent } from "@/data/classes";
+import { courses, programs } from "@/data/catalog";
+import { coursesWithContent, programHasContent } from "@/data/classes";
 import { useClassContent } from "@/hooks/use-class-content";
-import { getLearningPath } from "@/lib/learning-path";
+import { getLearningPath, type ItemType } from "@/lib/learning-path";
 import { usePreviewHost } from "@/lib/preview-host";
 import { cn } from "@/lib/utils";
 
 /**
- * Revisión del material de los cursos sin iniciar sesión. Igual que el recorrido de muestra, solo
+ * Revisión del material de carreras y cursos sin iniciar sesión. Igual que el recorrido de muestra, solo
  * existe en las vistas previas: en producción las clases se ven desde el aula.
  */
 export const Route = createFileRoute("/revisar-material")({
-  validateSearch: (search: Record<string, unknown>): { curso?: string; clase?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { carrera?: string; curso?: string; clase?: string } => ({
+    ...(typeof search["carrera"] === "string" ? { carrera: search["carrera"] } : {}),
     ...(typeof search["curso"] === "string" ? { curso: search["curso"] } : {}),
     ...(typeof search["clase"] === "string" ? { clase: search["clase"] } : {}),
   }),
@@ -29,24 +32,33 @@ export const Route = createFileRoute("/revisar-material")({
   component: ReviewPage,
 });
 
-const available = courses.filter((course) => coursesWithContent.includes(course.slug));
+const available: Record<ItemType, { slug: string; title: string }[]> = {
+  program: programs.filter((p) => p.published && programHasContent(p.slug)),
+  course: courses.filter((c) => coursesWithContent.includes(c.slug)),
+};
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 function ReviewPage() {
   const preview = usePreviewHost();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const course = available.find((c) => c.slug === search.curso) ?? available[0];
-  const slug = course?.slug ?? "";
+  const program = available.program.find((p) => p.slug === search.carrera);
+  const type: ItemType = program ? "program" : "course";
+  const item =
+    program ?? available.course.find((c) => c.slug === search.curso) ?? available.course[0];
+  const slug = item?.slug ?? "";
   const content = useClassContent(slug);
-  const classes = getLearningPath("course", slug)?.classes ?? [];
+  const classes = getLearningPath(type, slug)?.classes ?? [];
   const index = Math.max(
     0,
     classes.findIndex((c) => c.id === search.clase),
   );
   const cls = classes[index];
-  const goTo = (curso: string, clase?: string) =>
-    navigate({ search: { curso, ...(clase ? { clase } : {}) } });
+  const searchFor = (itemType: ItemType, itemSlug: string, clase?: string) => ({
+    ...(itemType === "program" ? { carrera: itemSlug } : { curso: itemSlug }),
+    ...(clase ? { clase } : {}),
+  });
+  const goTo = (clase: string) => navigate({ search: searchFor(type, slug, clase) });
 
   if (preview !== true || !content.ready || !cls)
     return (
@@ -76,16 +88,23 @@ function ReviewPage() {
       <div className="container-site py-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm font-semibold">
-            Curso
+            Carrera o curso
             <select
               className={selectClass}
-              value={slug}
-              onChange={(e) => void goTo(e.target.value)}
+              value={`${type}:${slug}`}
+              onChange={(e) => {
+                const [nextType, nextSlug = ""] = e.target.value.split(":");
+                void navigate({ search: searchFor(nextType as ItemType, nextSlug) });
+              }}
             >
-              {available.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.title}
-                </option>
+              {(["program", "course"] as const).map((group) => (
+                <optgroup key={group} label={group === "program" ? "Carreras" : "Cursos"}>
+                  {available[group].map((c) => (
+                    <option key={c.slug} value={`${group}:${c.slug}`}>
+                      {c.title}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -94,7 +113,7 @@ function ReviewPage() {
             <select
               className={selectClass}
               value={cls.id}
-              onChange={(e) => void goTo(slug, e.target.value)}
+              onChange={(e) => void goTo(e.target.value)}
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -106,7 +125,7 @@ function ReviewPage() {
         </div>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
-          <nav aria-label="Clases del curso" className="hidden lg:block">
+          <nav aria-label="Clases" className="hidden lg:block">
             <ol className="space-y-1">
               {classes.map((c) => (
                 <li key={c.id}>
@@ -117,7 +136,7 @@ function ReviewPage() {
                   )}
                   <Link
                     to="/revisar-material"
-                    search={{ curso: slug, clase: c.id }}
+                    search={searchFor(type, slug, c.id)}
                     aria-current={c.id === cls.id ? "page" : undefined}
                     className={cn(
                       "flex min-h-11 items-center rounded-lg px-3 py-2 text-sm",
@@ -149,14 +168,14 @@ function ReviewPage() {
                 variant="outline"
                 className="min-h-11"
                 disabled={!previous}
-                onClick={() => previous && void goTo(slug, previous.id)}
+                onClick={() => previous && void goTo(previous.id)}
               >
                 <ArrowLeft /> Clase anterior
               </Button>
               <Button
                 className="min-h-11"
                 disabled={!next}
-                onClick={() => next && void goTo(slug, next.id)}
+                onClick={() => next && void goTo(next.id)}
               >
                 Clase siguiente <ArrowRight />
               </Button>

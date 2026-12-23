@@ -15,7 +15,10 @@ export function slugify(text: string) {
     .replace(/(^-|-$)/g, "");
 }
 
-export type ModuleSpec = { title: string; topics?: string[] };
+/** Un tema puede indicar de dónde toma su material: «archivo#Título de la clase». */
+export type TopicSpec = string | [title: string, contentRef: string];
+
+export type ModuleSpec = { title: string; topics?: TopicSpec[] };
 
 export function buildModule(prefix: string, index: number, spec: ModuleSpec): CurriculumModule {
   const moduleId = `${prefix}-m${index + 1}`;
@@ -30,19 +33,27 @@ export function buildModule(prefix: string, index: number, spec: ModuleSpec): Cu
             {
               id: `${moduleId}-u1`,
               title: spec.title,
-              classes: topics.map((topic, i) => ({
-                id: `${moduleId}-c${i + 1}-${slugify(topic)}`,
-                title: topic,
-                topics: [topic],
-                status: "borrador" as const,
-              })),
+              classes: topics.map((topic, i) => {
+                const [title, contentRef] = typeof topic === "string" ? [topic] : topic;
+                return {
+                  id: `${moduleId}-c${i + 1}-${slugify(title)}`,
+                  title,
+                  topics: [title],
+                  status: "borrador" as const,
+                  ...(contentRef ? { contentRef } : {}),
+                };
+              }),
             },
           ],
   };
 }
 
 /** Reparte los módulos en etapas consecutivas de tamaño parecido, sin cambiar su orden. */
-export function splitInStages(prefix: string, modules: CurriculumModule[], stageCount: number): CurriculumStage[] {
+export function splitInStages(
+  prefix: string,
+  modules: CurriculumModule[],
+  stageCount: number,
+): CurriculumStage[] {
   const size = Math.ceil(modules.length / stageCount);
   return Array.from({ length: stageCount }, (_, i) => ({
     id: `${prefix}-e${i + 1}`,

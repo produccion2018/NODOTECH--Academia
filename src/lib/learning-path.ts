@@ -1,5 +1,5 @@
 import { getCourse, getProgram } from "@/data/catalog";
-import { cachedClassContent } from "@/data/classes";
+import { cachedClassContent, withClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { CurriculumClass, ProgramCurriculum } from "@/data/curriculum-types";
 import {
@@ -58,7 +58,7 @@ export function getLearningPath(
     for (const stage of curriculum.stages)
       for (const mod of stage.modules)
         for (const unit of mod.units)
-          for (const cls of unit.classes) push(cls, mod.title, unit.title);
+          for (const cls of unit.classes) push(withClassContent(cls), mod.title, unit.title);
     return { type, slug, title: program.title, classes };
   }
   if (type === "course") {

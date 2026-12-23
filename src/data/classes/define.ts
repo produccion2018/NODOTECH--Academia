@@ -7,8 +7,8 @@ import type {
   Slide,
 } from "@/data/curriculum-types";
 
-/** Contenido de una clase sin su lugar en el temario, ni su duración, que los da el temario. */
-export type ClassContent = Omit<CurriculumClass, "id" | "title" | "durationMinutes">;
+/** Contenido de una clase sin su lugar en el temario. En los cursos, la duración la da el temario. */
+export type ClassContent = Omit<CurriculumClass, "id" | "title" | "contentRef">;
 
 type QuestionSpec = (id: string) => Question;
 
@@ -51,6 +51,8 @@ export function vf(prompt: string, correct: boolean, feedback: string): Question
 export function clase(spec: {
   /** Qué se aprende y para qué sirve, en una o dos frases. */
   description: string;
+  /** Solo en clases de carrera: en los cursos la duración viene del temario. */
+  durationMinutes?: number;
   objectives: string[];
   topics: string[];
   concepts: [term: string, definition: string][];
@@ -72,6 +74,7 @@ export function clase(spec: {
   return {
     status: "en revisión",
     description: spec.description,
+    ...(spec.durationMinutes ? { durationMinutes: spec.durationMinutes } : {}),
     objectives: spec.objectives,
     topics: spec.topics,
     concepts,

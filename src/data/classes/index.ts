@@ -1,3 +1,6 @@
+import { getCourse } from "@/data/catalog";
+import { getProgramCurriculum } from "@/data/curricula";
+import type { CurriculumClass } from "@/data/curriculum-types";
 import type { ClassContent } from "./define";
 
 /**
@@ -22,21 +25,72 @@ const loaders: Record<string, () => Promise<{ default: CourseContent }>> = {
   "redes-fundamentos": () => import("./redes-fundamentos"),
 };
 
+/** Clases que no pertenecen a un curso publicado y que comparten las carreras. */
+const libraryLoaders: Record<string, () => Promise<{ default: CourseContent }>> = {
+  "carrera-frontend": () => import("./carrera-frontend"),
+  "carrera-programacion": () => import("./carrera-programacion"),
+  "carrera-git": () => import("./carrera-git"),
+  "carrera-react": () => import("./carrera-react"),
+  "carrera-backend": () => import("./carrera-backend"),
+  "carrera-seguridad-web": () => import("./carrera-seguridad-web"),
+  "carrera-despliegue": () => import("./carrera-despliegue"),
+};
+
 const cache = new Map<string, CourseContent>();
 
 export const coursesWithContent = Object.keys(loaders);
+export const contentLibraries = Object.keys(libraryLoaders);
 
-/** true si el curso no tiene archivo de contenido o si ya está descargado. */
+function programClasses(slug: string): CurriculumClass[] {
+  return (getProgramCurriculum(slug)?.stages ?? []).flatMap((stage) =>
+    stage.modules.flatMap((mod) => mod.units.flatMap((unit) => unit.classes)),
+  );
+}
+
+/** true si todas las clases de la carrera indican de dónde sale su material. */
+export function programHasContent(slug: string) {
+  const classes = programClasses(slug);
+  return classes.length > 0 && classes.every((c) => c.contentRef);
+}
+
+/** Archivos que necesita un curso (el suyo) o una carrera (los de cada una de sus clases). */
+function sourcesOf(slug: string) {
+  if (slug in loaders || slug in libraryLoaders) return [slug];
+  return [...new Set(programClasses(slug).flatMap((c) => c.contentRef?.split("#")[0] ?? []))];
+}
+
+/** true si no hay contenido por descargar o si ya está descargado. */
 export function isClassContentReady(slug: string) {
-  return !(slug in loaders) || cache.has(slug);
+  return sourcesOf(slug).every((source) => cache.has(source));
 }
 
 export async function loadClassContent(slug: string) {
-  const load = loaders[slug];
-  if (load && !cache.has(slug)) cache.set(slug, (await load()).default);
+  await Promise.all(
+    sourcesOf(slug).map(async (source) => {
+      const load = loaders[source] ?? libraryLoaders[source];
+      if (load && !cache.has(source)) cache.set(source, (await load()).default);
+    }),
+  );
   return cache.get(slug);
 }
 
 export function cachedClassContent(slug: string, classTitle: string): ClassContent | undefined {
   return cache.get(slug)?.[classTitle];
+}
+
+/** Completa una clase de carrera con su material. Lo que la clase ya traía tiene prioridad. */
+export function withClassContent({ contentRef, ...cls }: CurriculumClass): CurriculumClass {
+  const [source = "", title = ""] = contentRef?.split("#") ?? [];
+  const content = cachedClassContent(source, title);
+  if (!content) return cls;
+  const lesson = getCourse(source)
+    ?.modules.flatMap((mod) => mod.lessons)
+    .find((l) => l.title === title);
+  return {
+    ...(lesson ? { durationMinutes: parseInt(lesson.duration, 10) } : {}),
+    ...content,
+    ...cls,
+    topics: content.topics,
+    status: content.status,
+  };
 }
