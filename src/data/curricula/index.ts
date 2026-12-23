@@ -171,27 +171,115 @@ const fullStackIa = buildCurriculum({
   stageCount: 3,
   modules: [
     ...fullStackBase,
-    ...[
-      "Fundamentos de inteligencia artificial",
-      "Funcionamiento de los modelos generativos",
-      "Uso profesional de ChatGPT",
-      "Uso de Claude",
-      "Ingeniería de prompts",
-      "Contexto e instrucciones",
-      "Uso de IA para investigar y resolver problemas",
-      "Desarrollo asistido por IA",
-      "Lovable",
-      "Base44",
-      "Construcción de interfaces mediante IA",
-      "Integración de APIs de inteligencia artificial",
-      "Automatizaciones con n8n",
-      "Webhooks",
-      "Integración de formularios y bases de datos",
-      "Agentes de IA",
-      "Automatización de WhatsApp mediante proveedores autorizados",
-      "Seguridad y privacidad en aplicaciones con IA",
-      "Pruebas y verificación de código generado",
-    ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de inteligencia artificial",
+      topics: [
+        ["Qué es la IA y dónde ya la usas", "carrera-ia#Qué es la IA y dónde ya la usas"],
+        [
+          "Qué es un asistente de IA y qué no es",
+          "chatgpt-desde-cero#Qué es un asistente de IA y qué no es",
+        ],
+      ],
+    },
+    {
+      title: "Funcionamiento de los modelos generativos",
+      topics: [["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"]],
+    },
+    {
+      title: "Uso profesional de ChatGPT",
+      topics: [
+        [
+          "Primer uso: conversación, historial y ajustes",
+          "chatgpt-desde-cero#Primer uso: conversación, historial y ajustes",
+        ],
+        [
+          "Resumir, explicar y estudiar con IA",
+          "chatgpt-desde-cero#Resumir, explicar y estudiar con IA",
+        ],
+      ],
+    },
+    { title: "Uso de Claude", topics: [["Trabajar con Claude", "carrera-ia#Trabajar con Claude"]] },
+    {
+      title: "Ingeniería de prompts",
+      topics: [
+        [
+          "Contexto, objetivo y formato de la respuesta",
+          "chatgpt-desde-cero#Contexto, objetivo y formato de la respuesta",
+        ],
+        ["Iterar: corregir y pedir mejoras", "chatgpt-desde-cero#Iterar: corregir y pedir mejoras"],
+        ["Técnicas de prompts", "carrera-ia#Técnicas de prompts"],
+      ],
+    },
+    {
+      title: "Contexto e instrucciones",
+      topics: [["Dar contexto a un asistente", "carrera-ia#Dar contexto a un asistente"]],
+    },
+    {
+      title: "Uso de IA para investigar y resolver problemas",
+      topics: [
+        ["Investigar con IA", "carrera-ia#Investigar con IA"],
+        [
+          "Verificar datos y detectar errores",
+          "chatgpt-desde-cero#Verificar datos y detectar errores",
+        ],
+      ],
+    },
+    {
+      title: "Desarrollo asistido por IA",
+      topics: [["Programar con asistentes de IA", "carrera-ia#Programar con asistentes de IA"]],
+    },
+    { title: "Lovable", topics: [["Lovable", "carrera-ia#Lovable"]] },
+    { title: "Base44", topics: [["Base44", "carrera-ia#Base44"]] },
+    {
+      title: "Construcción de interfaces mediante IA",
+      topics: [["Interfaces con IA", "carrera-ia#Interfaces con IA"]],
+    },
+    {
+      title: "Integración de APIs de inteligencia artificial",
+      topics: [
+        ["Conectar un modelo a tu aplicación", "carrera-ia#Conectar un modelo a tu aplicación"],
+      ],
+    },
+    {
+      title: "Automatizaciones con n8n",
+      topics: [
+        [
+          "Disparadores, acciones y datos",
+          "automatizacion-sin-codigo#Disparadores, acciones y datos",
+        ],
+        ["Primer flujo en n8n", "carrera-ia#Primer flujo en n8n"],
+        ["Pruebas y manejo de errores", "automatizacion-sin-codigo#Pruebas y manejo de errores"],
+      ],
+    },
+    { title: "Webhooks", topics: [["Webhooks", "carrera-ia#Webhooks"]] },
+    {
+      title: "Integración de formularios y bases de datos",
+      topics: [
+        [
+          "Primer flujo: formulario a hoja de cálculo",
+          "automatizacion-sin-codigo#Primer flujo: formulario a hoja de cálculo",
+        ],
+        ["Del formulario a la base de datos", "carrera-ia#Del formulario a la base de datos"],
+      ],
+    },
+    { title: "Agentes de IA", topics: [["Agentes de IA", "carrera-ia#Agentes de IA"]] },
+    {
+      title: "Automatización de WhatsApp mediante proveedores autorizados",
+      topics: [
+        ["WhatsApp con proveedores autorizados", "carrera-ia#WhatsApp con proveedores autorizados"],
+      ],
+    },
+    {
+      title: "Seguridad y privacidad en aplicaciones con IA",
+      topics: [
+        ["Privacidad: qué no compartir", "chatgpt-desde-cero#Privacidad: qué no compartir"],
+        ["Seguridad en aplicaciones con IA", "carrera-ia#Seguridad en aplicaciones con IA"],
+      ],
+    },
+    {
+      title: "Pruebas y verificación de código generado",
+      topics: [["Probar código generado", "carrera-ia#Probar código generado"]],
+    },
   ],
   finalProject: { title: "Proyecto integrador: aplicación web con IA y automatización", steps: [] },
 });
@@ -201,23 +289,125 @@ const iaAutomatizacion = buildCurriculum({
   proposedDuration: "9 meses",
   stageCount: 2,
   modules: [
-    "Fundamentos de IA",
-    "IA generativa",
-    "ChatGPT",
-    "Claude",
-    "Prompts",
-    "Generación de imágenes",
-    "Generación de video",
-    "Herramientas de productividad",
-    "Automatización de procesos",
-    "n8n",
-    "Webhooks",
-    "APIs",
-    "Integraciones",
-    "Agentes de IA",
-    "Automatización empresarial",
-    "Seguridad",
-  ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de IA",
+      topics: [
+        ["Qué es la IA y dónde ya la usas", "carrera-ia#Qué es la IA y dónde ya la usas"],
+        [
+          "Qué es un asistente de IA y qué no es",
+          "chatgpt-desde-cero#Qué es un asistente de IA y qué no es",
+        ],
+      ],
+    },
+    {
+      title: "IA generativa",
+      topics: [["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"]],
+    },
+    {
+      title: "ChatGPT",
+      topics: [
+        [
+          "Primer uso: conversación, historial y ajustes",
+          "chatgpt-desde-cero#Primer uso: conversación, historial y ajustes",
+        ],
+        [
+          "Resumir, explicar y estudiar con IA",
+          "chatgpt-desde-cero#Resumir, explicar y estudiar con IA",
+        ],
+      ],
+    },
+    { title: "Claude", topics: [["Trabajar con Claude", "carrera-ia#Trabajar con Claude"]] },
+    {
+      title: "Prompts",
+      topics: [
+        [
+          "Contexto, objetivo y formato de la respuesta",
+          "chatgpt-desde-cero#Contexto, objetivo y formato de la respuesta",
+        ],
+        ["Iterar: corregir y pedir mejoras", "chatgpt-desde-cero#Iterar: corregir y pedir mejoras"],
+        ["Técnicas de prompts", "carrera-ia#Técnicas de prompts"],
+        ["Dar contexto a un asistente", "carrera-ia#Dar contexto a un asistente"],
+      ],
+    },
+    {
+      title: "Generación de imágenes",
+      topics: [["Generar imágenes con IA", "carrera-ia#Generar imágenes con IA"]],
+    },
+    {
+      title: "Generación de video",
+      topics: [["Generar video con IA", "carrera-ia#Generar video con IA"]],
+    },
+    {
+      title: "Herramientas de productividad",
+      topics: [
+        ["Productividad con IA", "carrera-ia#Productividad con IA"],
+        ["Investigar con IA", "carrera-ia#Investigar con IA"],
+        [
+          "Verificar datos y detectar errores",
+          "chatgpt-desde-cero#Verificar datos y detectar errores",
+        ],
+      ],
+    },
+    {
+      title: "Automatización de procesos",
+      topics: [
+        [
+          "Tareas repetitivas y su costo de tiempo",
+          "automatizacion-sin-codigo#Tareas repetitivas y su costo de tiempo",
+        ],
+        [
+          "Disparadores, acciones y datos",
+          "automatizacion-sin-codigo#Disparadores, acciones y datos",
+        ],
+        [
+          "Avisos por correo y condiciones",
+          "automatizacion-sin-codigo#Avisos por correo y condiciones",
+        ],
+      ],
+    },
+    {
+      title: "n8n",
+      topics: [
+        ["Primer flujo en n8n", "carrera-ia#Primer flujo en n8n"],
+        ["Pruebas y manejo de errores", "automatizacion-sin-codigo#Pruebas y manejo de errores"],
+      ],
+    },
+    { title: "Webhooks", topics: [["Webhooks", "carrera-ia#Webhooks"]] },
+    {
+      title: "APIs",
+      topics: [["Usar una API sin programar", "carrera-ia#Usar una API sin programar"]],
+    },
+    {
+      title: "Integraciones",
+      topics: [
+        [
+          "Primer flujo: formulario a hoja de cálculo",
+          "automatizacion-sin-codigo#Primer flujo: formulario a hoja de cálculo",
+        ],
+        ["Del formulario a la base de datos", "carrera-ia#Del formulario a la base de datos"],
+        ["WhatsApp con proveedores autorizados", "carrera-ia#WhatsApp con proveedores autorizados"],
+      ],
+    },
+    { title: "Agentes de IA", topics: [["Agentes de IA", "carrera-ia#Agentes de IA"]] },
+    {
+      title: "Automatización empresarial",
+      topics: [
+        [
+          "Documentar el flujo para otras personas",
+          "automatizacion-sin-codigo#Documentar el flujo para otras personas",
+        ],
+        ["Automatización en la empresa", "carrera-ia#Automatización en la empresa"],
+      ],
+    },
+    {
+      title: "Seguridad",
+      topics: [
+        ["Privacidad: qué no compartir", "chatgpt-desde-cero#Privacidad: qué no compartir"],
+        ["Permisos y datos personales", "automatizacion-sin-codigo#Permisos y datos personales"],
+        ["Seguridad en aplicaciones con IA", "carrera-ia#Seguridad en aplicaciones con IA"],
+      ],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 
