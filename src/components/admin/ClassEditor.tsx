@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CurriculumClass, PublishStatus, Question, Slide } from "@/data/curriculum-types";
-import { db } from "@/lib/admin";
+import { errorMessage } from "@/lib/admin";
+import { publicFileUrl, uploadFile } from "@/lib/files";
 import { embedUrl } from "@/lib/campus";
 import {
   conceptsToText,
@@ -177,12 +178,16 @@ export function ClassEditor({
     }
     setUploadMessage("Subiendo…");
     const path = `${storagePrefix}/${value.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`;
-    const { error } = await db.storage.from("academic-resources").upload(path, file);
-    if (error) {
-      setUploadMessage(`No se pudo subir: ${error.message}. Puedes pegar una URL pública.`);
+    let stored: string;
+    try {
+      stored = await uploadFile("academic-resources", path, file);
+    } catch (error) {
+      setUploadMessage(
+        `No se pudo subir: ${errorMessage(error)}. Puedes pegar una URL pública.`,
+      );
       return;
     }
-    onDone(db.storage.from("academic-resources").getPublicUrl(path).data.publicUrl);
+    onDone(publicFileUrl("academic-resources", stored));
     setUploadMessage("Archivo subido. Recuerda guardar el temario.");
   }
 

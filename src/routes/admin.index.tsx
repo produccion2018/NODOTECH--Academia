@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { Stat } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { courses, programs } from "@/data/catalog";
-import { supabase } from "@/integrations/supabase/client";
+import { db as supabase } from "@/integrations/db/client";
 import { describeDbError, useContentOverrides } from "@/lib/admin";
 import { isApproved } from "@/lib/learning-path";
 

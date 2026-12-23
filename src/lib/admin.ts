@@ -1,16 +1,15 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import type { Evaluation, ProgramCurriculum } from "@/data/curriculum-types";
 import { getLearningPath } from "@/lib/learning-path";
 
 /**
- * Las tablas del panel (docs/supabase/gestion-academica.sql) todavía no están en los tipos generados,
- * así que se consultan con un cliente sin tipos. La seguridad la imponen las políticas RLS en la base.
+ * Las tablas del panel no están en los tipos generados, así que se consultan con un cliente sin tipos
+ * (Neon en la vista previa, Supabase en el resto). La seguridad la imponen GRANT y RLS en la base.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const db = supabase as unknown as SupabaseClient<any>;
+export { db };
+const supabase = db;
 
 export type ContentData = {
   title?: string;
@@ -154,7 +153,7 @@ export function errorMessage(error: unknown) {
 export function describeDbError(error: unknown) {
   const message = errorMessage(error);
   if (/academic_content|admin_audit_log|evaluation_keys|evaluation_attempts|submit_evaluation_attempt|relation|schema cache|does not exist|42P01|PGRST2/i.test(message))
-    return "La base de datos todavía no tiene activadas las tablas del panel (migración docs/supabase/gestion-academica.sql).";
+    return "La base de datos todavía no tiene activadas las tablas del panel (migración docs/neon/esquema-nodotech.sql).";
   if (/row-level security|permission denied|42501/i.test(message))
     return "La base rechazó la operación por permisos. Revisa que tu cuenta sea de propietario y que hayas verificado el doble factor.";
   return message || "Error desconocido";

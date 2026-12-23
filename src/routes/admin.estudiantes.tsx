@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResponsiveTable, StatusBadge, type Column } from "@/components/ds";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { db as supabase } from "@/integrations/db/client";
 import { db, describeDbError } from "@/lib/admin";
 import { isApproved } from "@/lib/learning-path";
 

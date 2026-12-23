@@ -27,6 +27,7 @@ import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEstudiantesRouteImport } from './routes/admin.estudiantes'
 import { Route as AdminInscripcionesRouteImport } from './routes/admin.inscripciones'
+import { Route as ArchivoIdRouteImport } from './routes/archivo.$id'
 import { Route as AulaIndexRouteImport } from './routes/aula.index'
 import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
 import { Route as AulaAvisosRouteImport } from './routes/aula.avisos'
@@ -163,6 +164,11 @@ const AdminEstudiantesRoute = AdminEstudiantesRouteImport.update({
 const AdminInscripcionesRoute = AdminInscripcionesRouteImport.update({
   id: '/admin/inscripciones',
   path: '/admin/inscripciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchivoIdRoute = ArchivoIdRouteImport.update({
+  id: '/archivo/$id',
+  path: '/archivo/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AulaIndexRoute = AulaIndexRouteImport.update({
@@ -432,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/verificar': typeof VerificarRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -496,6 +503,7 @@ export interface FileRoutesByTo {
   '/verificar': typeof VerificarRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -564,6 +572,7 @@ export interface FileRoutesById {
   '/verificar': typeof VerificarRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
   '/aula/certificados': typeof AulaCertificadosRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -697,6 +707,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -764,6 +775,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
     | '/aula/certificados'
@@ -832,6 +844,7 @@ export interface RootRouteChildren {
   VerificarRoute: typeof VerificarRoute
   AdminEstudiantesRoute: typeof AdminEstudiantesRoute
   AdminInscripcionesRoute: typeof AdminInscripcionesRoute
+  ArchivoIdRoute: typeof ArchivoIdRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
   ProgramasSlugRoute: typeof ProgramasSlugRoute
@@ -972,6 +985,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/inscripciones'
       fullPath: '/admin/inscripciones'
       preLoaderRoute: typeof AdminInscripcionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archivo/$id': {
+      id: '/archivo/$id'
+      path: '/archivo/$id'
+      fullPath: '/archivo/$id'
+      preLoaderRoute: typeof ArchivoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aula/': {
@@ -1423,6 +1443,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificarRoute: VerificarRoute,
   AdminEstudiantesRoute: AdminEstudiantesRoute,
   AdminInscripcionesRoute: AdminInscripcionesRoute,
+  ArchivoIdRoute: ArchivoIdRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,
   ProgramasSlugRoute: ProgramasSlugRoute,
