@@ -184,10 +184,53 @@ export function ClassView({
             {cls.activity ? (
               <section className="max-w-3xl">
                 <Heading>{`Actividad: ${cls.activity.title}`}</Heading>
+                {cls.activity.objective && (
+                  <p className="mt-3 text-sm leading-6 text-foreground">
+                    <strong>Objetivo:</strong> {cls.activity.objective}
+                  </p>
+                )}
+                {cls.activity.durationMinutes ? (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Tiempo estimado: {cls.activity.durationMinutes} min
+                  </p>
+                ) : null}
                 <TheoryText text={cls.activity.instructions} className="mt-3" />
+                <ActivityList title="Qué necesitas" items={cls.activity.resources} />
+                {cls.activity.deliverable && (
+                  <p className="mt-4 text-sm leading-6 text-foreground">
+                    <strong>Qué entregas:</strong> {cls.activity.deliverable}
+                  </p>
+                )}
+                <ActivityList title="Cómo se evalúa" items={cls.activity.criteria} />
+                {cls.activity.feedback && (
+                  <p className="mt-4 rounded-lg border border-border bg-muted/40 p-3 text-sm leading-6 text-muted-foreground">
+                    {cls.activity.feedback}
+                  </p>
+                )}
               </section>
             ) : (
               <Pending text="La actividad práctica de esta clase está en preparación." />
+            )}
+            {cls.commonMistakes && cls.commonMistakes.length > 0 && (
+              <section className="max-w-3xl">
+                <Heading>Errores frecuentes</Heading>
+                <ul className="mt-3 space-y-3">
+                  {cls.commonMistakes.map((m) => (
+                    <li
+                      key={m.mistake}
+                      className="rounded-lg border border-border p-3 text-sm leading-6"
+                    >
+                      <p className="font-semibold text-foreground">{m.mistake}</p>
+                      <p className="text-muted-foreground">{m.fix}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {cls.goodPractices && cls.goodPractices.length > 0 && (
+              <section className="max-w-3xl">
+                <ActivityList title="Buenas prácticas" items={cls.goodPractices} />
+              </section>
             )}
             {cls.evaluation ? (
               <section>
@@ -203,5 +246,19 @@ export function ClassView({
         )}
       </div>
     </>
+  );
+}
+
+function ActivityList({ title, items }: { title: string; items?: string[] | undefined }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

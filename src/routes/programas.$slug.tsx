@@ -5,6 +5,7 @@ import { PanelItemPage } from "@/components/academic/PanelItemPage";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
+import { ProgramFicha } from "@/components/academic/FichaSections";
 import { getCoursesForProgram, getProgram, type Program } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import { useContentOverrides } from "@/lib/admin";
@@ -34,7 +35,9 @@ export const Route = createFileRoute("/programas/$slug")({
 
 const anchors = [
   { id: "que-vas-a-aprender", label: "Qué vas a aprender" },
+  { id: "perfil", label: "Perfil" },
   { id: "temario", label: "Temario" },
+  { id: "finalizacion", label: "Finalización" },
   { id: "cursos", label: "Cursos" },
   { id: "requisitos", label: "Requisitos" },
   { id: "certificado", label: "Certificado" },
@@ -145,6 +148,8 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
           </div>
         </div>
       </Section>
+
+      <ProgramFicha slug={program.slug} stageTitles={curriculum?.stages.map((stage) => stage.title) ?? []} />
 
       <Section id="temario" tone="muted">
         <SectionHeader

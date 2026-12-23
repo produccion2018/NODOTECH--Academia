@@ -20,7 +20,15 @@ import {
 import { cn } from "@/lib/utils";
 
 const statuses: PublishStatus[] = ["borrador", "en revisión", "publicado", "archivado"];
-const tabs = ["Datos", "Presentación", "Video", "Actividad", "Evaluación", "Recursos"] as const;
+const tabs = [
+  "Datos",
+  "Presentación",
+  "Guion docente",
+  "Video",
+  "Actividad",
+  "Evaluación",
+  "Recursos",
+] as const;
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 const lines = (text: string) =>
   text
@@ -182,9 +190,7 @@ export function ClassEditor({
     try {
       stored = await uploadFile("academic-resources", path, file);
     } catch (error) {
-      setUploadMessage(
-        `No se pudo subir: ${errorMessage(error)}. Puedes pegar una URL pública.`,
-      );
+      setUploadMessage(`No se pudo subir: ${errorMessage(error)}. Puedes pegar una URL pública.`);
       return;
     }
     onDone(publicFileUrl("academic-resources", stored));
@@ -475,6 +481,37 @@ export function ClassEditor({
               />
               Permitir que los estudiantes descarguen el PDF
             </label>
+          </>
+        )}
+
+        {tab === "Guion docente" && (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Guion para grabar el video (por ejemplo con HeyGen). Solo lo ven los propietarios; no
+              se muestra a estudiantes.
+            </p>
+            {(value.script ?? []).length === 0 && (
+              <p className="text-sm text-muted-foreground">Esta clase todavía no tiene guion.</p>
+            )}
+            {(value.script ?? []).map((part, i) => (
+              <FormField
+                key={i}
+                label={`${i + 1}. ${part.section}`}
+                {...(part.screen ? { hint: `En pantalla: ${part.screen}` } : {})}
+              >
+                <Textarea
+                  rows={4}
+                  value={part.text}
+                  onChange={(e) =>
+                    set({
+                      script: (value.script ?? []).map((p, j) =>
+                        j === i ? { ...p, text: e.target.value } : p,
+                      ),
+                    })
+                  }
+                />
+              </FormField>
+            ))}
           </>
         )}
 

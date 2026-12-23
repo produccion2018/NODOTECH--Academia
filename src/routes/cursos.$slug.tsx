@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Check, Clock3, Signal } from "lucide-react";
 import { AnchorNav, FactList, Section, SectionHeader, StickyCta, TechTags } from "@/components/ds";
+import { CourseFicha } from "@/components/academic/FichaSections";
 import { PanelItemPage } from "@/components/academic/PanelItemPage";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/cursos/$slug")({
 
 const anchors = [
   { id: "descripcion", label: "Descripción" },
+  { id: "perfil", label: "Perfil" },
   { id: "temario", label: "Contenido" },
   { id: "habilidades", label: "Habilidades" },
   { id: "certificado", label: "Certificado" },
@@ -140,6 +142,8 @@ function CourseDetailPageContent({ baseCourse }: { baseCourse: Course }) {
           )}
         </div>
       </Section>
+
+      <CourseFicha slug={course.slug} />
 
       <Section id="temario" tone="muted">
         <SectionHeader label="Contenido del curso" title="Módulos, clases y duración" />
