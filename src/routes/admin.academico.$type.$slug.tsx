@@ -7,6 +7,7 @@ import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { allCourses, getProgram } from "@/data/catalog";
 import type { CurriculumClass, ProgramCurriculum } from "@/data/curriculum-types";
 import {
   describeDbError,
@@ -105,6 +106,7 @@ function ItemEditor() {
       summary: resolved.summary,
       duration: resolved.duration,
       ...(override?.data.hours !== undefined ? { hours: override.data.hours } : {}),
+      ...(itemType === "program" ? { courseSlugs: override?.data.courseSlugs ?? getProgram(slug)?.courseSlugs ?? [] } : {}),
       curriculum: structuredClone(resolved.curriculum) ?? {
         programSlug: slug,
         proposedDuration: resolved.duration,
@@ -114,7 +116,7 @@ function ItemEditor() {
       },
     });
     setPublished(resolved.published);
-  }, [draft, overrides.isLoading, content.ready, resolved, override, slug]);
+  }, [draft, overrides.isLoading, content.ready, resolved, override, slug, itemType]);
 
   if (!resolved && !overrides.isLoading)
     return (
@@ -292,6 +294,55 @@ function ItemEditor() {
           />
         </FormField>
       </section>
+
+      {itemType === "program" && (
+        <section aria-label="Cursos de la carrera" className="mt-6 rounded-xl border border-border bg-card p-5">
+          <h2 className="text-lg font-bold">Cursos que forman esta carrera</h2>
+          <p className="mt-1 text-sm text-muted-foreground">La carrera agrupa cursos. Marca los que la componen; el orden se ajusta con las flechas.</p>
+          <ol className="mt-4 space-y-1">
+            {(draft.courseSlugs ?? []).map((cs, i, list) => (
+              <li key={cs} className="flex items-center gap-2 rounded-lg border border-border px-3">
+                <span className="flex-1 py-2 text-sm font-semibold">
+                  {i + 1}. {allCourses.find((c) => c.slug === cs)?.title ?? cs}
+                </span>
+                <Tools
+                  label={cs}
+                  onUp={() => {
+                    const next = [...list];
+                    move(next, i, -1);
+                    setField({ courseSlugs: next });
+                  }}
+                  onDown={() => {
+                    const next = [...list];
+                    move(next, i, 1);
+                    setField({ courseSlugs: next });
+                  }}
+                  onDelete={() => setField({ courseSlugs: list.filter((x) => x !== cs) })}
+                />
+              </li>
+            ))}
+          </ol>
+          <label className="mt-4 block text-sm font-semibold" htmlFor="add-course">
+            Agregar curso
+          </label>
+          <select
+            id="add-course"
+            className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+            value=""
+            onChange={(e) => e.target.value && setField({ courseSlugs: [...(draft.courseSlugs ?? []), e.target.value] })}
+          >
+            <option value="">Elige un curso…</option>
+            {allCourses
+              .filter((c) => !(draft.courseSlugs ?? []).includes(c.slug))
+              .map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.title}
+                  {c.published ? "" : " (sin publicar)"}
+                </option>
+              ))}
+          </select>
+        </section>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <section aria-label="Temario" className="space-y-4">

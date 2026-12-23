@@ -18,7 +18,11 @@ const links = [
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const { user } = useCurrentUser();
+  const { user: sessionUser } = useCurrentUser();
+  // La sesión solo se conoce en el navegador: hasta montar se muestra lo mismo que en el servidor.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const user = mounted ? sessionUser : null;
 
   useEffect(() => setOpen(false), [pathname]);
 

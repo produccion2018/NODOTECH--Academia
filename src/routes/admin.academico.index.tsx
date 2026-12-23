@@ -17,9 +17,11 @@ import {
   useContentOverrides,
   useDeleteContent,
   useSaveContent,
+  syncEvaluationKeys,
   type ContentRow,
 } from "@/lib/admin";
-import { resolveItem } from "@/lib/content-overrides";
+import { findOverride, resolveItem } from "@/lib/content-overrides";
+import { getLearningPath } from "@/lib/learning-path";
 
 export const Route = createFileRoute("/admin/academico/")({
   head: () => ({
@@ -69,11 +71,21 @@ function AcademicAdmin() {
   }
   items.sort((a, b) => Number(b.published) - Number(a.published) || a.type.localeCompare(b.type));
 
+  /** Copia a la base la clave de respuestas de las evaluaciones que vienen en el catálogo, para que la base pueda corregirlas. */
+  async function enableCatalogEvaluations() {
+    let total = 0;
+    for (const item of items.filter((i) => i.published && !i.isNew)) {
+      const path = getLearningPath(item.type, item.slug, findOverride(rows, item.type, item.slug)?.data.curriculum);
+      if (path) total += await syncEvaluationKeys(item.slug, path.classes);
+    }
+    return total;
+  }
+
   async function run(task: () => Promise<void>, ok: string) {
     setMessage("");
     try {
       await task();
-      setMessage(ok);
+      if (ok) setMessage(ok);
     } catch (error) {
       setMessage(`No se pudo guardar: ${describeDbError(error)}`);
     }
@@ -185,6 +197,19 @@ function AcademicAdmin() {
           {describeDbError(overrides.error)}
         </p>
       )}
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+        <p className="flex-1 text-sm text-muted-foreground">
+          Las evaluaciones se corrigen en la base de datos. Después de cargar o cambiar evaluaciones del catálogo, habilítalas aquí para que los estudiantes puedan enviarlas.
+        </p>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          disabled={Boolean(overrides.error)}
+          onClick={() => run(async () => setMessage(`Evaluaciones habilitadas: ${await enableCatalogEvaluations()}.`), "")}
+        >
+          Habilitar evaluaciones del catálogo
+        </Button>
+      </div>
       <form
         onSubmit={create}
         className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[10rem_1fr_auto] sm:items-end"

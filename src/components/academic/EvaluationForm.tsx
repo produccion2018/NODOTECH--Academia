@@ -3,14 +3,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import type { Evaluation } from "@/data/curriculum-types";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { db, describeDbError } from "@/lib/admin";
+import { db, describeDbError, errorMessage } from "@/lib/admin";
 
 type Attempt = { grade: number; created_at: string };
 
 /**
- * Cuestionario de comprensión. Corrige en el momento y muestra la retroalimentación.
- * Con `persist`, cada intento se guarda en la tabla evaluation_attempts y los intentos previos cuentan
- * para el límite. Sin la tabla, corrige igual y avisa que el intento no quedó guardado.
+ * Cuestionario de comprensión.
+ * Con `persist`, las respuestas van a la función submit_evaluation_attempt: la base calcula la nota,
+ * controla el límite de intentos y guarda el intento. El estudiante no puede enviar la nota.
+ * Sin `persist` (recorrido de muestra) o si la base no responde, corrige en pantalla y avisa que no se guardó.
  */
 export function EvaluationForm({
   evaluation,
@@ -41,6 +42,7 @@ export function EvaluationForm({
     },
   });
   const [saveNote, setSaveNote] = useState("");
+  const [sending, setSending] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ grade: number; passed: boolean } | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -55,34 +57,50 @@ export function EvaluationForm({
   const alreadyPassed = best !== null && best >= evaluation.passingGrade;
   const outOfAttempts = used >= evaluation.attemptsAllowed;
 
-  async function grade(event: React.FormEvent) {
-    event.preventDefault();
+  function localGrade() {
     let points = 0;
     for (const q of gradable) {
       const a = answers[q.id];
       if (q.kind === "opcion-multiple" && a === String(q.correctIndex)) points += q.points;
       if (q.kind === "verdadero-falso" && a === String(q.correct)) points += q.points;
     }
-    const value = maxPoints ? Math.round((points / maxPoints) * 50) / 10 : 0;
+    return maxPoints ? Math.round((points / maxPoints) * 50) / 10 : 0;
+  }
+
+  async function grade(event: React.FormEvent) {
+    event.preventDefault();
+    setSaveNote("");
+    if (persist && user) {
+      setSending(true);
+      const { data, error } = await db.rpc("submit_evaluation_attempt", {
+        _item_slug: persist.itemSlug,
+        _class_id: persist.classId,
+        _answers: answers,
+      });
+      setSending(false);
+      const row = Array.isArray(data) ? (data[0] as { grade: number; passed: boolean; attempts_used: number } | undefined) : undefined;
+      if (!error && row) {
+        const value = Number(row.grade);
+        setAttempts(row.attempts_used);
+        setResult({ grade: value, passed: row.passed });
+        setSaveNote("Nota calculada y guardada por NODOTECH.");
+        if (row.passed) onPassed?.();
+        await queryClient.invalidateQueries({ queryKey: historyKey });
+        return;
+      }
+      const message = errorMessage(error);
+      // La base rechazó el intento por una regla (límite, inscripción): se informa y no se corrige en pantalla.
+      if (/intentos permitidos|inscripción aprobada/i.test(message)) {
+        setSaveNote(message);
+        return;
+      }
+      setSaveNote(`La nota no quedó guardada: ${/habilitada/i.test(message) ? "esta evaluación todavía no está habilitada en la base." : describeDbError(error)} Te mostramos la corrección en pantalla.`);
+    }
+    const value = localGrade();
     const passed = value >= evaluation.passingGrade;
     setAttempts(used + 1);
     setResult({ grade: value, passed });
     if (passed) onPassed?.();
-    if (persist && user) {
-      const { error } = await db.from("evaluation_attempts").insert({
-        user_id: user.id,
-        item_slug: persist.itemSlug,
-        class_id: persist.classId,
-        grade: value,
-        answers,
-      });
-      setSaveNote(
-        error
-          ? `El intento no quedó guardado: ${describeDbError(error)}`
-          : "Intento guardado en tu historial.",
-      );
-      if (!error) await queryClient.invalidateQueries({ queryKey: historyKey });
-    }
   }
 
   return (
@@ -133,9 +151,9 @@ export function EvaluationForm({
         <Button
           type="submit"
           className="min-h-11"
-          disabled={outOfAttempts || result?.passed === true || alreadyPassed}
+          disabled={sending || outOfAttempts || result?.passed === true || alreadyPassed}
         >
-          Corregir
+          {sending ? "Corrigiendo…" : "Corregir"}
         </Button>
         <span className="text-sm text-muted-foreground">
           Intentos: {used} de {evaluation.attemptsAllowed} · Mínimo para aprobar:{" "}
