@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { db as supabase, ensureAccount, readWithSessionRetry } from "@/integrations/db/client";
-import { ArrowRight, BookOpen, Building2, Presentation } from "lucide-react";
+import { ArrowRight, BookOpen, Building2 } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Ingreso a NODOTECH para estudiantes, docentes y propietarios.",
+          "Ingresa a tu aula virtual de NODOTECH o crea tu cuenta para solicitar tu cupo.",
       },
       { property: "og:title", content: "Ingresar | NODOTECH" },
       { property: "og:description", content: "Accede a tu aula virtual de NODOTECH." },
@@ -35,12 +35,6 @@ const spaces = [
     icon: BookOpen,
     title: "Aula del estudiante",
     text: "Tus clases, presentaciones, actividades, evaluaciones, progreso y certificado.",
-  },
-  {
-    to: "/admin",
-    icon: Presentation,
-    title: "Panel de docentes y propietarios",
-    text: "Docentes: su área. Propietarios: toda la academia. Pide el código de verificación.",
   },
   {
     to: "/verificar",
@@ -114,9 +108,8 @@ function AuthPage() {
             <span className="eyebrow">Acceso a la plataforma</span>
             <h1 className="mt-4 text-3xl font-extrabold text-primary">Ingresa a NODOTECH</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Aquí entran estudiantes, docentes y propietarios, cada uno con su correo y su contraseña. Propietarios y
-              docentes pasan directo al panel. Si eres estudiante, crea tu cuenta para solicitar tu cupo: las clases
-              se habilitan cuando tu inscripción es aprobada.
+              Entra con tu correo y tu contraseña. Si todavía no tienes cuenta, créala para solicitar tu cupo: las
+              clases se habilitan cuando tu inscripción es aprobada.
             </p>
             <Tabs defaultValue="ingresar" className="mt-6" onValueChange={() => setNotice("")}>
               <TabsList className="grid w-full grid-cols-2 bg-mist">
@@ -202,10 +195,10 @@ function AuthPage() {
           <div>
             <span className="eyebrow">Después de ingresar</span>
             <h2 className="mt-4 text-2xl font-extrabold text-primary sm:text-3xl">
-              Cada persona ve lo que le corresponde
+              Tu aula y tus certificados
             </h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Con la misma cuenta entras al espacio que te asignaron.
+              Con tu cuenta entras a las clases del programa en el que te inscribiste.
             </p>
             <ul className="mt-6 divide-y rounded-2xl border bg-card">
               {spaces.map((space) => (

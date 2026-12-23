@@ -4,7 +4,6 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { useStaff } from "@/lib/staff";
 import { SignOutButton } from "./SignOutButton";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +24,7 @@ export function PublicHeader() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const user = mounted ? sessionUser : null;
-  // Propietarios y docentes ven el acceso al panel; la base vuelve a validar al entrar.
-  const { isStaff } = useStaff();
-  const showPanel = Boolean(user) && isStaff;
+  // El sitio público no muestra ningún acceso al panel: propietarios y docentes entran escribiendo /admin.
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -59,11 +56,6 @@ export function PublicHeader() {
           {user ? (
             <>
               <SignOutButton />
-              {showPanel && (
-                <Button asChild variant="outline" className="min-h-11">
-                  <Link to="/admin">Panel</Link>
-                </Button>
-              )}
               <Button asChild className="min-h-11">
                 <Link to="/campus">
                   Mi aula
@@ -112,11 +104,6 @@ export function PublicHeader() {
               <Button asChild className="min-h-12 w-full">
                 <Link to={user ? "/campus" : "/inscribirme"}>{user ? "Mi aula" : "Inscribirme"}</Link>
               </Button>
-              {showPanel && (
-                <Button asChild variant="outline" className="min-h-12 w-full">
-                  <Link to="/admin">Panel</Link>
-                </Button>
-              )}
               {user ? (
                 <SignOutButton className="min-h-12 w-full border border-border" label="Cerrar sesión" />
               ) : (

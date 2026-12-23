@@ -3,9 +3,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmptyState } from "@/components/ds";
-import { Button } from "@/components/ui/button";
 import { useStaff } from "@/lib/staff";
 import { OwnerMfa } from "./OwnerMfa";
+import { StaffLogin } from "./StaffLogin";
 import { SignOutButton } from "@/components/layout/SignOutButton";
 import { cn } from "@/lib/utils";
 
@@ -87,22 +87,15 @@ export function AdminShell({ title, children }: { title: string; children: React
             Comprobando permisos…
           </p>
         ) : !user || !isStaff ? (
-          <EmptyState
-            icon={ShieldAlert}
-            title="Acceso solo para propietarios y docentes"
-            text={
-              user
-                ? "Tu cuenta no tiene rol de propietario ni de docente. Pide a un propietario que te asigne."
-                : "Ingresa con una cuenta de propietario para administrar NODOTECH."
-            }
-            action={
-              !user ? (
-                <Button asChild className="min-h-11">
-                  <Link to="/auth">Ingresar</Link>
-                </Button>
-              ) : undefined
-            }
-          />
+          !user ? (
+            <StaffLogin />
+          ) : (
+            <EmptyState
+              icon={ShieldAlert}
+              title="Acceso solo para propietarios y docentes"
+              text="Tu cuenta no tiene rol de propietario ni de docente. Pide a un propietario que te asigne."
+            />
+          )
         ) : ownerOnlyHere ? (
           <EmptyState
             icon={ShieldAlert}

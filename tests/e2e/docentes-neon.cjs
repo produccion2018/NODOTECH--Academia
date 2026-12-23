@@ -128,9 +128,11 @@ async function passMfa(page, who) {
     await login(own.page, state.owner.email, state.owner.password);
     await own.page.goto(`${BASE}/admin`);
     check("Propietario pasa el doble factor", await passMfa(own.page, state.owner));
-    check("El encabezado del sitio muestra el botón Panel al propietario", await (async () => {
+    // Pedido de Mauro (23/12): el sitio público no muestra ningún acceso al panel.
+    check("El sitio público no muestra acceso al panel al propietario", await (async () => {
       await own.page.goto(`${BASE}/`);
-      return own.page.getByRole("link", { name: "Panel", exact: true }).first().waitFor({ timeout: 20000 }).then(() => true, () => false);
+      await own.page.waitForTimeout(3000);
+      return (await own.page.locator('a[href^="/admin"]').count()) === 0;
     })());
     await own.page.goto(`${BASE}/admin/docentes`);
     check("Sección Docentes carga", await visible(own.page, "Docentes con acceso"));
@@ -149,7 +151,7 @@ async function passMfa(page, who) {
     const tea = await newPage(browser);
     await login(tea.page, state.teacher.email, state.teacher.password);
     await tea.page.goto(`${BASE}/`);
-    check("El encabezado muestra el botón Panel al docente", await tea.page.getByRole("link", { name: "Panel", exact: true }).first().waitFor({ timeout: 20000 }).then(() => true, () => false));
+    check("El sitio público no muestra acceso al panel al docente", (await tea.page.locator('a[href^="/admin"]').count()) === 0);
     await tea.page.goto(`${BASE}/admin`);
     check("El docente configura y pasa su propio doble factor", await passMfa(tea.page, state.teacher));
     check("Dice Panel docente", await visible(tea.page, "Panel docente"));
@@ -191,12 +193,13 @@ async function passMfa(page, who) {
     await tea2.page.goto(`${BASE}/admin`);
     check("Sin acceso, el docente ya no entra al panel", await visible(tea2.page, "Acceso solo para propietarios y docentes"));
 
-    // 5. Celular: el menú muestra Panel al propietario.
+    // 5. Celular: el menú público no muestra acceso al panel.
     const mob = await newPage(browser, 390);
     await login(mob.page, state.owner.email, state.owner.password);
     await mob.page.goto(`${BASE}/`);
     await mob.page.getByRole("button", { name: "Abrir menú" }).click();
-    check("En celular el menú muestra Panel al propietario", await mob.page.locator("#menu-movil").getByRole("link", { name: "Panel", exact: true }).waitFor({ timeout: 20000 }).then(() => true, () => false));
+    await mob.page.waitForTimeout(1500);
+    check("En celular el menú público no muestra acceso al panel", (await mob.page.locator('#menu-movil a[href^="/admin"]').count()) === 0);
     await mob.page.screenshot({ path: `${SHOTS}/4-menu-celular.png` });
 
     fs.writeFileSync(STATE, JSON.stringify(state));
