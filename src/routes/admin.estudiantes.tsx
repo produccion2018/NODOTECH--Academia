@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { db as supabase } from "@/integrations/db/client";
 import { db, describeDbError } from "@/lib/admin";
 import { isApproved } from "@/lib/learning-path";
+import { useStaff } from "@/lib/staff";
 
 export const Route = createFileRoute("/admin/estudiantes")({
   head: () => ({ meta: [{ title: "Estudiantes | NODOTECH" }, { name: "robots", content: "noindex" }] }),
@@ -23,9 +24,31 @@ type Row = Profile & { enrollments: Enrollment[]; classesDone: number; attempts:
 /** Estudiantes con sus inscripciones, avance y evaluaciones. Lectura permitida a propietarios por RLS. */
 function StudentsAdmin() {
   const [query, setQuery] = useState("");
+  const staff = useStaff();
   const data = useQuery({
-    queryKey: ["admin-students"],
+    queryKey: ["admin-students", staff.isOwner],
+    enabled: !staff.loading,
     queryFn: async () => {
+      if (!staff.isOwner) {
+        // Docente: solo estudiantes de su área, sin documento ni datos de contacto (la base filtra).
+        const [students, progress, attempts] = await Promise.all([
+          db.rpc("teacher_students"),
+          supabase.from("lesson_progress").select("user_id,course_slug"),
+          db.from("evaluation_attempts").select("user_id,item_slug,grade"),
+        ]);
+        if (students.error) throw students.error;
+        if (progress.error) throw progress.error;
+        const list = (students.data ?? []) as { user_id: string; full_name: string | null; item_slug: string; item_title: string; status: string }[];
+        const profiles = [...new Map(list.map((r) => [r.user_id, r])).values()].map(
+          (r): Profile => ({ id: r.user_id, full_name: r.full_name, document_number: null, municipality: null, phone: null }),
+        );
+        return {
+          profiles,
+          enrollments: list.map((r): Enrollment => ({ user_id: r.user_id, item_slug: r.item_slug, item_title: r.item_title, status: r.status })),
+          progress: progress.data as Progress[],
+          attempts: attempts.error ? null : (attempts.data as Attempt[]),
+        };
+      }
       const [profiles, enrollments, progress] = await Promise.all([
         supabase.from("profiles").select("id,full_name,document_number,municipality,phone"),
         supabase.from("enrollments").select("user_id,item_slug,item_title,status"),

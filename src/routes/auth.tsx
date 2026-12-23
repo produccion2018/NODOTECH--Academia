@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Building2, Presentation } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -136,10 +137,9 @@ function AuthPage() {
                         ¿Olvidaste tu contraseña?
                       </Link>
                     </div>
-                    <Input
+                    <PasswordInput
                       id="login-password"
                       name="password"
-                      type="password"
                       required
                       autoComplete="current-password"
                     />
@@ -162,7 +162,7 @@ function AuthPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Crea una contraseña</Label>
-                    <Input id="signup-password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+                    <PasswordInput id="signup-password" name="password" required minLength={8} autoComplete="new-password" />
                     <p className="text-xs text-muted-foreground">Mínimo 8 caracteres.</p>
                   </div>
                   <Button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground">

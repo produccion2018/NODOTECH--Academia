@@ -15,4 +15,5 @@ for m in ../migraciones/*.sql; do
 done
 psql -q -At -d nodotech_neon -f pruebas-002.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 psql -q -At -d nodotech_neon -f pruebas-004.sql 2>&1 | grep -E "OK|FALLA|ERROR"
+psql -q -At -d nodotech_neon -f pruebas-006.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 ./concurrencia.sh

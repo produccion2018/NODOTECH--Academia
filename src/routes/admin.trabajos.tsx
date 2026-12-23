@@ -67,11 +67,12 @@ function FinalProjectsAdmin() {
   const enrollments = useQuery({
     queryKey: ["admin-enrollment-names"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("enrollments")
-        .select("id,full_name,item_title,reference_code");
+      // Nombres de los estudiantes del área (propietarios: todos), sin datos personales de más.
+      const { data, error } = await supabase.rpc("teacher_students");
       if (error) throw error;
-      return data as EnrollmentInfo[];
+      return ((data ?? []) as { enrollment_id: string; full_name: string; item_title: string; reference_code: string | null }[]).map(
+        (r) => ({ id: r.enrollment_id, full_name: r.full_name, item_title: r.item_title, reference_code: r.reference_code }),
+      ) as EnrollmentInfo[];
     },
   });
   const who = (p: Project) => enrollments.data?.find((e) => e.id === p.enrollment_id);

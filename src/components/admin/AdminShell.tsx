@@ -4,27 +4,37 @@ import { ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
-import { useIsAdmin } from "@/lib/admin";
+import { useStaff } from "@/lib/staff";
 import { OwnerMfa } from "./OwnerMfa";
 import { SignOutButton } from "@/components/layout/SignOutButton";
 import { cn } from "@/lib/utils";
 
+// teacher: secciones que también ve un docente (solo con los datos de su área).
 const nav = [
-  { to: "/admin", label: "Resumen" },
-  { to: "/admin/academico", label: "Gestión académica" },
-  { to: "/admin/inscripciones", label: "Inscripciones" },
-  { to: "/admin/estudiantes", label: "Estudiantes y progreso" },
-  { to: "/admin/repasos", label: "Repasos" },
-  { to: "/admin/trabajos", label: "Trabajos finales" },
-  { to: "/admin/certificados", label: "Certificados" },
-  { to: "/admin/correos", label: "Correos" },
-  { to: "/admin/configuracion", label: "Configuración" },
+  { to: "/admin", label: "Resumen", teacher: true },
+  { to: "/admin/academico", label: "Gestión académica", teacher: false },
+  { to: "/admin/inscripciones", label: "Inscripciones", teacher: false },
+  { to: "/admin/estudiantes", label: "Estudiantes y progreso", teacher: true },
+  { to: "/admin/repasos", label: "Repasos", teacher: true },
+  { to: "/admin/trabajos", label: "Trabajos finales", teacher: true },
+  { to: "/admin/certificados", label: "Certificados", teacher: false },
+  { to: "/admin/docentes", label: "Docentes", teacher: false },
+  { to: "/admin/correos", label: "Correos", teacher: false },
+  { to: "/admin/configuracion", label: "Configuración", teacher: false },
 ] as const;
 
-/** Panel de propietarios. La ruta solo se muestra a quien tiene rol admin; la base valida cada escritura con RLS. */
+/**
+ * Panel de propietarios y docentes. Propietarios ven todo; un docente ve solo las secciones de su área.
+ * Ocultar secciones no es la seguridad: la base valida cada lectura y escritura.
+ */
 export function AdminShell({ title, children }: { title: string; children: ReactNode }) {
-  const { user, loading, isAdmin } = useIsAdmin();
+  const { user, loading, isOwner, isStaff } = useStaff();
   const { pathname } = useLocation();
+  const visibleNav = nav.filter((item) => isOwner || item.teacher);
+  const current = nav.find((item) =>
+    item.to === "/admin" ? pathname === "/admin" || pathname === "/admin/" : pathname.startsWith(item.to),
+  );
+  const ownerOnlyHere = !isOwner && current !== undefined && !current.teacher;
   // La sesión solo se conoce en el navegador: el botón de salir aparece después de montar.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -36,7 +46,9 @@ export function AdminShell({ title, children }: { title: string; children: React
             <Logo />
           </Link>
           <div className="flex items-center gap-2">
-            <span className="label-mono hidden uppercase text-muted-foreground sm:inline">Panel de propietarios</span>
+            <span className="label-mono hidden uppercase text-muted-foreground sm:inline">
+              {isStaff && !isOwner ? "Panel docente" : "Panel de propietarios"}
+            </span>
             {mounted && user && <SignOutButton />}
           </div>
         </div>
@@ -44,7 +56,7 @@ export function AdminShell({ title, children }: { title: string; children: React
           className="container-site flex gap-1 overflow-x-auto pb-2"
           aria-label="Secciones del panel"
         >
-          {nav.map((item) => {
+          {visibleNav.map((item) => {
             const active =
               item.to === "/admin"
                 ? pathname === "/admin" || pathname === "/admin/"
@@ -72,13 +84,13 @@ export function AdminShell({ title, children }: { title: string; children: React
           <p role="status" className="text-sm text-muted-foreground">
             Comprobando permisos…
           </p>
-        ) : !user || !isAdmin ? (
+        ) : !user || !isStaff ? (
           <EmptyState
             icon={ShieldAlert}
-            title="Acceso solo para propietarios"
+            title="Acceso solo para propietarios y docentes"
             text={
               user
-                ? "Tu cuenta no tiene rol de propietario."
+                ? "Tu cuenta no tiene rol de propietario ni de docente. Pide a un propietario que te asigne."
                 : "Ingresa con una cuenta de propietario para administrar NODOTECH."
             }
             action={
@@ -88,6 +100,12 @@ export function AdminShell({ title, children }: { title: string; children: React
                 </Button>
               ) : undefined
             }
+          />
+        ) : ownerOnlyHere ? (
+          <EmptyState
+            icon={ShieldAlert}
+            title="Sección solo para propietarios"
+            text="Como docente ves Resumen, Estudiantes, Repasos y Trabajos finales de tu área."
           />
         ) : (
           <OwnerMfa>

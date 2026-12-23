@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { courses, programs } from "@/data/catalog";
+import { useStaff } from "@/lib/staff";
 import { useClassContent } from "@/hooks/use-class-content";
 import { db as supabase } from "@/integrations/db/client";
 import { describeDbError, logAudit, useContentOverrides } from "@/lib/admin";
@@ -79,7 +80,13 @@ const items = [
 ];
 
 function ReviewsAdmin() {
-  const [selected, setSelected] = useState(items[0]?.key ?? "");
+  const staff = useStaff();
+  // Un docente solo ve los programas de su área.
+  const allowed = staff.isOwner
+    ? items
+    : items.filter((i) => staff.areas.some((a) => `${a.type}:${a.slug}` === i.key));
+  const [chosen, setSelected] = useState("");
+  const selected = allowed.some((i) => i.key === chosen) ? chosen : (allowed[0]?.key ?? "");
   const [type = "", slug = ""] = selected.split(":");
   return (
     <AdminShell title="Repasos antes de cada clase">
@@ -97,7 +104,7 @@ function ReviewsAdmin() {
           onChange={(e) => setSelected(e.target.value)}
           className="min-h-11 w-full rounded-md border bg-background px-3 text-sm"
         >
-          {items.map((i) => (
+          {allowed.map((i) => (
             <option key={i.key} value={i.key}>
               {i.label}
             </option>

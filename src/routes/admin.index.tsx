@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { courses, programs } from "@/data/catalog";
 import { db as supabase } from "@/integrations/db/client";
 import { describeDbError, useContentOverrides } from "@/lib/admin";
+import { useStaff, type StaffArea } from "@/lib/staff";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({ meta: [{ title: "Panel | NODOTECH" }, { name: "robots", content: "noindex" }] }),
@@ -32,6 +33,41 @@ type ProgramRow = Dashboard["por_programa"][number];
 
 /** Todos los indicadores salen de la base (owner_dashboard). Si la base no responde se muestra "Sin datos". */
 function AdminHome() {
+  const staff = useStaff();
+  if (!staff.loading && !staff.isOwner && staff.isTeacher) return <TeacherHome areas={staff.areas} />;
+  return <OwnerHome />;
+}
+
+/** Resumen del docente: sus carreras o cursos y accesos a lo que puede revisar. */
+function TeacherHome({ areas }: { areas: StaffArea[] }) {
+  const title = (a: StaffArea) =>
+    (a.type === "program" ? programs : courses).find((p) => p.slug === a.slug)?.title ?? a.slug;
+  return (
+    <AdminShell title="Resumen">
+      <h2 className="text-lg font-bold text-foreground">Tus áreas</h2>
+      <ul className="mt-3 space-y-2 text-sm">
+        {areas.map((a) => (
+          <li key={`${a.type}:${a.slug}`} className="rounded-lg border p-3">
+            {a.type === "program" ? "Carrera" : "Curso"} · {title(a)}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button asChild className="min-h-11">
+          <Link to="/admin/estudiantes">Estudiantes y progreso</Link>
+        </Button>
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to="/admin/trabajos">Trabajos finales</Link>
+        </Button>
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to="/admin/repasos">Repasos</Link>
+        </Button>
+      </div>
+    </AdminShell>
+  );
+}
+
+function OwnerHome() {
   const dashboard = useQuery({
     queryKey: ["owner-dashboard"],
     queryFn: async () => {

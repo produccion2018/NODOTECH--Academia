@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, MailCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 
@@ -152,9 +153,8 @@ function RecoverPage() {
               >
                 <div className="space-y-2">
                   <Label htmlFor="new-password">Nueva contraseña</Label>
-                  <Input
+                  <PasswordInput
                     id="new-password"
-                    type="password"
                     required
                     minLength={8}
                     autoComplete="new-password"
@@ -165,9 +165,8 @@ function RecoverPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="repeat-password">Repite la contraseña</Label>
-                  <Input
+                  <PasswordInput
                     id="repeat-password"
-                    type="password"
                     required
                     autoComplete="new-password"
                     value={password.second}
