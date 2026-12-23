@@ -62,6 +62,8 @@ async function login(page, email, password) {
 async function passMfa(page, state) {
   if (!(await visible(page, "Verificación en dos pasos", 20000))) return false;
   const manual = page.getByText(/Clave manual:/);
+  // La primera vez la clave aparece cuando la base termina de generarla.
+  if (!state.secret) await manual.waitFor({ timeout: 20000 }).catch(() => {});
   if (await manual.count()) state.secret = (await manual.innerText()).replace(/.*Clave manual:\s*/, "").trim();
   // Un código no se puede reutilizar: espera al siguiente intervalo de 30 s si hace falta.
   if (state.lastCode === totp(state.secret)) await page.waitForTimeout((30 - (Math.floor(Date.now() / 1000) % 30) + 1) * 1000);
@@ -88,9 +90,9 @@ async function passMfa(page, state) {
       await page.getByLabel("Nombre completo").fill(who === "owner" ? "Propietario de prueba" : "Estudiante de prueba");
       await page.locator("#signup-email").fill(state[who].email);
       await page.locator("#signup-password").fill(state[who].password);
-      await page.getByRole("button", { name: /Crear cuenta/ }).last().click();
+      await page.getByRole("button", { name: /Crear mi cuenta/ }).last().click();
       const ok = await page.waitForURL(/\/inscribirme/, { timeout: 30000 }).then(() => true, () => false);
-      check(`Crear cuenta (${who === "owner" ? "propietario" : "estudiante"}) en Neon Auth`, ok, await page.locator("main").innerText().catch(() => ""));
+      check(`Crear cuenta (${who === "owner" ? "propietario" : "estudiante"}) en Neon Auth`, ok, await page.locator("[role=status]").first().innerText().catch(() => page.url()));
       if (who === "student" && ok) {
         await page.goto(`${BASE}/inscribirme?type=course&item=${COURSE}`);
         await page.getByLabel("Nombre completo").fill("Estudiante de prueba");
