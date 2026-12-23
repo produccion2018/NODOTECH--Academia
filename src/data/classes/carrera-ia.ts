@@ -1803,7 +1803,9 @@ Entrega las tres, tiempos de cada persona y una lista de lo que cambiaste a mano
         "Por eso se usa contenido real y casos largos.",
       ),
     ],
-    resources: [["W3C: consejos de diseño accesible", "https://www.w3.org/WAI/tips/designing/es"]],
+    resources: [
+      ["W3C: consejos de diseño accesible (en inglés)", "https://www.w3.org/WAI/tips/designing/"],
+    ],
   }),
 
   "Conectar un modelo a tu aplicación": clase({
@@ -3512,7 +3514,7 @@ Entrega ambas y decide cuál publicarías, con razones. No uses rostros de perso
         "Rellena los vacíos con lo más frecuente en sus datos.",
       ),
     ],
-    resources: [["C2PA: credenciales de contenido (en inglés)", "https://contentcredentials.org/"]],
+    resources: [["C2PA: credenciales de contenido (en inglés)", "https://c2pa.org/"]],
   }),
 
   "Generar video con IA": clase({

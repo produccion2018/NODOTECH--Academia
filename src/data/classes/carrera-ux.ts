@@ -526,7 +526,7 @@ Entrega tarjetas sin datos que identifiquen, la persona y las decisiones.`,
     resources: [
       [
         "Interaction Design Foundation: personas (en inglés)",
-        "https://www.interaction-design.org/literature/topics/personas",
+        "https://ixdf.org/literature/topics/personas",
       ],
     ],
   }),

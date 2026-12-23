@@ -1336,7 +1336,7 @@ Entrega la matriz, los resultados y una falla que encontraste. No pruebes esto e
     resources: [
       [
         "OWASP Top 10:2025, A01: pérdida de control de acceso",
-        "https://owasp.org/Top10/2025/es/A01_2025-Broken_Access_Control/",
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
       ],
       [
         "OWASP: guía de autorización (en inglés)",
