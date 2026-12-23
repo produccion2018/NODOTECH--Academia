@@ -75,3 +75,10 @@ select case when (select holder_name from public.verify_certificate(lower(:'codi
 select case when (select signers::text from public.verify_certificate(:'codigo')) not like '%signature_file_id%' then 'OK C6b verificación sin archivos de firma' else 'FALLA C6b' end;
 do $$ begin perform public.owner_dashboard(); raise notice 'FALLA C7'; exception when others then raise notice 'OK C7 anónimo no ve indicadores'; end $$;
 reset role;
+-- M1: pedir la configuración del doble factor dos veces devuelve la misma clave (migración 005).
+insert into neon_auth."user" values ('66666666-0000-0000-0000-000000000006', 'Otra propietaria', 'otra@ejemplo.test');
+insert into public.user_roles (user_id, role) values ('66666666-0000-0000-0000-000000000006', 'admin');
+select pg_temp.como('66666666-0000-0000-0000-000000000006'); set role authenticated;
+select secret as s1 from public.owner_mfa_enroll() \gset
+select case when (select secret from public.owner_mfa_enroll()) = :'s1' then 'OK M1 la clave no cambia al pedirla dos veces' else 'FALLA M1' end;
+reset role;
