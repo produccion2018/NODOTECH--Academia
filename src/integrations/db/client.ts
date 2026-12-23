@@ -67,3 +67,19 @@ export async function rpcWithRetry(fn: string, args: Record<string, unknown>) {
   }
   return result;
 }
+
+/**
+ * Repite una lectura una vez si su resultado parece hecho sin la sesión del usuario (por ejemplo, una lista
+ * vacía o "no es propietario"): justo después de ingresar o al renovar el token, la Data API puede recibir el
+ * token anónimo y las políticas devuelven vacío en lugar de un error.
+ */
+export async function readWithSessionRetry<T>(
+  read: () => Promise<T>,
+  looksAnonymous: (value: T) => boolean,
+): Promise<T> {
+  const first = await read();
+  if (!usesNeon || !looksAnonymous(first)) return first;
+  await db.auth.getSession();
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  return read();
+}

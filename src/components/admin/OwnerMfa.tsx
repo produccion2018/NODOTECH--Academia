@@ -5,7 +5,12 @@ import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import QRCode from "qrcode";
-import { db as supabase, rpcWithRetry, usesNeon } from "@/integrations/db/client";
+import {
+  db as supabase,
+  readWithSessionRetry,
+  rpcWithRetry,
+  usesNeon,
+} from "@/integrations/db/client";
 
 type Enrollment = { factorId: string; qr: string; secret: string };
 
@@ -122,13 +127,17 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
   const status = useQuery({
     queryKey: ["mfa-aal"],
     retry: 1,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("owner_mfa_status");
-      if (error) throw error;
-      const row = (Array.isArray(data) ? data[0] : data) as
-        { is_owner: boolean; enrolled: boolean; verified: boolean } | undefined;
-      return row ?? { is_owner: false, enrolled: false, verified: false };
-    },
+    queryFn: () =>
+      readWithSessionRetry(
+        async () => {
+          const { data, error } = await supabase.rpc("owner_mfa_status");
+          if (error) throw error;
+          const row = (Array.isArray(data) ? data[0] : data) as
+            { is_owner: boolean; enrolled: boolean; verified: boolean } | undefined;
+          return row ?? { is_owner: false, enrolled: false, verified: false };
+        },
+        (row) => !row.is_owner,
+      ),
   });
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [code, setCode] = useState("");
@@ -173,8 +182,10 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
       return;
     }
     setCode("");
-    // Las consultas del panel que fallaron antes del código (403) se reinician para que carguen ya.
-    await queryClient.resetQueries();
+    // La base acaba de confirmar el código: se muestra el panel sin esperar otra lectura del estado
+    // (las escrituras igual las exige la base), y se reinician las consultas que fallaron antes (403).
+    queryClient.setQueryData(["mfa-aal"], { is_owner: true, enrolled: true, verified: true });
+    await queryClient.resetQueries({ predicate: (q) => q.queryKey[0] !== "mfa-aal" });
   }
 
   if (status.isLoading)

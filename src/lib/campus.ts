@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { db as supabase } from "@/integrations/db/client";
+import { db as supabase, readWithSessionRetry } from "@/integrations/db/client";
 
 export type EnrollmentRow = {
   id: string;
@@ -19,13 +19,16 @@ export function useCampus() {
     queryKey: ["campus-enrollments", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("enrollments")
-        .select("id,item_type,item_slug,item_title,status,created_at")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as EnrollmentRow[];
+      const read = async () => {
+        const { data, error } = await supabase
+          .from("enrollments")
+          .select("id,item_type,item_slug,item_title,status,created_at")
+          .eq("user_id", user!.id)
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        return data as EnrollmentRow[];
+      };
+      return readWithSessionRetry(read, (rows) => rows.length === 0);
     },
   });
   const progress = useQuery({
@@ -55,7 +58,10 @@ export function useMarkComplete() {
   return async (itemSlug: string, classId: string) => {
     if (!user) throw new Error("Sesión vencida");
     // La base verifica los requisitos (repaso previo y evaluación aprobada) antes de guardar el avance.
-    const { error } = await supabase.rpc("complete_class", { _item_slug: itemSlug, _class_id: classId });
+    const { error } = await supabase.rpc("complete_class", {
+      _item_slug: itemSlug,
+      _class_id: classId,
+    });
     if (error) throw new Error(error.message);
     await queryClient.invalidateQueries({ queryKey: ["campus-progress", user.id] });
   };
