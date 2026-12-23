@@ -1076,7 +1076,7 @@ Calcula sobre 200 correos entregados con 24 clics y 11 reservas: ¿qué porcenta
         "Además del problema legal, quienes no te conocen marcarán tus mensajes como no deseados.",
       ),
       opcion(
-        "¿Cuál es el mejor asunto?",
+        "¿Con qué asunto abrirías el correo de la panadería?",
         "El pan de queso vuelve el viernes",
         ["Boletín 14", "Re: tu factura, sin que haya factura", "¡¡¡ÁBRELO YA!!!"],
         "Es concreto, cierto y da una razón para abrir.",
