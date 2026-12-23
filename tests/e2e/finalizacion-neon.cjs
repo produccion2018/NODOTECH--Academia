@@ -125,7 +125,7 @@ async function noOverflow(page) {
     // Recuperación de contraseña: pide el código real para una cuenta existente.
     const rec = await newPage(browser);
     await rec.page.goto(`${BASE}/recuperar`);
-    await rec.page.getByLabel("Correo electrónico").fill(state.student.email);
+    await rec.page.locator("#recover-email").fill(state.student.email);
     await rec.page.getByRole("button", { name: "Enviar código" }).click();
     const sent = await visible(rec.page, "Escribe el código", 30000) || (await rec.page.locator("#recover-code").count()) > 0;
     check("Recuperar contraseña: se pide el código al servicio de ingreso y pasa al paso del código", sent, await rec.page.locator("[role=alert]").first().innerText().catch(() => ""));
