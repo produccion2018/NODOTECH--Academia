@@ -494,41 +494,50 @@ function ItemEditor() {
                   </p>
                   <ul className="mt-1 space-y-1">
                     {(stage.courses ?? []).map((course, ci) => (
-                      <li key={course.id} className="flex items-center gap-1">
-                        <Input
-                          aria-label="Nombre del curso de la etapa"
-                          className="h-11 text-sm"
-                          value={course.title}
-                          onChange={(e) =>
-                            update((c) => {
-                              c.stages[s]!.courses![ci]!.title = e.target.value;
-                            })
+                      <li key={course.id} className="space-y-1">
+                        <div className="flex items-center gap-1">
+                          <Input
+                            aria-label="Nombre del curso de la etapa"
+                            className="h-11 text-sm"
+                            value={course.title}
+                            onChange={(e) =>
+                              update((c) => {
+                                c.stages[s]!.courses![ci]!.title = e.target.value;
+                              })
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-11 shrink-0"
+                            aria-label={`Quitar el curso ${course.title}`}
+                            onClick={() => {
+                              if (
+                                !window.confirm(
+                                  `¿Quitar el curso «${course.title}»? Sus módulos quedan en la etapa sin curso.`,
+                                )
+                              )
+                                return;
+                              update((c) => {
+                                const st = c.stages[s]!;
+                                st.courses = (st.courses ?? []).filter((x) => x.id !== course.id);
+                                st.modules.forEach((mm) => {
+                                  if (mm.course === course.id) delete mm.course;
+                                });
+                              });
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                        <DescriptionField
+                          label="Descripción del curso"
+                          value={course.description ?? ""}
+                          onChange={(v) =>
+                            update((c) => setDescription(c.stages[s]!.courses![ci]!, v))
                           }
                         />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-11 shrink-0"
-                          aria-label={`Quitar el curso ${course.title}`}
-                          onClick={() => {
-                            if (
-                              !window.confirm(
-                                `¿Quitar el curso «${course.title}»? Sus módulos quedan en la etapa sin curso.`,
-                              )
-                            )
-                              return;
-                            update((c) => {
-                              const st = c.stages[s]!;
-                              st.courses = (st.courses ?? []).filter((x) => x.id !== course.id);
-                              st.modules.forEach((mm) => {
-                                if (mm.course === course.id) delete mm.course;
-                              });
-                            });
-                          }}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
                       </li>
                     ))}
                   </ul>
