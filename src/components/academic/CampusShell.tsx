@@ -41,8 +41,7 @@ export function CampusShell({
             role="alert"
             className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
           >
-            No pudimos leer tus datos:{" "}
-            {errorMessage(error) || "error desconocido"}.
+            No pudimos leer tus datos: {errorMessage(error) || "error desconocido"}.
           </p>
         ) : (
           children

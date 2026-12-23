@@ -103,6 +103,9 @@ export function useSaveContent() {
       .from("academic_content")
       .upsert({ ...row, updated_at: new Date().toISOString(), updated_by: user.id });
     if (error) throw error;
+    // Las respuestas correctas van a evaluation_keys (privada) para que la base corrija las evaluaciones.
+    const classes = getLearningPath(row.item_type, row.item_slug, row.data.curriculum)?.classes;
+    if (classes) await syncEvaluationKeys(row.item_slug, classes);
     await db.from("admin_audit_log").insert({
       actor_id: user.id,
       action,
