@@ -158,7 +158,8 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
         return;
       }
       const qr = await QRCode.toDataURL(row.otpauth_uri, { margin: 1, width: 384 });
-      if (!cancelled) setEnrollment({ factorId: "neon", qr, secret: row.secret, uri: row.otpauth_uri });
+      if (!cancelled)
+        setEnrollment({ factorId: "neon", qr, secret: row.secret, uri: row.otpauth_uri });
     })();
     return () => {
       cancelled = true;
@@ -242,7 +243,8 @@ function MfaCard({
             Es una protección extra: además de tu contraseña, se pide un código que solo tu celular
             conoce. Se configura una sola vez.
           </p>
-          {enrollment ? <EnrollSteps enrollment={enrollment} /> : null}
+          {enrollment ? (
+            <EnrollSteps enrollment={enrollment} />
           ) : (
             !error && <p className="mt-4 text-sm text-muted-foreground">Preparando código…</p>
           )}
@@ -298,11 +300,13 @@ function EnrollSteps({ enrollment }: { enrollment: Enrollment }) {
     <div className="mt-4 space-y-4">
       <ol className="list-decimal space-y-2 pl-5 text-sm text-foreground">
         <li>
-          Instala en tu celular <strong>Google Authenticator</strong> (gratis, en la tienda de apps).
+          Instala en tu celular <strong>Google Authenticator</strong> (gratis, en la tienda de
+          apps).
         </li>
         <li>
           Toca <strong>Copiar clave</strong>. En la app toca <strong>+</strong>, elige{" "}
-          <strong>Ingresar clave de configuración</strong>, escribe NODOTECH como nombre y pega la clave.
+          <strong>Ingresar clave de configuración</strong>, escribe NODOTECH como nombre y pega la
+          clave.
         </li>
         <li>La app muestra 6 números. Escríbelos abajo y toca Verificar.</li>
       </ol>
@@ -326,7 +330,9 @@ function EnrollSteps({ enrollment }: { enrollment: Enrollment }) {
         className="mx-auto hidden size-48 rounded-lg bg-white p-2 sm:block"
       />
       <details className="rounded-lg border p-3 text-sm sm:hidden">
-        <summary className="cursor-pointer font-medium">Tengo otro celular o tablet: ver código QR</summary>
+        <summary className="cursor-pointer font-medium">
+          Tengo otro celular o tablet: ver código QR
+        </summary>
         <img
           src={enrollment.qr}
           alt="Código QR para la aplicación de autenticación"
