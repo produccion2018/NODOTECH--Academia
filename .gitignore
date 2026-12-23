@@ -33,3 +33,8 @@ dist-ssr
 
 # Vercel
 .vercel
+
+# Variables de entorno locales: nunca se suben al repositorio (ver .env.example)
+.env
+.env.*
+!.env.example
