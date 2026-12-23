@@ -1609,7 +1609,7 @@ Entrega el antes, el después y las respuestas. Verifica que no uses ningún pat
       ),
     ],
     resources: [
-      ["SIC: protección del consumidor", "https://www.sic.gov.co/tema/proteccion-del-consumidor"],
+      ["SIC: protección del consumidor", "https://www.sic.gov.co/proteccion-del-consumidor"],
     ],
   }),
 

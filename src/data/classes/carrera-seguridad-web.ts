@@ -1174,7 +1174,7 @@ Entrega un informe de dos páginas que incluya lo que **no** pudiste comprobar. 
     resources: [
       [
         "OWASP: riesgos en API (en inglés)",
-        "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+        "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
       ],
       ["Express: buenas prácticas de seguridad", "https://expressjs.com/es/security"],
     ],

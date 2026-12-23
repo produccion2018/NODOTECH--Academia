@@ -1404,7 +1404,9 @@ Entrega versiones y cambios. Consulta en la SIC qué derecho aplica a uno de los
         "Quienes leyeron el reclamo ven que se atendió.",
       ),
     ],
-    resources: [["SIC: Estatuto del Consumidor", "https://www.sic.gov.co/estatuto-del-consumidor"]],
+    resources: [
+      ["SIC: Estatuto del Consumidor", "https://www.sic.gov.co/proteccion-del-consumidor"],
+    ],
   }),
 
   "Crisis y reputación": clase({
