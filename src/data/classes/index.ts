@@ -9,6 +9,13 @@ export type CourseContent = Record<string, ClassContent>;
 const loaders: Record<string, () => Promise<{ default: CourseContent }>> = {
   "html-desde-cero": () => import("./html-desde-cero"),
   "javascript-desde-cero": () => import("./javascript-desde-cero"),
+  "react-fundamentos": () => import("./react-fundamentos"),
+  "sql-desde-cero": () => import("./sql-desde-cero"),
+  "chatgpt-desde-cero": () => import("./chatgpt-desde-cero"),
+  "automatizacion-sin-codigo": () => import("./automatizacion-sin-codigo"),
+  "excel-basico": () => import("./excel-basico"),
+  "visualizacion-de-datos": () => import("./visualizacion-de-datos"),
+  "ciberseguridad-desde-cero": () => import("./ciberseguridad-desde-cero"),
 };
 
 const cache = new Map<string, CourseContent>();
