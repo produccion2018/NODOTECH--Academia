@@ -28,24 +28,25 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+// Espacios reales de la plataforma (cada uno valida el acceso en la base).
 const spaces = [
   {
-    to: "/aula",
+    to: "/campus",
     icon: BookOpen,
-    title: "Portal del estudiante",
-    text: "Tus cursos, clases, entregas, calificaciones y certificados.",
+    title: "Aula del estudiante",
+    text: "Tus clases, presentaciones, actividades, evaluaciones, progreso y certificado.",
   },
   {
-    to: "/docente",
+    to: "/admin",
     icon: Presentation,
-    title: "Portal docente",
-    text: "Cursos asignados, entregas por corregir y seguimiento de estudiantes.",
+    title: "Panel de docentes y propietarios",
+    text: "Docentes: su área. Propietarios: toda la academia. Pide el código de verificación.",
   },
   {
-    to: "/institucional",
+    to: "/verificar",
     icon: Building2,
-    title: "Portal institucional",
-    text: "Inscripciones, estudiantes, docentes, oferta académica y reportes.",
+    title: "Verificar un certificado",
+    text: "Cualquier persona puede comprobar un certificado con su código.",
   },
 ] as const;
 
@@ -199,13 +200,12 @@ function AuthPage() {
           </div>
 
           <div>
-            <span className="eyebrow">Vista de demostración</span>
+            <span className="eyebrow">Después de ingresar</span>
             <h2 className="mt-4 text-2xl font-extrabold text-primary sm:text-3xl">
-              Recorre los espacios de NODOTECH
+              Cada persona ve lo que le corresponde
             </h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Cada espacio muestra datos ficticios para conocer cómo funcionará la plataforma.
-              Ninguna acción guarda o envía información todavía.
+              Con la misma cuenta entras al espacio que te asignaron.
             </p>
             <ul className="mt-6 divide-y rounded-2xl border bg-card">
               {spaces.map((space) => (

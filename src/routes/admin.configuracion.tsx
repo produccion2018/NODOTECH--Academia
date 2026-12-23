@@ -24,6 +24,17 @@ export const Route = createFileRoute("/admin/configuracion")({
 
 const emailRe = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+const noticeEvents = [
+  ["nueva_inscripcion", "Aviso a propietarios: nueva inscripción"],
+  ["confirmacion_inscripcion", "Al estudiante: inscripción recibida"],
+  ["estado_inscripcion", "Al estudiante: inscripción aprobada o rechazada"],
+  ["actividad_estado", "Al estudiante: actividad revisada"],
+  ["trabajo_final", "Aviso a propietarios: trabajo final entregado"],
+  ["trabajo_final_estado", "Al estudiante: trabajo final revisado"],
+  ["certificado_solicitud", "Aviso a propietarios: solicitud de certificado"],
+  ["certificado", "Al estudiante: certificado emitido"],
+] as const;
+
 /** Datos institucionales y parámetros. Todo se guarda en la base (institution_settings) y queda en la auditoría. */
 function SettingsAdmin() {
   const queryClient = useQueryClient();
@@ -43,6 +54,7 @@ function SettingsAdmin() {
   });
   const [evaluation, setEvaluation] = useState<EvaluationDefaults>(evaluationDefaults);
   const [message, setMessage] = useState("");
+  const [notices, setNotices] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const s = settings.data;
@@ -57,6 +69,8 @@ function SettingsAdmin() {
           .join("\n"),
       );
     if (s["politicas"]) setPolicy((prev) => ({ ...prev, ...(s["politicas"] as object) }));
+    if (s["notificaciones"] && typeof s["notificaciones"] === "object")
+      setNotices(s["notificaciones"] as Record<string, boolean>);
     if (s["evaluacion"])
       setEvaluation((prev) => ({ ...prev, ...(s["evaluacion"] as Partial<EvaluationDefaults>) }));
   }, [settings.data]);
@@ -214,6 +228,33 @@ function SettingsAdmin() {
             onClick={() => save("evaluacion", evaluation, "Parámetros de evaluación")}
           >
             Guardar parámetros
+          </Button>
+        </section>
+
+        <section className="rounded-2xl border bg-card p-5 lg:col-span-2">
+          <h2 className="font-bold text-foreground">Avisos por correo</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Elige qué correos automáticos se envían. Un aviso apagado queda registrado en Correos como
+            “Desactivado” y no se manda.
+          </p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {noticeEvents.map(([key, label]) => (
+              <li key={key}>
+                <label htmlFor={`aviso-${key}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm">
+                  <input
+                    id={`aviso-${key}`}
+                    type="checkbox"
+                    className="size-5 accent-[var(--color-teal,currentColor)]"
+                    checked={notices[key] !== false}
+                    onChange={(e) => setNotices({ ...notices, [key]: e.target.checked })}
+                  />
+                  {label}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <Button className="mt-4 min-h-11" onClick={() => save("notificaciones", notices, "Avisos por correo")}>
+            Guardar avisos
           </Button>
         </section>
 

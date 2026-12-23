@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { CampusShell } from "@/components/academic/CampusShell";
+import { ActivitySubmission } from "@/components/academic/ActivitySubmission";
 import { ClassView } from "@/components/academic/ClassView";
 import { ReviewGate } from "@/components/academic/ReviewGate";
 import { EmptyState } from "@/components/ds";
@@ -63,6 +64,10 @@ function ClassPage() {
           <ReviewGate key={`repaso-${cls.id}`} itemSlug={slug} classId={cls.id} />
 
           <ClassView key={cls.id} cls={cls} persist={{ itemSlug: slug, classId: cls.id }} />
+
+          {cls.activity && (
+            <ActivitySubmission key={`entrega-${cls.id}`} itemSlug={slug} classId={cls.id} activityTitle={cls.activity.title} />
+          )}
 
           <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-border pt-6">
             {completed ? (

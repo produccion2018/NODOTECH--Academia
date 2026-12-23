@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { CheckCircle2, Circle, Eye } from "lucide-react";
 import { ClassEditor } from "@/components/admin/ClassEditor";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
@@ -16,6 +16,10 @@ import { usePreviewHost } from "@/lib/preview-host";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/recorrido")({
+  // Portal de demostración con datos ficticios: retirado. Se redirige al espacio real.
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { title: "Recorrido de muestra | NODOTECH" },

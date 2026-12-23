@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHero } from "@/components/site/PageHero";
-import { posts } from "@/data/posts";
+import { formatPostDate, usePublishedPosts } from "@/lib/blog";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({ meta: [
@@ -15,5 +15,8 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogPage() {
-  return <PublicLayout><PageHero eyebrow="Blog de NODOTECH" title="Ideas para aprender mejor y avanzar con intención" description="Guías sencillas sobre tecnología, proyectos, seguridad y oportunidades de desarrollo digital." /><section className="py-16 sm:py-20"><div className="container-site grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">{posts.map((post) => <article key={post.slug} className="group"><Link to="/blog/$slug" params={{ slug: post.slug }} className="block overflow-hidden rounded-2xl"><img src={post.image} alt="" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" /></Link><div className="mt-5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal"><span>{post.category}</span><span className="text-muted-foreground">·</span><span className="text-muted-foreground">{post.readTime}</span></div><h2 className="mt-3 text-2xl font-extrabold leading-snug text-primary"><Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link></h2><p className="mt-3 text-sm leading-6 text-muted-foreground">{post.excerpt}</p><time className="mt-4 block text-xs text-muted-foreground" dateTime={post.date}>{new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.date}T00:00:00Z`))}</time></article>)}</div></section></PublicLayout>;
+  const posts = usePublishedPosts();
+  return <PublicLayout><PageHero eyebrow="Blog de NODOTECH" title="Ideas para aprender mejor y avanzar con intención" description="Guías sencillas sobre tecnología, proyectos, seguridad y oportunidades de desarrollo digital." /><section className="py-16 sm:py-20"><div className="container-site">
+    {posts.isLoading ? <p className="text-sm text-muted-foreground">Cargando artículos…</p> : posts.error ? <p className="text-sm text-destructive">No se pudieron cargar los artículos. Intenta de nuevo en un momento.</p> : (posts.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay artículos publicados.</p> : null}
+    <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">{(posts.data ?? []).map((post) => <article key={post.slug} className="group">{post.image && <Link to="/blog/$slug" params={{ slug: post.slug }} className="block overflow-hidden rounded-2xl"><img src={post.image} alt={post.imageAlt} className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" /></Link>}<div className="mt-5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal">{post.category && <><span>{post.category}</span><span className="text-muted-foreground">·</span></>}<span className="text-muted-foreground">{post.readTime}</span></div><h2 className="mt-3 text-2xl font-extrabold leading-snug text-primary"><Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link></h2><p className="mt-3 text-sm leading-6 text-muted-foreground">{post.excerpt}</p><time className="mt-4 block text-xs text-muted-foreground" dateTime={post.date}>{formatPostDate(post.date)}</time></article>)}</div></div></section></PublicLayout>;
 }
