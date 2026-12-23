@@ -19,6 +19,7 @@ const loaders: Record<string, () => Promise<{ default: CourseContent }>> = {
   "contenido-para-redes": () => import("./contenido-para-redes"),
   "ciberseguridad-desde-cero": () => import("./ciberseguridad-desde-cero"),
   "introduccion-ux-ui": () => import("./introduccion-ux-ui"),
+  "redes-fundamentos": () => import("./redes-fundamentos"),
 };
 
 const cache = new Map<string, CourseContent>();
