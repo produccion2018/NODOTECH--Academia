@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { supabase } from "@/integrations/supabase/client";
-import type { ProgramCurriculum } from "@/data/curriculum-types";
+import type { Evaluation, ProgramCurriculum } from "@/data/curriculum-types";
+import { getLearningPath } from "@/lib/learning-path";
 
 /**
  * Las tablas del panel (docs/supabase/gestion-academica.sql) todavía no están en los tipos generados,
@@ -18,6 +19,8 @@ export type ContentData = {
   hours?: number;
   image?: string;
   prerequisites?: string[];
+  /** Cursos que forman parte de una carrera (solo carreras). */
+  courseSlugs?: string[];
   curriculum?: ProgramCurriculum;
 };
 
@@ -65,6 +68,31 @@ export function useContentOverrides() {
     retry: false,
     staleTime: 60_000,
   });
+}
+
+/**
+ * Copia la clave de respuestas de cada evaluación a la tabla privada evaluation_keys.
+ * La nota la calcula la base con esa clave (función submit_evaluation_attempt).
+ */
+export async function syncEvaluationKeys(itemSlug: string, classes: { id: string; evaluation?: Evaluation | undefined }[]) {
+  const rows = classes
+    .filter((c) => c.evaluation && c.evaluation.questions.length > 0)
+    .map((c) => ({
+      item_slug: itemSlug,
+      class_id: c.id,
+      questions: c.evaluation!.questions,
+      attempts_allowed: c.evaluation!.attemptsAllowed,
+      passing_grade: c.evaluation!.passingGrade,
+      updated_at: new Date().toISOString(),
+    }));
+  if (rows.length === 0) return 0;
+  const { error } = await db.from("evaluation_keys").upsert(rows);
+  if (error) throw error;
+  return rows.length;
+}
+
+export function curriculumClasses(curriculum: ProgramCurriculum | undefined) {
+  return (curriculum?.stages ?? []).flatMap((s) => s.modules.flatMap((m) => m.units.flatMap((u) => u.classes)));
 }
 
 export function useSaveContent() {
@@ -115,14 +143,19 @@ export function useDeleteContent() {
   };
 }
 
+/** Texto del error, venga como Error o como objeto de Supabase ({ message, code }). */
+export function errorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "message" in error) return String((error as { message: unknown }).message);
+  return String(error ?? "");
+}
+
 /** Mensaje claro cuando la base todavía no tiene las tablas del panel. */
 export function describeDbError(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error ?? "");
-  if (
-    /academic_content|admin_audit_log|relation|schema cache|does not exist|42P01|PGRST2/i.test(
-      message,
-    )
-  )
-    return "La base de datos todavía no tiene las tablas del panel. Hay que aplicar una sola vez el archivo docs/supabase/gestion-academica.sql.";
+  const message = errorMessage(error);
+  if (/academic_content|admin_audit_log|evaluation_keys|evaluation_attempts|submit_evaluation_attempt|relation|schema cache|does not exist|42P01|PGRST2/i.test(message))
+    return "La base de datos todavía no tiene activadas las tablas del panel (migración docs/supabase/gestion-academica.sql).";
+  if (/row-level security|permission denied|42501/i.test(message))
+    return "La base rechazó la operación por permisos. Revisa que tu cuenta sea de propietario y que hayas verificado el doble factor.";
   return message || "Error desconocido";
 }

@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/admin", label: "Resumen" },
   { to: "/admin/academico", label: "Gestión académica" },
-  { to: "/admin/inscripciones", label: "Estudiantes e inscripciones" },
+  { to: "/admin/inscripciones", label: "Inscripciones" },
+  { to: "/admin/estudiantes", label: "Estudiantes y progreso" },
 ] as const;
 
 /** Panel de propietarios. La ruta solo se muestra a quien tiene rol admin; la base valida cada escritura con RLS. */

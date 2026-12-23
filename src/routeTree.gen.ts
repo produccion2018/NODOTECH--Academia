@@ -25,6 +25,7 @@ import { Route as RevisarMaterialRouteImport } from './routes/revisar-material'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminEstudiantesRouteImport } from './routes/admin.estudiantes'
 import { Route as AdminInscripcionesRouteImport } from './routes/admin.inscripciones'
 import { Route as AulaIndexRouteImport } from './routes/aula.index'
 import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
@@ -152,6 +153,11 @@ const VerificarRoute = VerificarRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEstudiantesRoute = AdminEstudiantesRouteImport.update({
+  id: '/admin/estudiantes',
+  path: '/admin/estudiantes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminInscripcionesRoute = AdminInscripcionesRouteImport.update({
@@ -424,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -487,6 +494,7 @@ export interface FileRoutesByTo {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -554,6 +562,7 @@ export interface FileRoutesById {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -622,6 +631,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/estudiantes'
     | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -685,6 +695,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/estudiantes'
     | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/estudiantes'
     | '/admin/inscripciones'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -818,6 +830,7 @@ export interface RootRouteChildren {
   RevisarMaterialRoute: typeof RevisarMaterialRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
+  AdminEstudiantesRoute: typeof AdminEstudiantesRoute
   AdminInscripcionesRoute: typeof AdminInscripcionesRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
@@ -945,6 +958,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/estudiantes': {
+      id: '/admin/estudiantes'
+      path: '/admin/estudiantes'
+      fullPath: '/admin/estudiantes'
+      preLoaderRoute: typeof AdminEstudiantesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/inscripciones': {
@@ -1401,6 +1421,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevisarMaterialRoute: RevisarMaterialRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,
+  AdminEstudiantesRoute: AdminEstudiantesRoute,
   AdminInscripcionesRoute: AdminInscripcionesRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,

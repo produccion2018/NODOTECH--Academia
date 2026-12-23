@@ -17,6 +17,7 @@ export function OwnerMfa({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const aal = useQuery({
     queryKey: ["mfa-aal"],
+    retry: 1,
     queryFn: async () => {
       const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (error) throw error;

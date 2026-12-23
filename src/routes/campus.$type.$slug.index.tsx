@@ -20,10 +20,11 @@ function CampusItem() {
   const { user, loading, error, enrollments, progress } = useCampus();
   const overrides = useContentOverrides();
   useClassContent(slug);
+  const override = findOverride(overrides.data, type, slug);
   const path = getLearningPath(
     type,
     slug,
-    findOverride(overrides.data, type, slug)?.data.curriculum,
+    override?.data.curriculum,
   );
   const enrollment = enrollments.find((e) => e.item_type === type && e.item_slug === slug);
   const allowed = Boolean(enrollment && isApproved(enrollment.status));
@@ -79,7 +80,7 @@ function CampusItem() {
         />
       ) : (
         <>
-          <h1 className="mt-4 text-3xl font-extrabold text-foreground sm:text-4xl">{path.title}</h1>
+          <h1 className="mt-4 text-3xl font-extrabold text-foreground sm:text-4xl">{override?.data.title ?? path.title}</h1>
           <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
             <Stat label="Clases completadas" value={completed} />
             <Stat label="Clases pendientes" value={total - completed} />

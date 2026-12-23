@@ -61,7 +61,7 @@ function CampusHome() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="label-mono uppercase text-muted-foreground">{enrollment.item_type === "program" ? "Carrera" : "Curso"}</p>
-                  <h2 className="mt-1 text-lg font-bold text-foreground">{enrollment.item_title}</h2>
+                  <h2 className="mt-1 text-lg font-bold text-foreground">{findOverride(overrides.data, enrollment.item_type, enrollment.item_slug)?.data.title ?? enrollment.item_title}</h2>
                 </div>
                 <StatusBadge status={approved ? "aprobado" : enrollment.status.toLowerCase().startsWith("rech") || enrollment.status === "rejected" ? "rechazado" : "pendiente"} />
               </div>
@@ -75,7 +75,7 @@ function CampusHome() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {next && (
-                      <Button asChild className="min-h-11">
+                      <Button asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-left">
                         <Link to="/campus/$type/$slug/$classId" params={{ type: enrollment.item_type, slug: enrollment.item_slug, classId: next.id }}>
                           {completed ? "Retomar" : "Empezar"}: {next.title}
                           <ArrowRight />

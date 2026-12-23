@@ -62,6 +62,7 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
     title: override?.data.title ?? baseProgram.title,
     summary: override?.data.summary ?? baseProgram.summary,
     duration: override?.data.duration ?? baseProgram.duration,
+    courseSlugs: override?.data.courseSlugs ?? baseProgram.courseSlugs,
   };
   const programCourses = getCoursesForProgram(program);
   const curriculum = override?.data.curriculum ?? getProgramCurriculum(program.slug);

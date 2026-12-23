@@ -4,6 +4,7 @@ import { LogIn } from "lucide-react";
 import { EmptyState } from "@/components/ds";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/admin";
 
 /** Marco del aula: exige sesión y muestra estados de carga y error sin inventar datos. */
 export function CampusShell({
@@ -41,7 +42,7 @@ export function CampusShell({
             className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
           >
             No pudimos leer tus datos:{" "}
-            {error instanceof Error ? error.message : "error desconocido"}.
+            {errorMessage(error) || "error desconocido"}.
           </p>
         ) : (
           children
