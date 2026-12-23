@@ -305,7 +305,7 @@ Muestra cómo se reparten los valores de una sola medida. El promedio de tiempo 
           ],
           unit: "pedidos",
         },
-        note: "El promedio ronda 36 minutos, y casi nadie espera eso.",
+        note: "El promedio ronda 37 minutos, y casi nadie espera eso.",
       },
       {
         title: "Lo que te llevas",
