@@ -5,7 +5,7 @@ import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import QRCode from "qrcode";
-import { db as supabase, usesNeon } from "@/integrations/db/client";
+import { db as supabase, rpcWithRetry, usesNeon } from "@/integrations/db/client";
 
 type Enrollment = { factorId: string; qr: string; secret: string };
 
@@ -140,7 +140,7 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
     if (!needsEnroll || enrollment) return;
     let cancelled = false;
     (async () => {
-      const { data, error: enrollError } = await supabase.rpc("owner_mfa_enroll");
+      const { data, error: enrollError } = await rpcWithRetry("owner_mfa_enroll", {});
       if (cancelled) return;
       const row = (Array.isArray(data) ? data[0] : data) as
         { secret: string; otpauth_uri: string } | undefined;

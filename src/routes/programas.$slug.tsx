@@ -6,6 +6,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { ProgramFicha } from "@/components/academic/FichaSections";
+import { programDetails } from "@/data/fichas";
 import { getCoursesForProgram, getProgram, type Program } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import { useContentOverrides } from "@/lib/admin";
@@ -133,7 +134,8 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
             <h3 className="text-lg font-bold text-foreground">Objetivo</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{program.objective}</p>
           </div>
-          <div>
+          {/* Si la carrera tiene ficha académica, sus competencias se muestran en «Perfil». */}
+          {!programDetails[program.slug] && <div>
             <h3 className="text-lg font-bold text-foreground">Competencias</h3>
             <ul className="mt-3 space-y-3">
               {program.competencies.map((item) => (
@@ -145,7 +147,7 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
                 </li>
               ))}
             </ul>
-          </div>
+          </div>}
         </div>
       </Section>
 

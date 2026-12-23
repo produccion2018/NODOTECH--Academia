@@ -138,7 +138,13 @@ async function passMfa(page, state) {
     let { page, context, errors } = await newPage(browser);
     await login(page, state.owner.email, state.owner.password);
     await page.goto(`${BASE}/admin`);
-    check("Propietario debe pasar el doble factor (configuración con QR)", await passMfa(page, state));
+    const mfaOk = await passMfa(page, state);
+    if (!mfaOk) await page.screenshot({ path: `${SHOTS}/0-doble-factor.png` });
+    check(
+      "Propietario debe pasar el doble factor (configuración con QR)",
+      mfaOk,
+      await page.locator(".text-destructive, [role=alert]").first().innerText({ timeout: 2000 }).catch(() => "sin mensaje de error"),
+    );
     check("Panel visible después del doble factor", await visible(page, "Panel de propietarios"));
     await page.goto(`${BASE}/admin/inscripciones`);
     check("La solicitud del estudiante aparece en el panel", await visible(page, "JavaScript"));
