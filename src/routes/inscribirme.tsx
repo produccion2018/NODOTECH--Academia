@@ -234,11 +234,11 @@ function EnrollPage() {
           {ready ? (
             <div className="h-fit rounded-2xl border border-teal/30 bg-teal/5 p-8 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />
-              <h2 className="mt-4 text-xl font-bold text-primary">Formulario completo</h2>
+              <h2 className="mt-4 text-xl font-bold text-primary">Solicitud enviada</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Tus datos están listos, pero esta versión todavía no envía solicitudes. El registro
-                se habilitará cuando conectemos la plataforma. Si tienes dudas, escríbenos desde la
-                página de contacto.
+                Recibimos tu solicitud y quedó guardada en estado pendiente. El equipo de NODOTECH la
+                revisará; cuando la apruebe, verás tus clases en Mi aula. Si tienes dudas, escríbenos
+                desde la página de contacto.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Button asChild className="bg-primary text-primary-foreground">
