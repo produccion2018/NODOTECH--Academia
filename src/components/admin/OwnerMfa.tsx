@@ -12,7 +12,7 @@ import {
   usesNeon,
 } from "@/integrations/db/client";
 
-type Enrollment = { factorId: string; qr: string; secret: string };
+type Enrollment = { factorId: string; qr: string; secret: string; uri?: string };
 
 /**
  * Doble factor obligatorio para propietarios (TOTP de Supabase Auth: Google Authenticator, Authy, etc.).
@@ -158,7 +158,7 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
         return;
       }
       const qr = await QRCode.toDataURL(row.otpauth_uri, { margin: 1, width: 384 });
-      if (!cancelled) setEnrollment({ factorId: "neon", qr, secret: row.secret });
+      if (!cancelled) setEnrollment({ factorId: "neon", qr, secret: row.secret, uri: row.otpauth_uri });
     })();
     return () => {
       cancelled = true;
@@ -239,20 +239,10 @@ function MfaCard({
       {needsEnroll ? (
         <>
           <p className="mt-2 text-sm text-muted-foreground">
-            Las cuentas de propietarios necesitan doble factor. Escanea el código con Google
-            Authenticator, Authy o Microsoft Authenticator y escribe los 6 números.
+            Es una protección extra: además de tu contraseña, se pide un código que solo tu celular
+            conoce. Se configura una sola vez.
           </p>
-          {enrollment ? (
-            <>
-              <img
-                src={enrollment.qr}
-                alt="Código QR para la aplicación de autenticación"
-                className="mx-auto mt-4 size-48 rounded-lg bg-white p-2"
-              />
-              <p className="mt-2 break-all text-center font-mono text-xs text-muted-foreground">
-                Clave manual: {enrollment.secret}
-              </p>
-            </>
+          {enrollment ? <EnrollSteps enrollment={enrollment} /> : null}
           ) : (
             !error && <p className="mt-4 text-sm text-muted-foreground">Preparando código…</p>
           )}
@@ -284,6 +274,65 @@ function MfaCard({
           </p>
         )}
       </form>
+    </div>
+  );
+}
+
+/**
+ * Pasos para configurar el código desde el mismo celular (no se puede escanear la propia pantalla):
+ * copiar la clave o abrir la app con el enlace otpauth. En computador se puede escanear el QR.
+ */
+function EnrollSteps({ enrollment }: { enrollment: Enrollment }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(enrollment.secret);
+      setCopied(true);
+    } catch {
+      // Sin permiso de portapapeles: se selecciona el texto para copiarlo a mano.
+      const el = document.getElementById("clave-manual");
+      if (el) window.getSelection()?.selectAllChildren(el);
+    }
+  }
+  return (
+    <div className="mt-4 space-y-4">
+      <ol className="list-decimal space-y-2 pl-5 text-sm text-foreground">
+        <li>
+          Instala en tu celular <strong>Google Authenticator</strong> (gratis, en la tienda de apps).
+        </li>
+        <li>
+          Toca <strong>Copiar clave</strong>. En la app toca <strong>+</strong>, elige{" "}
+          <strong>Ingresar clave de configuración</strong>, escribe NODOTECH como nombre y pega la clave.
+        </li>
+        <li>La app muestra 6 números. Escríbelos abajo y toca Verificar.</li>
+      </ol>
+      <Button type="button" className="min-h-12 w-full text-base" onClick={() => void copy()}>
+        {copied ? "Clave copiada" : "Copiar clave"}
+      </Button>
+      {enrollment.uri && (
+        <Button asChild variant="outline" className="min-h-12 w-full text-base">
+          <a href={enrollment.uri}>Abrir la app de códigos</a>
+        </Button>
+      )}
+      <p id="clave-manual" className="break-all text-center font-mono text-sm text-foreground">
+        Clave manual: {enrollment.secret}
+      </p>
+      <p className="text-center text-xs text-muted-foreground">
+        Si sales a la app y vuelves, la clave es la misma.
+      </p>
+      <img
+        src={enrollment.qr}
+        alt="Código QR para la aplicación de autenticación"
+        className="mx-auto hidden size-48 rounded-lg bg-white p-2 sm:block"
+      />
+      <details className="rounded-lg border p-3 text-sm sm:hidden">
+        <summary className="cursor-pointer font-medium">Tengo otro celular o tablet: ver código QR</summary>
+        <img
+          src={enrollment.qr}
+          alt="Código QR para la aplicación de autenticación"
+          className="mx-auto mt-3 size-48 rounded-lg bg-white p-2"
+        />
+      </details>
     </div>
   );
 }
