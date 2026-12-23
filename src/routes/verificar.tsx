@@ -5,8 +5,19 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDate, getCertificate, getStudent } from "@/data/academic-demo";
-import { getCourse } from "@/data/catalog";
+import { useQuery } from "@tanstack/react-query";
+import { db } from "@/integrations/db/client";
+
+type Verified = {
+  course_title: string;
+  issued_at: string;
+  holder_name: string | null;
+  item_type: string | null;
+  hours: number | null;
+  duration: string | null;
+  status: string;
+  signers: { full_name: string; role_title: string }[];
+};
 
 type VerifySearch = { codigo?: string };
 
@@ -37,9 +48,17 @@ function VerifyPage() {
   const { codigo } = Route.useSearch();
   const navigate = useNavigate({ from: "/verificar" });
   const [value, setValue] = useState(codigo ?? "");
-  const certificate = codigo ? getCertificate(codigo) : undefined;
-  const student = certificate ? getStudent(certificate.studentId) : undefined;
-  const course = certificate ? getCourse(certificate.courseSlug) : undefined;
+  // Consulta real a la base: verify_certificate solo devuelve datos del certificado (sin documento ni contacto).
+  const lookup = useQuery({
+    queryKey: ["verify-certificate", codigo],
+    enabled: Boolean(codigo),
+    queryFn: async () => {
+      const { data, error } = await db.rpc("verify_certificate", { _code: codigo! });
+      if (error) throw error;
+      return ((Array.isArray(data) ? data[0] : data) ?? null) as Verified | null;
+    },
+  });
+  const certificate = lookup.data ?? null;
 
   return (
     <PublicLayout>
@@ -62,7 +81,7 @@ function VerifyPage() {
               <Input
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
-                placeholder="Ej.: NDT-DEMO-2026-0001"
+                placeholder="Ej.: NT-1A2B3C4D5E"
                 className="h-12 pl-12 uppercase"
                 aria-label="Código del certificado"
                 required
@@ -73,50 +92,71 @@ function VerifyPage() {
             </Button>
           </form>
 
+          {codigo && lookup.isLoading && <p className="mt-8 text-sm text-muted-foreground">Consultando…</p>}
+          {codigo && lookup.error && (
+            <p role="alert" className="mt-8 text-sm text-destructive">
+              No pudimos consultar en este momento. Inténtalo de nuevo más tarde.
+            </p>
+          )}
           {codigo &&
-            (certificate && course ? (
+            !lookup.isLoading &&
+            !lookup.error &&
+            (certificate ? (
               <div className="mt-8 rounded-2xl border bg-card p-6 sm:p-8">
                 <div className="flex items-center gap-3">
-                  <BadgeCheck className="h-8 w-8 text-success" />
+                  {certificate.status === "emitido" ? (
+                    <BadgeCheck className="h-8 w-8 text-success" />
+                  ) : (
+                    <XCircle className="h-8 w-8 text-destructive" />
+                  )}
                   <div>
                     <p className="font-bold text-primary">
-                      {certificate.status === "emitido"
-                        ? "Certificado válido"
-                        : "Certificado en preparación"}
+                      {certificate.status === "emitido" ? "Certificado válido" : "Certificado anulado"}
                     </p>
-                    <p className="text-xs text-muted-foreground">Código {certificate.code}</p>
+                    <p className="text-xs text-muted-foreground">Código {codigo.toUpperCase()}</p>
                   </div>
                 </div>
                 <dl className="mt-6 grid gap-4 border-t pt-6 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted-foreground">Estudiante</dt>
-                    <dd className="mt-1 font-semibold text-primary">{student?.name}</dd>
+                    <dd className="mt-1 font-semibold text-primary">{certificate.holder_name ?? "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Curso</dt>
-                    <dd className="mt-1 font-semibold text-primary">{course.title}</dd>
+                    <dt className="text-xs text-muted-foreground">
+                      {certificate.item_type === "program" ? "Carrera" : "Curso"}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-primary">{certificate.course_title}</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted-foreground">Intensidad</dt>
-                    <dd className="mt-1">{course.hours} horas</dd>
+                    <dd className="mt-1">
+                      {[certificate.hours ? `${certificate.hours} horas` : "", certificate.duration ?? ""]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted-foreground">Fecha de emisión</dt>
-                    <dd className="mt-1">{formatDate(certificate.issuedAt)}</dd>
+                    <dd className="mt-1">{new Date(certificate.issued_at).toLocaleDateString("es-CO", { dateStyle: "long" })}</dd>
                   </div>
+                  {certificate.signers.length > 0 && (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">Firmado por</dt>
+                      <dd className="mt-1">
+                        {certificate.signers.map((s) => `${s.full_name} (${s.role_title})`).join(" · ")}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
-                <p className="mt-6 rounded-lg bg-gold/10 px-4 py-3 text-xs leading-5 text-graphite">
-                  Resultado de demostración: esta versión consulta certificados ficticios. La
-                  verificación real se habilitará cuando se conecte la plataforma.
+                <p className="mt-6 rounded-lg bg-mist px-4 py-3 text-xs leading-5 text-muted-foreground">
+                  Certificado de finalización emitido por NODOTECH. No es un título oficial.
                 </p>
               </div>
             ) : (
               <div className="mt-8 flex gap-3 rounded-2xl border bg-card p-6">
                 <XCircle className="h-6 w-6 shrink-0 text-destructive" />
                 <div>
-                  <p className="font-bold text-primary">
-                    No encontramos un certificado con ese código
-                  </p>
+                  <p className="font-bold text-primary">No encontramos un certificado con ese código</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Revisa que el código esté escrito tal como aparece en el documento.
                   </p>

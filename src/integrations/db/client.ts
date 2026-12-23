@@ -52,3 +52,18 @@ export async function ensureAccount(fullName?: string) {
   }
   if (error) console.warn("[NODOTECH] No se pudo preparar la cuenta:", error.message);
 }
+
+/**
+ * Llama una función de la base y, si el primer pedido salió sin el token listo (la Data API lo recibe sin
+ * cuerpo o sin sesión), renueva la sesión y reintenta una vez. Solo para operaciones que la base protege
+ * contra duplicados (por ejemplo, submit_enrollment).
+ */
+export async function rpcWithRetry(fn: string, args: Record<string, unknown>) {
+  let result = await db.rpc(fn, args);
+  if (result.error && /schema cache|JWT|Inicia sesión|401/i.test(result.error.message)) {
+    await db.auth.getSession();
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    result = await db.rpc(fn, args);
+  }
+  return result;
+}

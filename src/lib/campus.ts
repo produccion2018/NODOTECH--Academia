@@ -54,10 +54,9 @@ export function useMarkComplete() {
   const { user } = useCurrentUser();
   return async (itemSlug: string, classId: string) => {
     if (!user) throw new Error("Sesión vencida");
-    const { error } = await supabase
-      .from("lesson_progress")
-      .upsert({ user_id: user.id, course_slug: itemSlug, lesson_id: classId });
-    if (error) throw error;
+    // La base verifica los requisitos (repaso previo y evaluación aprobada) antes de guardar el avance.
+    const { error } = await supabase.rpc("complete_class", { _item_slug: itemSlug, _class_id: classId });
+    if (error) throw new Error(error.message);
     await queryClient.invalidateQueries({ queryKey: ["campus-progress", user.id] });
   };
 }

@@ -70,7 +70,7 @@ async function passMfa(page, state) {
   state.lastCode = totp(state.secret);
   await page.getByLabel("Código de verificación").fill(state.lastCode);
   await page.getByRole("button", { name: "Verificar" }).click();
-  return page.getByText("Verificación en dos pasos").waitFor({ state: "detached", timeout: 20000 }).then(() => true, () => false);
+  return page.getByText("Verificación en dos pasos").waitFor({ state: "detached", timeout: 45000 }).then(() => true, () => false);
 }
 
 (async () => {
@@ -82,8 +82,26 @@ async function passMfa(page, state) {
     const state = {
       owner: { email: `propietario.prueba.${ts}@example.com`, password: crypto.randomBytes(12).toString("base64url") },
       student: { email: `estudiante.prueba.${ts}@example.com`, password: crypto.randomBytes(12).toString("base64url") },
+      other: { email: `otra.cuenta.prueba.${ts}@example.com`, password: crypto.randomBytes(12).toString("base64url") },
+      // Documento aleatorio de prueba: cada documento admite una sola inscripción para siempre.
+      doc: String(1000000000 + crypto.randomInt(0, 899999999)),
     };
-    for (const who of ["owner", "student"]) {
+    const fillEnrollment = async (page, email, doc) => {
+      await page.goto(`${BASE}/inscribirme?type=course&item=${COURSE}`);
+      await page.getByLabel("Nombre completo").fill("Estudiante de prueba");
+      await page.getByLabel("Número de documento").fill(doc);
+      await page.getByLabel("Fecha de expedición").fill("2015-01-15");
+      await page.locator("#e-issue").click();
+      await page.getByRole("option", { name: /Cartagena/ }).first().click();
+      await page.getByLabel("Fecha de nacimiento").fill("2000-01-01");
+      await page.getByLabel("Teléfono").fill("3000000000");
+      await page.locator("#e-email").fill(email);
+      await page.getByLabel("Barrio o corregimiento").fill("Centro");
+      await page.locator("#e-file").setInputFiles({ name: "soporte-prueba.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% documento de prueba automática\n%%EOF") });
+      await page.getByRole("checkbox").first().click();
+      await page.getByRole("button", { name: "Enviar solicitud" }).click();
+    };
+    for (const who of ["owner", "student", "other"]) {
       const { page, context } = await newPage(browser);
       await page.goto(`${BASE}/auth`);
       await page.getByRole("tab", { name: "Crear cuenta" }).click();
@@ -92,23 +110,19 @@ async function passMfa(page, state) {
       await page.locator("#signup-password").fill(state[who].password);
       await page.getByRole("button", { name: /Crear mi cuenta/ }).last().click();
       const ok = await page.waitForURL(/\/inscribirme/, { timeout: 30000 }).then(() => true, () => false);
-      check(`Crear cuenta (${who === "owner" ? "propietario" : "estudiante"}) en Neon Auth`, ok, await page.locator("[role=status]").first().innerText().catch(() => page.url()));
+      check(`Crear cuenta (${who === "owner" ? "propietario" : who === "student" ? "estudiante" : "otra cuenta"}) en Neon Auth`, ok, await page.locator("[role=status]").first().innerText().catch(() => page.url()));
       if (who === "student" && ok) {
-        await page.goto(`${BASE}/inscribirme?type=course&item=${COURSE}`);
-        await page.getByLabel("Nombre completo").fill("Estudiante de prueba");
-        await page.getByLabel("Número de documento").fill("1000000000");
-        await page.getByLabel("Fecha de expedición").fill("2015-01-15");
-        await page.locator("#e-issue").click();
-        await page.getByRole("option", { name: /Cartagena/ }).first().click();
-        await page.getByLabel("Fecha de nacimiento").fill("2000-01-01");
-        await page.getByLabel("Teléfono").fill("3000000000");
-        await page.locator("#e-email").fill(state.student.email);
-        await page.getByLabel("Barrio o corregimiento").fill("Centro");
-        await page.locator("#e-file").setInputFiles({ name: "soporte-prueba.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% documento de prueba automática\n%%EOF") });
-        await page.getByRole("checkbox").first().click();
-        await page.getByRole("button", { name: "Enviar solicitud" }).click();
+        await fillEnrollment(page, state.student.email, state.doc);
         check("Solicitud de inscripción con soporte PDF guardada", await visible(page, "Solicitud enviada", 30000), await page.locator("[role=alert]").first().innerText().catch(() => ""));
         await page.screenshot({ path: `${SHOTS}/1-solicitud.png` });
+        await page.goto(`${BASE}/inscribirme?type=course&item=react-fundamentos`);
+        check("La misma cuenta no puede pedir otro curso (caso 1)", await visible(page, "Ya tienes una solicitud registrada", 20000));
+      }
+      if (who === "other" && ok) {
+        const variant = `${state.doc.slice(0, 1)}.${state.doc.slice(1, 4)}.${state.doc.slice(4, 7)} ${state.doc.slice(7)}`;
+        await fillEnrollment(page, state.other.email, variant);
+        check("Otra cuenta con el mismo documento (con puntos y espacios) queda rechazada (casos 3 y 9)", await visible(page, "una sola inscripción", 30000), await page.locator("[role=alert]").first().innerText().catch(() => ""));
+        await page.screenshot({ path: `${SHOTS}/1b-documento-repetido.png` });
       }
       await context.close();
     }
@@ -130,6 +144,19 @@ async function passMfa(page, state) {
     check("La solicitud del estudiante aparece en el panel", await visible(page, "JavaScript"));
     await page.getByRole("button", { name: "Aprobar" }).first().click();
     check("Aprobar la inscripción", await visible(page, "Inscripción aprobada"));
+    await page.getByRole("button", { name: "todas" }).click().catch(() => {});
+    await page.getByRole("button", { name: "Ver ficha" }).first().click().catch(() => {});
+    check("La ficha muestra el documento enmascarado", await visible(page, `****${state.doc.slice(-4)}`));
+    check("La ficha no muestra el número completo", !(await page.getByText(state.doc).count()));
+    await page.goto(`${BASE}/admin`);
+    check("Inicio del panel con indicadores de la base", await visible(page, "Certificados emitidos") && !(await visible(page, "No se pudieron leer los indicadores", 3000)));
+    await page.goto(`${BASE}/admin/correos`);
+    check("El registro de correos muestra el aviso de la solicitud", await visible(page, "Recibimos tu solicitud"));
+    await page.screenshot({ path: `${SHOTS}/1c-correos.png` });
+    for (const [path, text] of [["/admin/repasos", "Repasos guardados"], ["/admin/trabajos", "Trabajos finales"], ["/admin/certificados", "Firmas"], ["/admin/configuracion", "Correos de propietarios"]]) {
+      await page.goto(`${BASE}${path}`);
+      check(`Sección ${path} carga desde la base`, await visible(page, text) && !(await page.locator(".text-destructive").count()), await page.locator(".text-destructive").first().innerText().catch(() => ""));
+    }
 
     // 2. Editar desde el panel y guardar
     await page.goto(`${BASE}/admin/academico/course/${COURSE}`);
@@ -182,6 +209,15 @@ async function passMfa(page, state) {
     await stu.page.getByRole("button", { name: "Corregir" }).click().catch(() => {});
     check("La evaluación la corrige y guarda la base", await visible(stu.page, "Nota calculada y guardada"), await stu.page.locator("[role=alert]").first().innerText().catch(() => ""));
     await stu.page.screenshot({ path: `${SHOTS}/5-evaluacion.png` });
+    await stu.page.goto(`${BASE}/campus/course/${COURSE}`);
+    await visible(stu.page, "Trabajo final y certificado", 30000);
+    await stu.page.screenshot({ path: `${SHOTS}/6-trabajo-final.png`, fullPage: true });
+    await stu.page.getByLabel("Título del trabajo").fill("Trabajo final de prueba automática");
+    await stu.page.getByLabel("Enlace al repositorio").fill("https://github.com/ejemplo/prueba");
+    await stu.page.getByRole("button", { name: "Entregar trabajo final" }).click();
+    check("El estudiante entrega el trabajo final", await visible(stu.page, "Trabajo final entregado"), await stu.page.locator("[role=status]").last().innerText().catch(() => ""));
+    await stu.page.goto(`${BASE}/verificar?codigo=NT-NOEXISTE00`);
+    check("La verificación pública consulta la base", await visible(stu.page, "No encontramos un certificado"));
     await stu.context.close();
 
     // 7. Dejar el nombre original

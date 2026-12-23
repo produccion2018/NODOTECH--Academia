@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { db as supabase } from "@/integrations/db/client";
+import { db as supabase, rpcWithRetry } from "@/integrations/db/client";
 import { uploadFile } from "@/lib/files";
+import { processEmailOutbox } from "@/lib/email.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Ban,
@@ -121,6 +122,21 @@ function EnrollPage() {
   const { user } = useCurrentUser();
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [reference, setReference] = useState("");
+  const [existing, setExisting] = useState<{ reference_code: string; item_title: string; status: string } | null>(null);
+
+  // Si la cuenta ya tiene una solicitud, se avisa antes de llenar el formulario (solo datos propios).
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void supabase.rpc("my_enrollment_status").then(({ data }) => {
+      const row = Array.isArray(data) ? data[0] : null;
+      if (!cancelled && row) setExisting(row as { reference_code: string; item_title: string; status: string });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   // Guarda la solicitud de verdad: perfil, soporte de residencia y la inscripción en estado pendiente.
   // Las políticas RLS de la base deciden qué puede escribir cada usuario.
@@ -141,19 +157,6 @@ function EnrollPage() {
     const text = (key: string) => String(form.get(key) ?? "").trim();
     setSending(true);
     try {
-      const { error: profileError } = await supabase.from("profiles").upsert({
-        id: user.id,
-        full_name: text("full_name"),
-        document_type: text("document_type"),
-        document_number: text("document_number"),
-        birth_date: text("birth_date") || null,
-        phone: text("phone"),
-        neighborhood: text("neighborhood"),
-        municipality: "Cartagena de Indias",
-        department: "Bolívar",
-      });
-      if (profileError) throw profileError;
-
       let residencePath: string | null = null;
       const file = form.get("residence_file");
       if (file instanceof File && file.size > 0) {
@@ -162,21 +165,44 @@ function EnrollPage() {
         residencePath = await uploadFile("residence-documents", residencePath, file);
       }
 
-      const { error: enrollError } = await supabase.from("enrollments").insert({
-        user_id: user.id,
-        item_type: item.type,
-        item_slug: item.slug,
-        item_title: item.title,
-        knowledge_level: text("knowledge_level") || "Ninguno",
-        availability: text("availability") || "Noche",
-        residence_document_path: residencePath,
+      // Una sola vía: la base normaliza el documento, verifica que nunca se haya usado (en ningún estado)
+      // y guarda la solicitud y la huella del documento en la misma transacción.
+      const { data, error: enrollError } = await rpcWithRetry("submit_enrollment", {
+        _item_type: item.type,
+        _item_slug: item.slug,
+        _item_title: item.title,
+        _full_name: text("full_name"),
+        _document_type: text("document_type"),
+        _document_number: text("document_number"),
+        _email: text("email"),
+        _phone: text("phone"),
+        _city: activeCities.map((city) => city.name).join(", ") || "Cartagena de Indias",
+        _neighborhood: text("neighborhood"),
+        _birth_date: text("birth_date") || null,
+        _issue_date: text("issue_date") || null,
+        _issue_place: issuePlace || null,
+        _knowledge_level: text("knowledge_level") || "Ninguno",
+        _availability: text("availability") || "Noche",
+        _motivation: text("motivation") || null,
+        _residence_document_path: residencePath,
+        _data_consent: consent,
       });
       if (enrollError) throw enrollError;
+      const created = Array.isArray(data) ? data[0] : data;
+      setReference((created as { reference_code?: string } | null)?.reference_code ?? "");
+      // Los avisos ya quedaron registrados en la base; el envío se intenta aparte y no bloquea la solicitud.
+      void processEmailOutbox().catch(() => undefined);
 
       setReady(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
-      setSendError(`No pudimos guardar la solicitud: ${error instanceof Error ? error.message : "error desconocido"}. Inténtalo de nuevo.`);
+      const message =
+        error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
+      if (/una sola inscripción/.test(message)) {
+        setSendError(message);
+      } else {
+        setSendError(`No pudimos guardar la solicitud: ${message || "error desconocido"}. Inténtalo de nuevo.`);
+      }
     } finally {
       setSending(false);
     }
@@ -231,12 +257,29 @@ function EnrollPage() {
       </section>
       <section className="py-14 sm:py-20">
         <div className="container-site grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
-          {ready ? (
+          {existing && !ready ? (
+            <div role="status" className="h-fit rounded-2xl border bg-mist p-8">
+              <h2 className="text-xl font-bold text-primary">Ya tienes una solicitud registrada</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Tu cuenta tiene la solicitud {existing.reference_code} para {existing.item_title} (
+                {existing.status === "approved"
+                  ? "aprobada"
+                  : existing.status === "rejected"
+                    ? "no aprobada"
+                    : "en revisión"}
+                ). Las reglas de NODOTECH permiten una sola inscripción por persona, así que no puedes
+                enviar otra.
+              </p>
+              <Button asChild className="mt-6 bg-primary text-primary-foreground">
+                <Link to="/campus">Ir a Mi aula</Link>
+              </Button>
+            </div>
+          ) : ready ? (
             <div className="h-fit rounded-2xl border border-teal/30 bg-teal/5 p-8 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />
               <h2 className="mt-4 text-xl font-bold text-primary">Solicitud enviada</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Recibimos tu solicitud y quedó guardada en estado pendiente. El equipo de NODOTECH la
+                Recibimos tu solicitud{reference ? ` (código ${reference})` : ""} y quedó guardada en estado pendiente. El equipo de NODOTECH la
                 revisará; cuando la apruebe, verás tus clases en Mi aula. Si tienes dudas, escríbenos
                 desde la página de contacto.
               </p>
@@ -244,8 +287,8 @@ function EnrollPage() {
                 <Button asChild className="bg-primary text-primary-foreground">
                   <Link to="/contacto">Ir a contacto</Link>
                 </Button>
-                <Button variant="outline" onClick={() => setReady(false)}>
-                  Revisar mis datos
+                <Button asChild variant="outline">
+                  <Link to="/campus">Ver mi solicitud</Link>
                 </Button>
               </div>
             </div>
@@ -349,16 +392,18 @@ function EnrollPage() {
                         <SelectItem value="CC">Cédula de ciudadanía</SelectItem>
                         <SelectItem value="TI">Tarjeta de identidad</SelectItem>
                         <SelectItem value="CE">Cédula de extranjería</SelectItem>
+                        <SelectItem value="PPT">Permiso por Protección Temporal</SelectItem>
+                        <SelectItem value="PA">Pasaporte</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-doc">Número de documento</Label>
-                    <Input id="e-doc" name="document_number" required inputMode="numeric" />
+                    <Input id="e-doc" name="document_number" required autoComplete="off" maxLength={24} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-issue-date">Fecha de expedición</Label>
-                    <Input id="e-issue-date" type="date" required />
+                    <Input id="e-issue-date" name="issue_date" type="date" required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="e-issue">Lugar de expedición</Label>
@@ -475,8 +520,9 @@ function EnrollPage() {
               </fieldset>
 
               <p className="rounded-xl bg-mist px-4 py-3 text-sm leading-6 text-muted-foreground">
-                Cada persona puede cursar un solo programa o curso a la vez. Si ya tienes uno en
-                curso con tu documento, podrás inscribirte en otro cuando lo finalices.
+                Cada persona puede inscribirse una sola vez en NODOTECH: en una carrera o en un curso.
+                La solicitud queda asociada a tu documento de forma permanente, aunque sea rechazada
+                o borres tu cuenta. Elige con cuidado antes de enviar.
               </p>
               <Button
                 type="submit"

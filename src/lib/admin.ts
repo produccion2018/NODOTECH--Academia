@@ -161,3 +161,11 @@ export function describeDbError(error: unknown) {
     return "La base rechazó la operación por permisos. Revisa que tu cuenta sea de propietario y que hayas verificado el doble factor.";
   return message || "Error desconocido";
 }
+
+/** Registra una acción del propietario en la auditoría (la base exige que sea él mismo y con doble factor). */
+export async function logAudit(action: string, target: string, detail: Record<string, unknown> = {}) {
+  const { data } = await db.auth.getSession();
+  const actor = data.session?.user?.id;
+  if (!actor) return;
+  await db.from("admin_audit_log").insert({ actor_id: actor, action, target, detail });
+}

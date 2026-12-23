@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { CampusShell } from "@/components/academic/CampusShell";
 import { ClassView } from "@/components/academic/ClassView";
+import { ReviewGate } from "@/components/academic/ReviewGate";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useClassContent } from "@/hooks/use-class-content";
@@ -58,6 +59,8 @@ function ClassPage() {
             {cls.moduleTitle} · Clase {cls.position} de {path.classes.length}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">{cls.title}</h1>
+
+          <ReviewGate key={`repaso-${cls.id}`} itemSlug={slug} classId={cls.id} />
 
           <ClassView key={cls.id} cls={cls} persist={{ itemSlug: slug, classId: cls.id }} />
 
