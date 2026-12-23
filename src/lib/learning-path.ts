@@ -1,4 +1,5 @@
 import { getCourse, getProgram } from "@/data/catalog";
+import { cachedClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { CurriculumClass, ProgramCurriculum } from "@/data/curriculum-types";
 import {
@@ -20,11 +21,6 @@ export type LearningPath = { type: ItemType; slug: string; title: string; classe
 // Material ya cargado para clases puntuales. Lo que el panel guarde para la clase tiene prioridad.
 const extras: Record<string, Partial<CurriculumClass>> = {
   Variables: {
-    presentation: javascriptVariables,
-    activity: javascriptVariablesActivity,
-    evaluation: javascriptVariablesEvaluation,
-  },
-  "Variables con let y const": {
     presentation: javascriptVariables,
     activity: javascriptVariablesActivity,
     evaluation: javascriptVariablesEvaluation,
@@ -71,7 +67,14 @@ export function getLearningPath(
     for (const mod of course.modules)
       for (const lesson of mod.lessons)
         push(
-          { id: lesson.id, title: lesson.title, topics: [lesson.title], status: "borrador" },
+          {
+            topics: [lesson.title],
+            status: "borrador",
+            durationMinutes: parseInt(lesson.duration, 10),
+            ...cachedClassContent(slug, lesson.title),
+            id: lesson.id,
+            title: lesson.title,
+          },
           mod.title,
           mod.title,
         );

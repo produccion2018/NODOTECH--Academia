@@ -4,6 +4,7 @@ import { CampusShell } from "@/components/academic/CampusShell";
 import { EmptyState, Stat } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import { useClassContent } from "@/hooks/use-class-content";
 import { db, useContentOverrides } from "@/lib/admin";
 import { findOverride } from "@/lib/content-overrides";
 import { useCampus } from "@/lib/campus";
@@ -18,6 +19,7 @@ function CampusItem() {
   const { type, slug } = Route.useParams();
   const { user, loading, error, enrollments, progress } = useCampus();
   const overrides = useContentOverrides();
+  useClassContent(slug);
   const path = getLearningPath(
     type,
     slug,

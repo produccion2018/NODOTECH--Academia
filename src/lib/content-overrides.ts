@@ -1,4 +1,5 @@
 import { getCourse, getProgram, type Course } from "@/data/catalog";
+import { cachedClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { ProgramCurriculum } from "@/data/curriculum-types";
 import type { ContentRow } from "@/lib/admin";
@@ -22,10 +23,12 @@ export function courseCurriculum(course: Course): ProgramCurriculum {
               id: `${course.slug}-${mod.id}-u1`,
               title: mod.title,
               classes: mod.lessons.map((lesson) => ({
-                id: lesson.id,
-                title: lesson.title,
                 topics: [lesson.title],
                 status: "borrador" as const,
+                durationMinutes: parseInt(lesson.duration, 10),
+                ...cachedClassContent(course.slug, lesson.title),
+                id: lesson.id,
+                title: lesson.title,
               })),
             },
           ],

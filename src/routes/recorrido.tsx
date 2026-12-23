@@ -184,6 +184,9 @@ function TourPage() {
         <h1 className="text-3xl font-extrabold text-foreground sm:text-4xl">
           Aula y panel de NODOTECH
         </h1>
+        <Button asChild className="mt-4 min-h-11">
+          <Link to="/revisar-material">Ver el material de los cursos, clase por clase</Link>
+        </Button>
         <div
           role="tablist"
           aria-label="Pantallas del recorrido"

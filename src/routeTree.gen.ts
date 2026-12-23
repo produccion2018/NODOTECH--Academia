@@ -21,6 +21,7 @@ import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecorridoRouteImport } from './routes/recorrido'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
+import { Route as RevisarMaterialRouteImport } from './routes/revisar-material'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -131,6 +132,11 @@ const RecorridoRoute = RecorridoRouteImport.update({
 const RecuperarRoute = RecuperarRouteImport.update({
   id: '/recuperar',
   path: '/recuperar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevisarMaterialRoute = RevisarMaterialRouteImport.update({
+  id: '/revisar-material',
+  path: '/revisar-material',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SistemaVisualRoute = SistemaVisualRouteImport.update({
@@ -415,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/privacidad': typeof PrivacidadRoute
   '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
+  '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/privacidad': typeof PrivacidadRoute
   '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
+  '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
@@ -543,6 +551,7 @@ export interface FileRoutesById {
   '/privacidad': typeof PrivacidadRoute
   '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
+  '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
@@ -610,6 +619,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recorrido'
     | '/recuperar'
+    | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
     | '/admin/inscripciones'
@@ -672,6 +682,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recorrido'
     | '/recuperar'
+    | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
     | '/admin/inscripciones'
@@ -737,6 +748,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recorrido'
     | '/recuperar'
+    | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
     | '/admin/inscripciones'
@@ -803,6 +815,7 @@ export interface RootRouteChildren {
   PrivacidadRoute: typeof PrivacidadRoute
   RecorridoRoute: typeof RecorridoRoute
   RecuperarRoute: typeof RecuperarRoute
+  RevisarMaterialRoute: typeof RevisarMaterialRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
   AdminInscripcionesRoute: typeof AdminInscripcionesRoute
@@ -904,6 +917,13 @@ declare module '@tanstack/react-router' {
       path: '/recuperar'
       fullPath: '/recuperar'
       preLoaderRoute: typeof RecuperarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revisar-material': {
+      id: '/revisar-material'
+      path: '/revisar-material'
+      fullPath: '/revisar-material'
+      preLoaderRoute: typeof RevisarMaterialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sistema-visual': {
@@ -1378,6 +1398,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadRoute: PrivacidadRoute,
   RecorridoRoute: RecorridoRoute,
   RecuperarRoute: RecuperarRoute,
+  RevisarMaterialRoute: RevisarMaterialRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,
   AdminInscripcionesRoute: AdminInscripcionesRoute,

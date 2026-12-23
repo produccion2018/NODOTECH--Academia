@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2 } from "lucid
 import { Button } from "@/components/ui/button";
 import type { Presentation } from "@/data/curriculum-types";
 import { cn } from "@/lib/utils";
+import { Diagram } from "./Diagram";
+import { InlineText } from "./RichText";
 
 /**
  * Visor de la presentación previa a una clase. Fondo oscuro, tipografía grande y código legible.
@@ -122,11 +124,14 @@ export function SlideDeck({
                   className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-teal"
                   aria-hidden="true"
                 />
-                {point}
+                <span className="min-w-0">
+                  <InlineText text={point} />
+                </span>
               </li>
             ))}
           </ul>
         )}
+        {slide.diagram && <Diagram diagram={slide.diagram} />}
         {slide.image && (
           <img
             src={slide.image}
@@ -135,13 +140,13 @@ export function SlideDeck({
           />
         )}
         {slide.code && (
-          <pre className="mt-6 max-w-3xl overflow-x-auto rounded-xl border border-border bg-black/40 p-5 font-mono text-sm leading-7 text-foreground sm:text-base">
+          <pre className="mt-6 max-w-3xl overflow-x-auto rounded-xl border border-border bg-black/40 p-5 font-mono text-sm leading-7 [font-variant-ligatures:none] text-foreground sm:text-base">
             <code data-language={slide.code.language}>{slide.code.source}</code>
           </pre>
         )}
         {slide.note && (
           <p className="mt-6 max-w-3xl border-l-2 border-gold pl-4 text-sm leading-6 text-muted-foreground sm:text-base">
-            {slide.note}
+            <InlineText text={slide.note} />
           </p>
         )}
       </div>

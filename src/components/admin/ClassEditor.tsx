@@ -8,6 +8,14 @@ import { Textarea } from "@/components/ui/textarea";
 import type { CurriculumClass, PublishStatus, Question, Slide } from "@/data/curriculum-types";
 import { db } from "@/lib/admin";
 import { embedUrl } from "@/lib/campus";
+import {
+  conceptsToText,
+  diagramHints,
+  diagramToText,
+  textToConcepts,
+  textToDiagram,
+  type DiagramKind,
+} from "@/lib/diagram-text";
 import { cn } from "@/lib/utils";
 
 const statuses: PublishStatus[] = ["borrador", "en revisión", "publicado", "archivado"];
@@ -75,6 +83,38 @@ function RowTools({
     </div>
   );
 }
+
+/**
+ * Área de texto que se guarda como lista u otra estructura. Conserva lo que la persona escribe
+ * (espacios y líneas nuevas) y solo se vuelve a leer del valor cuando cambia desde afuera.
+ */
+function StructuredTextarea<T>({
+  value,
+  parse,
+  format,
+  onValue,
+  ...props
+}: {
+  value: T;
+  parse: (text: string) => T;
+  format: (value: T) => string;
+  onValue: (next: T) => void;
+} & Omit<React.ComponentProps<typeof Textarea>, "value" | "onChange">) {
+  const [text, setText] = useState(() => format(value));
+  const external = format(value);
+  const shown = format(parse(text)) === external ? text : external;
+  return (
+    <Textarea
+      {...props}
+      value={shown}
+      onChange={(e) => {
+        setText(e.target.value);
+        onValue(parse(e.target.value));
+      }}
+    />
+  );
+}
+const joinLines = (list: string[]) => list.join("\n");
 
 /** Editor de una clase: datos, presentación previa, video, actividad, evaluación y recursos. Los cambios se guardan con el botón Guardar del temario. */
 export function ClassEditor({
@@ -194,20 +234,50 @@ export function ClassEditor({
               />
             </FormField>
             <FormField label="Objetivos" hint="Uno por línea.">
-              <Textarea
-                value={(value.objectives ?? []).join("\n")}
-                onChange={(e) => set({ objectives: lines(e.target.value) })}
+              <StructuredTextarea
+                value={value.objectives ?? []}
+                parse={lines}
+                format={joinLines}
+                onValue={(next) => set({ objectives: next })}
               />
             </FormField>
             <FormField label="Temas que ve el público" hint="Uno por línea.">
-              <Textarea
-                value={value.topics.join("\n")}
-                onChange={(e) => set({ topics: lines(e.target.value) })}
+              <StructuredTextarea
+                value={value.topics}
+                parse={lines}
+                format={joinLines}
+                onValue={(next) => set({ topics: next })}
               />
             </FormField>
-            <FormField label="Contenido teórico">
+            <FormField label="Duración estimada (minutos)">
+              <Input
+                className="h-11"
+                type="number"
+                min={1}
+                value={value.durationMinutes ?? ""}
+                onChange={(e) =>
+                  set({ durationMinutes: e.target.value ? Number(e.target.value) : undefined })
+                }
+              />
+            </FormField>
+            <FormField
+              label="Conceptos y definiciones"
+              hint="Uno por línea. Ejemplo: Variable: nombre que guarda un valor"
+            >
+              <StructuredTextarea
+                rows={5}
+                value={value.concepts ?? []}
+                parse={textToConcepts}
+                format={conceptsToText}
+                onValue={(concepts) => set({ concepts })}
+              />
+            </FormField>
+            <FormField
+              label="Contenido teórico"
+              hint="Deja una línea vacía entre párrafos. Usa ## para un subtítulo y - para una lista."
+            >
               <Textarea
-                rows={6}
+                rows={12}
                 value={value.theory ?? ""}
                 onChange={(e) => set({ theory: e.target.value })}
               />
@@ -218,6 +288,16 @@ export function ClassEditor({
                 className="font-mono text-xs"
                 value={value.example ?? ""}
                 onChange={(e) => set({ example: e.target.value })}
+              />
+            </FormField>
+            <FormField
+              label="Lenguaje del ejemplo (opcional)"
+              hint="Escribe html, javascript, sql… para mostrarlo como código. Vacío: se muestra como texto."
+            >
+              <Input
+                className="h-11"
+                value={value.exampleLanguage ?? ""}
+                onChange={(e) => set({ exampleLanguage: e.target.value || undefined })}
               />
             </FormField>
           </>
@@ -233,9 +313,11 @@ export function ClassEditor({
               />
             </FormField>
             <FormField label="Objetivos" hint="Uno por línea.">
-              <Textarea
-                value={presentation.objectives.join("\n")}
-                onChange={(e) => setPresentation({ objectives: lines(e.target.value) })}
+              <StructuredTextarea
+                value={presentation.objectives}
+                parse={lines}
+                format={joinLines}
+                onValue={(next) => setPresentation({ objectives: next })}
               />
             </FormField>
             <ol className="space-y-4">
@@ -261,9 +343,11 @@ export function ClassEditor({
                       />
                     </FormField>
                     <FormField label="Texto" hint="Una viñeta por línea.">
-                      <Textarea
-                        value={(slide.points ?? []).join("\n")}
-                        onChange={(e) => setSlide(i, { points: lines(e.target.value) })}
+                      <StructuredTextarea
+                        value={slide.points ?? []}
+                        parse={lines}
+                        format={joinLines}
+                        onValue={(next) => setSlide(i, { points: next })}
                       />
                     </FormField>
                     <FormField label="Código (opcional)">
@@ -286,6 +370,46 @@ export function ClassEditor({
                         }
                       />
                     </FormField>
+                    <FormField label="Diagrama">
+                      <select
+                        className={selectClass}
+                        value={slide.diagram?.kind ?? ""}
+                        onChange={(e) =>
+                          setSlide(i, {
+                            diagram: e.target.value
+                              ? textToDiagram(e.target.value as DiagramKind, "")
+                              : undefined,
+                          })
+                        }
+                      >
+                        <option value="">Sin diagrama</option>
+                        <option value="flujo">Flujo de pasos</option>
+                        <option value="comparacion">Comparación en columnas</option>
+                        <option value="tabla">Tabla</option>
+                        <option value="barras">Barras</option>
+                      </select>
+                    </FormField>
+                    {slide.diagram && (
+                      <FormField
+                        label="Contenido del diagrama"
+                        hint={diagramHints[slide.diagram.kind]}
+                      >
+                        <StructuredTextarea
+                          key={slide.diagram.kind}
+                          rows={4}
+                          value={slide.diagram}
+                          parse={(text) =>
+                            textToDiagram(
+                              slide.diagram!.kind,
+                              text,
+                              slide.diagram!.kind === "barras" ? slide.diagram!.unit : undefined,
+                            )
+                          }
+                          format={diagramToText}
+                          onValue={(diagram) => setSlide(i, { diagram })}
+                        />
+                      </FormField>
+                    )}
                     <FormField label="Imagen (URL, opcional)">
                       <Input
                         className="h-11"

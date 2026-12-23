@@ -14,6 +14,7 @@ import {
   useSaveContent,
   type ContentData,
 } from "@/lib/admin";
+import { useClassContent } from "@/hooks/use-class-content";
 import { findOverride, resolveItem } from "@/lib/content-overrides";
 import { cn } from "@/lib/utils";
 
@@ -84,6 +85,7 @@ function Tools({
 function ItemEditor() {
   const { type, slug } = Route.useParams();
   const overrides = useContentOverrides();
+  const content = useClassContent(slug);
   const save = useSaveContent();
   const itemType = type === "course" ? "course" : "program";
   const resolved = resolveItem(itemType, slug, overrides.data);
@@ -97,7 +99,7 @@ function ItemEditor() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (draft || overrides.isLoading || !resolved) return;
+    if (draft || overrides.isLoading || !content.ready || !resolved) return;
     setDraft({
       title: resolved.title,
       summary: resolved.summary,
@@ -112,7 +114,7 @@ function ItemEditor() {
       },
     });
     setPublished(resolved.published);
-  }, [draft, overrides.isLoading, resolved, override, slug]);
+  }, [draft, overrides.isLoading, content.ready, resolved, override, slug]);
 
   if (!resolved && !overrides.isLoading)
     return (
@@ -127,7 +129,11 @@ function ItemEditor() {
   if (!draft || !draft.curriculum)
     return (
       <AdminShell title="Cargando…">
-        <p className="text-sm text-muted-foreground">Cargando temario…</p>
+        <p className="text-sm text-muted-foreground">
+          {content.failed
+            ? "No se pudo descargar el contenido de las clases. Recarga la página para intentarlo de nuevo."
+            : "Cargando temario…"}
+        </p>
       </AdminShell>
     );
 

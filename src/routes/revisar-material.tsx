@@ -1,0 +1,169 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
+import { ClassView } from "@/components/academic/ClassView";
+import { StatusBadge } from "@/components/ds";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { Button } from "@/components/ui/button";
+import { courses } from "@/data/catalog";
+import { coursesWithContent } from "@/data/classes";
+import { useClassContent } from "@/hooks/use-class-content";
+import { getLearningPath } from "@/lib/learning-path";
+import { usePreviewHost } from "@/lib/preview-host";
+import { cn } from "@/lib/utils";
+
+/**
+ * Revisión del material de los cursos sin iniciar sesión. Igual que el recorrido de muestra, solo
+ * existe en las vistas previas: en producción las clases se ven desde el aula.
+ */
+export const Route = createFileRoute("/revisar-material")({
+  validateSearch: (search: Record<string, unknown>): { curso?: string; clase?: string } => ({
+    ...(typeof search["curso"] === "string" ? { curso: search["curso"] } : {}),
+    ...(typeof search["clase"] === "string" ? { clase: search["clase"] } : {}),
+  }),
+  head: () => ({
+    meta: [
+      { title: "Revisar material | NODOTECH" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: ReviewPage,
+});
+
+const available = courses.filter((course) => coursesWithContent.includes(course.slug));
+const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
+
+function ReviewPage() {
+  const preview = usePreviewHost();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const course = available.find((c) => c.slug === search.curso) ?? available[0];
+  const slug = course?.slug ?? "";
+  const content = useClassContent(slug);
+  const classes = getLearningPath("course", slug)?.classes ?? [];
+  const index = Math.max(
+    0,
+    classes.findIndex((c) => c.id === search.clase),
+  );
+  const cls = classes[index];
+  const goTo = (curso: string, clase?: string) =>
+    navigate({ search: { curso, ...(clase ? { clase } : {}) } });
+
+  if (preview !== true || !content.ready || !cls)
+    return (
+      <PublicLayout>
+        <p role="status" className="container-site py-24 text-center text-muted-foreground">
+          {preview === false
+            ? "Esta página solo está disponible en la vista previa."
+            : content.failed
+              ? "No se pudo descargar el material. Recarga la página."
+              : "Cargando…"}
+        </p>
+      </PublicLayout>
+    );
+
+  const previous = classes[index - 1];
+  const next = classes[index + 1];
+
+  return (
+    <PublicLayout>
+      <div className="border-b border-gold/50 bg-gold/15">
+        <p className="container-site flex items-start gap-2 py-3 text-sm font-semibold text-foreground">
+          <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          Material propuesto, en revisión por los propietarios. Aquí se ve como lo verá el
+          estudiante; las notas no se guardan.
+        </p>
+      </div>
+      <div className="container-site py-8">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1.5 text-sm font-semibold">
+            Curso
+            <select
+              className={selectClass}
+              value={slug}
+              onChange={(e) => void goTo(e.target.value)}
+            >
+              {available.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold lg:hidden">
+            Clase
+            <select
+              className={selectClass}
+              value={cls.id}
+              onChange={(e) => void goTo(slug, e.target.value)}
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.position}. {c.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <nav aria-label="Clases del curso" className="hidden lg:block">
+            <ol className="space-y-1">
+              {classes.map((c) => (
+                <li key={c.id}>
+                  {c.moduleTitle !== classes[c.position - 2]?.moduleTitle && (
+                    <p className="label-mono px-3 pb-1 pt-4 uppercase text-muted-foreground">
+                      {c.moduleTitle}
+                    </p>
+                  )}
+                  <Link
+                    to="/revisar-material"
+                    search={{ curso: slug, clase: c.id }}
+                    aria-current={c.id === cls.id ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-lg px-3 py-2 text-sm",
+                      c.id === cls.id
+                        ? "bg-navy font-semibold text-white"
+                        : "text-foreground hover:bg-muted",
+                    )}
+                  >
+                    {c.position}. {c.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="label-mono uppercase text-teal">
+                {cls.moduleTitle} · Clase {cls.position} de {classes.length}
+              </p>
+              <StatusBadge status={cls.status} />
+            </div>
+            <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
+              {cls.title}
+            </h1>
+            <ClassView key={`${slug}-${cls.id}`} cls={cls} />
+            <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
+              <Button
+                variant="outline"
+                className="min-h-11"
+                disabled={!previous}
+                onClick={() => previous && void goTo(slug, previous.id)}
+              >
+                <ArrowLeft /> Clase anterior
+              </Button>
+              <Button
+                className="min-h-11"
+                disabled={!next}
+                onClick={() => next && void goTo(slug, next.id)}
+              >
+                Clase siguiente <ArrowRight />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </PublicLayout>
+  );
+}

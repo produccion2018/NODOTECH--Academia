@@ -1,0 +1,31 @@
+import type { ClassContent } from "./define";
+
+/**
+ * Contenido de las clases, un archivo por curso. Cada archivo exporta un objeto cuyas claves son
+ * los títulos de las clases en course-syllabi.ts. Se descarga solo el curso que se está viendo.
+ */
+export type CourseContent = Record<string, ClassContent>;
+
+const loaders: Record<string, () => Promise<{ default: CourseContent }>> = {
+  "html-desde-cero": () => import("./html-desde-cero"),
+  "javascript-desde-cero": () => import("./javascript-desde-cero"),
+};
+
+const cache = new Map<string, CourseContent>();
+
+export const coursesWithContent = Object.keys(loaders);
+
+/** true si el curso no tiene archivo de contenido o si ya está descargado. */
+export function isClassContentReady(slug: string) {
+  return !(slug in loaders) || cache.has(slug);
+}
+
+export async function loadClassContent(slug: string) {
+  const load = loaders[slug];
+  if (load && !cache.has(slug)) cache.set(slug, (await load()).default);
+  return cache.get(slug);
+}
+
+export function cachedClassContent(slug: string, classTitle: string): ClassContent | undefined {
+  return cache.get(slug)?.[classTitle];
+}

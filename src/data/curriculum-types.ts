@@ -11,6 +11,13 @@
 
 export type PublishStatus = "borrador" | "en revisión" | "publicado" | "archivado";
 
+/** Diagrama sencillo que el visor dibuja con la identidad del sitio. */
+export type SlideDiagram =
+  | { kind: "flujo"; steps: string[] }
+  | { kind: "comparacion"; columns: { title: string; items: string[] }[] }
+  | { kind: "tabla"; headers: string[]; rows: string[][] }
+  | { kind: "barras"; items: { label: string; value: number }[]; unit?: string };
+
 export type Slide = {
   id: string;
   title: string;
@@ -20,6 +27,7 @@ export type Slide = {
   image?: string;
   /** Fragmento de código opcional. */
   code?: { language: string; source: string };
+  diagram?: SlideDiagram;
   /** Pie de la diapositiva: aclaración, error frecuente o dato clave. */
   note?: string;
 };
@@ -66,6 +74,9 @@ export type Activity = {
 
 export type Resource = { title: string; url: string; kind: "pdf" | "imagen" | "enlace" };
 
+/** Término clave de la clase con su definición. */
+export type Concept = { term: string; definition: string };
+
 export type CurriculumClass = {
   id: string;
   title: string;
@@ -73,12 +84,17 @@ export type CurriculumClass = {
   topics: string[];
   objectives?: string[];
   description?: string;
-  /** Contenido teórico de la clase. */
+  /** Duración estimada en minutos. */
+  durationMinutes?: number;
+  concepts?: Concept[];
+  /** Contenido teórico de la clase. Admite «## subtítulo», viñetas con «- » y `código`. */
   theory?: string;
   status: PublishStatus;
   presentation?: Presentation;
   video?: ClassVideo;
   example?: string;
+  /** Lenguaje del ejemplo. Sin lenguaje, el ejemplo se muestra como texto. */
+  exampleLanguage?: string;
   activity?: Activity;
   evaluation?: Evaluation;
   resources?: Resource[];
