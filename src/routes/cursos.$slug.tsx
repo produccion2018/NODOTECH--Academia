@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { countCourseLessons, getCourse, getProgram, type Course } from "@/data/catalog";
 import { useContentOverrides } from "@/lib/admin";
-import { findOverride } from "@/lib/content-overrides";
+import { findOverride, useHiddenItems } from "@/lib/content-overrides";
 
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
@@ -45,6 +45,7 @@ function CourseDetailPage() {
 }
 
 function CourseDetailPageContent({ baseCourse }: { baseCourse: Course }) {
+  const hidden = useHiddenItems();
   const override = findOverride(useContentOverrides().data, "course", baseCourse.slug);
   const course = {
     ...baseCourse,
@@ -64,7 +65,7 @@ function CourseDetailPageContent({ baseCourse }: { baseCourse: Course }) {
     </Button>
   );
 
-  if (override?.published === false)
+  if (override?.published === false || hidden.has(`course:${course.slug}`))
     return (
       <PublicLayout>
         <p className="container-site py-24 text-center text-muted-foreground">Este curso no está disponible en este momento.</p>

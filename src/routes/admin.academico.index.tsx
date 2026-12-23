@@ -35,6 +35,7 @@ type Item = {
   slug: string;
   title: string;
   published: boolean;
+  archived: boolean;
   edited: boolean;
   isNew: boolean;
 };
@@ -46,6 +47,7 @@ function AcademicAdmin() {
   const [message, setMessage] = useState("");
   const [newType, setNewType] = useState<"program" | "course">("program");
   const [newTitle, setNewTitle] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
   const rows = overrides.data;
 
   const keys = [
@@ -65,11 +67,14 @@ function AcademicAdmin() {
       slug,
       title: resolved.title,
       published: resolved.published,
+      archived: Boolean(findOverride(rows, type, slug)?.data.archived),
       isNew: resolved.isNew,
       edited: Boolean(rows?.some((r) => r.item_type === type && r.item_slug === slug)),
     });
   }
   items.sort((a, b) => Number(b.published) - Number(a.published) || a.type.localeCompare(b.type));
+  const archivedCount = items.filter((i) => i.archived).length;
+  const listed = items.filter((i) => i.archived === showArchived);
 
   /** Copia a la base la clave de respuestas de las evaluaciones que vienen en el catálogo, para que la base pueda corregirlas. */
   async function enableCatalogEvaluations() {
@@ -105,6 +110,21 @@ function AcademicAdmin() {
     );
   }
 
+  /** Archivar despublica y oculta; desarchivar lo deja como borrador. Los inscritos conservan su acceso al aula. */
+  function toggleArchived(item: Item) {
+    const current = rows?.find((r) => r.item_type === item.type && r.item_slug === item.slug);
+    const row: Omit<ContentRow, "updated_at"> = {
+      item_type: item.type,
+      item_slug: item.slug,
+      published: false,
+      data: { ...(current?.data ?? {}), archived: !item.archived },
+    };
+    return run(
+      () => save(row, item.archived ? "desarchivar" : "archivar"),
+      `${item.title}: ${item.archived ? "sacado del archivo (queda en borrador)" : "archivado"}.`,
+    );
+  }
+
   function create(event: React.FormEvent) {
     event.preventDefault();
     const slug = slugify(newTitle);
@@ -136,7 +156,7 @@ function AcademicAdmin() {
     {
       key: "estado",
       header: "Estado",
-      cell: (i) => <StatusBadge status={i.published ? "publicado" : "borrador"} />,
+      cell: (i) => <StatusBadge status={i.archived ? "archivado" : i.published ? "publicado" : "borrador"} />,
     },
     {
       key: "origen",
@@ -154,15 +174,32 @@ function AcademicAdmin() {
               Editar
             </Link>
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => togglePublished(i)}
-            disabled={Boolean(overrides.error)}
-          >
-            {i.published ? "Despublicar" : "Publicar"}
-          </Button>
+          {!i.archived && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => togglePublished(i)}
+              disabled={Boolean(overrides.error)}
+            >
+              {i.published ? "Despublicar" : "Publicar"}
+            </Button>
+          )}
+          <ConfirmAction
+            trigger={
+              <Button size="sm" variant="outline" className="min-h-11" disabled={Boolean(overrides.error)}>
+                {i.archived ? "Sacar del archivo" : "Archivar"}
+              </Button>
+            }
+            title={i.archived ? `¿Sacar ${i.title} del archivo?` : `¿Archivar ${i.title}?`}
+            description={
+              i.archived
+                ? "Vuelve a la lista como borrador. Para que se vea en el sitio, publícalo después."
+                : "Deja de verse en el sitio y no recibe nuevas inscripciones. No se borra nada y los estudiantes inscritos conservan su aula."
+            }
+            confirmLabel={i.archived ? "Sacar del archivo" : "Archivar"}
+            onConfirm={() => toggleArchived(i)}
+          />
           {i.edited && (
             <ConfirmAction
               trigger={
@@ -242,10 +279,18 @@ function AcademicAdmin() {
           {message}
         </p>
       )}
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button variant={showArchived ? "outline" : "secondary"} className="min-h-11" onClick={() => setShowArchived(false)}>
+          Activos
+        </Button>
+        <Button variant={showArchived ? "secondary" : "outline"} className="min-h-11" onClick={() => setShowArchived(true)}>
+          Archivados ({archivedCount})
+        </Button>
+      </div>
+      <div className="mt-4">
         <ResponsiveTable
-          caption="Carreras y cursos"
-          rows={items}
+          caption={showArchived ? "Carreras y cursos archivados" : "Carreras y cursos"}
+          rows={listed}
           columns={columns}
           rowKey={(i) => `${i.type}:${i.slug}`}
         />

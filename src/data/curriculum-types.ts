@@ -146,11 +146,42 @@ export type CurriculumClass = {
   resources?: Resource[];
 };
 
-export type CurriculumUnit = { id: string; title: string; classes: CurriculumClass[] };
+export type CurriculumUnit = { id: string; title: string; description?: string; classes: CurriculumClass[] };
 
-export type CurriculumModule = { id: string; title: string; units: CurriculumUnit[] };
+export type CurriculumModule = {
+  id: string;
+  title: string;
+  description?: string;
+  /** Curso de la etapa al que pertenece el módulo (id de `CurriculumStage.courses`). */
+  course?: string;
+  units: CurriculumUnit[];
+};
 
-export type CurriculumStage = { id: string; title: string; modules: CurriculumModule[] };
+/** Curso dentro de una etapa de carrera: Carrera → etapas → cursos → módulos → unidades → clases. */
+export type StageCourse = {
+  id: string;
+  title: string;
+  description?: string;
+  /** Curso del catálogo al que corresponde, si es el mismo. */
+  courseSlug?: string;
+};
+
+export type CurriculumStage = {
+  id: string;
+  title: string;
+  description?: string;
+  /** Cursos de la etapa. Los módulos se agrupan por `CurriculumModule.course`. */
+  courses?: StageCourse[];
+  modules: CurriculumModule[];
+};
+
+/** Módulos de una etapa agrupados por curso. Los que no tienen curso van en un grupo sin curso al final. */
+export function groupModulesByCourse(stage: CurriculumStage) {
+  const courses = stage.courses ?? [];
+  const groups = courses.map((course) => ({ course, modules: stage.modules.filter((m) => m.course === course.id) }));
+  const loose = stage.modules.filter((m) => !m.course || !courses.some((c) => c.id === m.course));
+  return loose.length || !groups.length ? [...groups, { course: undefined, modules: loose }] : groups;
+}
 
 export type ProgramCurriculum = {
   programSlug: string;

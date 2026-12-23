@@ -21,6 +21,8 @@ export type ContentData = {
   /** Cursos que forman parte de una carrera (solo carreras). */
   courseSlugs?: string[];
   curriculum?: ProgramCurriculum;
+  /** Archivado: no se publica ni se muestra en la lista principal del panel. No borra nada. */
+  archived?: boolean;
 };
 
 export type ContentRow = {

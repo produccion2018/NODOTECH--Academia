@@ -10,7 +10,7 @@ import { programDetails } from "@/data/fichas";
 import { getCoursesForProgram, getProgram, type Program } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import { useContentOverrides } from "@/lib/admin";
-import { findOverride } from "@/lib/content-overrides";
+import { findOverride, useHiddenItems } from "@/lib/content-overrides";
 import { countCurriculumClasses, countCurriculumModules } from "@/data/curriculum-types";
 import { courseToTile } from "@/lib/catalog-tiles";
 
@@ -60,6 +60,7 @@ function ProgramDetailPage() {
 
 function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
   // Cambios hechos por los propietarios en el panel (si la tabla existe); si no, se usa el catálogo.
+  const hidden = useHiddenItems();
   const override = findOverride(useContentOverrides().data, "program", baseProgram.slug);
   const program = {
     ...baseProgram,
@@ -79,7 +80,7 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
     </Button>
   );
 
-  if (override?.published === false)
+  if (override?.published === false || hidden.has(`program:${baseProgram.slug}`))
     return (
       <PublicLayout>
         <p className="container-site py-24 text-center text-muted-foreground">Esta carrera no está disponible en este momento.</p>

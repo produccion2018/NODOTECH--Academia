@@ -31,7 +31,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { courses, getCatalogItem, programs } from "@/data/catalog";
 import { useContentOverrides } from "@/lib/admin";
-import { panelOnlyItems } from "@/lib/content-overrides";
+import { panelOnlyItems, useHiddenItems } from "@/lib/content-overrides";
 import {
   activeCities,
   cities,
@@ -100,9 +100,16 @@ const steps = [
 function EnrollPage() {
   const search = Route.useSearch();
   // Carreras y cursos creados y publicados desde el panel de propietarios.
-  const panelItems = panelOnlyItems(useContentOverrides().data);
+  const overrideRows = useContentOverrides().data;
+  const panelItems = panelOnlyItems(overrideRows);
+  // Lo despublicado o archivado en el panel no recibe inscripciones (la base también lo rechaza).
+  const hidden = useHiddenItems();
+  const openPrograms = programs.filter((p) => !hidden.has(`program:${p.slug}`));
+  const openCourses = courses.filter((c) => !hidden.has(`course:${c.slug}`));
   const findItem = (type: string | undefined, slug: string | undefined) =>
-    getCatalogItem(type, slug) ?? panelItems.find((p) => p.type === type && p.slug === slug);
+    hidden.has(`${type}:${slug}`)
+      ? undefined
+      : (getCatalogItem(type, slug) ?? panelItems.find((p) => p.type === type && p.slug === slug));
   const preset = findItem(search.type, search.item);
   const [selection, setSelection] = useState(preset ? `${preset.type}:${preset.slug}` : "");
   const presetKey = preset ? `${preset.type}:${preset.slug}` : "";
@@ -310,7 +317,7 @@ function EnrollPage() {
                     <SelectContent>
                       <SelectGroup>
                         <SelectLabel>Programas integrales</SelectLabel>
-                        {programs.map((program) => (
+                        {openPrograms.map((program) => (
                           <SelectItem key={program.slug} value={`program:${program.slug}`}>
                             {program.title}
                           </SelectItem>
@@ -325,7 +332,7 @@ function EnrollPage() {
                       </SelectGroup>
                       <SelectGroup>
                         <SelectLabel>Cursos cortos</SelectLabel>
-                        {courses.map((course) => (
+                        {openCourses.map((course) => (
                           <SelectItem key={course.slug} value={`course:${course.slug}`}>
                             {course.title}
                           </SelectItem>

@@ -2,7 +2,9 @@ import { getCourse, getProgram, type Course } from "@/data/catalog";
 import { cachedClassContent, withClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { ProgramCurriculum } from "@/data/curriculum-types";
-import type { ContentRow } from "@/lib/admin";
+import { useQuery } from "@tanstack/react-query";
+import { db, usesNeon } from "@/integrations/db/client";
+import { useContentOverrides, type ContentRow } from "@/lib/admin";
 
 /** Un curso expresado con la misma estructura que una carrera (una sola etapa). */
 export function courseCurriculum(course: Course): ProgramCurriculum {
@@ -104,4 +106,35 @@ export function panelOnlyItems(rows: ContentRow[] | undefined): PanelItem[] {
       summary: r.data.summary ?? "",
       duration: r.data.duration ?? "A definir",
     }));
+}
+
+/** Carreras y cursos del catálogo que los propietarios despublicaron o archivaron desde el panel. */
+export function hiddenItemKeys(rows: ContentRow[] | undefined): Set<string> {
+  return new Set(
+    (rows ?? [])
+      .filter((r) => r.published === false || r.data.archived === true)
+      .map((r) => `${r.item_type}:${r.item_slug}`),
+  );
+}
+
+/**
+ * Lo despublicado o archivado, también para visitantes: la política de academic_content no les deja leer
+ * esas filas, así que la base lo informa con hidden_catalog_items() (solo tipo y slug).
+ */
+export function useHiddenItems(): Set<string> {
+  const overrides = useContentOverrides();
+  const hidden = useQuery({
+    queryKey: ["hidden-catalog-items"],
+    enabled: usesNeon,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("hidden_catalog_items");
+      if (error) throw error;
+      return ((data ?? []) as { item_type: string; item_slug: string }[]).map(
+        (r) => `${r.item_type}:${r.item_slug}`,
+      );
+    },
+  });
+  const keys = hiddenItemKeys(overrides.data);
+  for (const k of hidden.data ?? []) keys.add(k);
+  return keys;
 }

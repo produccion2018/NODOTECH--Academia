@@ -367,6 +367,59 @@ function ItemEditor() {
                   onDelete={() => remove("stage", [s], stage.title)}
                 />
               </div>
+              <DescriptionField
+                label="Descripción de la etapa"
+                value={stage.description ?? ""}
+                onChange={(v) => update((c) => setDescription(c.stages[s]!, v))}
+              />
+              {itemType === "program" && (
+                <div className="mt-2 rounded-lg border border-dashed border-border p-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Cursos de esta etapa</p>
+                  <ul className="mt-1 space-y-1">
+                    {(stage.courses ?? []).map((course, ci) => (
+                      <li key={course.id} className="flex items-center gap-1">
+                        <Input
+                          aria-label="Nombre del curso de la etapa"
+                          className="h-11 text-sm"
+                          value={course.title}
+                          onChange={(e) => update((c) => { c.stages[s]!.courses![ci]!.title = e.target.value; })}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-11 shrink-0"
+                          aria-label={`Quitar el curso ${course.title}`}
+                          onClick={() => {
+                            if (!window.confirm(`¿Quitar el curso «${course.title}»? Sus módulos quedan en la etapa sin curso.`)) return;
+                            update((c) => {
+                              const st = c.stages[s]!;
+                              st.courses = (st.courses ?? []).filter((x) => x.id !== course.id);
+                              st.modules.forEach((mm) => { if (mm.course === course.id) delete mm.course; });
+                            });
+                          }}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-11"
+                    onClick={() =>
+                      update((c) => {
+                        const st = c.stages[s]!;
+                        st.courses = [...(st.courses ?? []), { id: uid(), title: `Curso ${(st.courses?.length ?? 0) + 1}` }];
+                      })
+                    }
+                  >
+                    <Plus className="size-4" /> Curso
+                  </Button>
+                </div>
+              )}
               <div className="mt-2 space-y-3 border-l-2 border-border pl-3">
                 {stage.modules.map((mod, m) => (
                   <div key={mod.id}>
@@ -384,6 +437,34 @@ function ItemEditor() {
                         onDelete={() => remove("module", [s, m], mod.title)}
                       />
                     </div>
+                    {itemType === "program" && (stage.courses ?? []).length > 0 && (
+                      <label className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                        Curso
+                        <select
+                          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                          value={mod.course ?? ""}
+                          onChange={(e) =>
+                            update((c) => {
+                              const target = c.stages[s]!.modules[m]!;
+                              if (e.target.value) target.course = e.target.value;
+                              else delete target.course;
+                            })
+                          }
+                        >
+                          <option value="">Sin curso</option>
+                          {(stage.courses ?? []).map((course) => (
+                            <option key={course.id} value={course.id}>
+                              {course.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <DescriptionField
+                      label="Descripción del módulo"
+                      value={mod.description ?? ""}
+                      onChange={(v) => update((c) => setDescription(c.stages[s]!.modules[m]!, v))}
+                    />
                     <div className="mt-1 space-y-2 border-l border-dashed border-border pl-3">
                       {mod.units.map((unit, u) => (
                         <div key={unit.id}>
@@ -405,6 +486,11 @@ function ItemEditor() {
                               onDelete={() => remove("unit", [s, m, u], unit.title)}
                             />
                           </div>
+                          <DescriptionField
+                            label="Descripción de la unidad"
+                            value={unit.description ?? ""}
+                            onChange={(v) => update((c) => setDescription(c.stages[s]!.modules[m]!.units[u]!, v))}
+                          />
                           <ul className="mt-1 space-y-1 pl-3">
                             {unit.classes.map((cls, k) => (
                               <li key={cls.id} className="flex items-center gap-1">
@@ -535,4 +621,21 @@ function ItemEditor() {
       </div>
     </AdminShell>
   );
+}
+
+/** Descripción opcional de una etapa, módulo o unidad; plegada para no alargar el árbol. */
+function DescriptionField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <details className="mt-1 text-xs">
+      <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">
+        {value ? `${label} ✓` : `${label} (opcional)`}
+      </summary>
+      <Textarea aria-label={label} rows={2} value={value} onChange={(e) => onChange(e.target.value)} className="text-sm" />
+    </details>
+  );
+}
+
+function setDescription(target: { description?: string }, value: string) {
+  if (value.trim()) target.description = value;
+  else delete target.description;
 }
