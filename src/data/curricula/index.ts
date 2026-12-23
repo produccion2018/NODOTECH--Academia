@@ -625,20 +625,136 @@ const datos = buildCurriculum({
   proposedDuration: "10 meses",
   stageCount: 2,
   modules: [
-    "Fundamentos de datos",
-    "Excel",
-    "Fórmulas",
-    "Funciones",
-    "Tablas dinámicas",
-    "Limpieza de datos",
-    "SQL",
-    "Bases de datos",
-    "Visualización",
-    "Power BI",
-    "Dashboards",
-    "Indicadores",
-    "Análisis e interpretación",
-  ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de datos",
+      topics: [
+        [
+          "Qué es un dato y qué puede responder",
+          "carrera-datos#Qué es un dato y qué puede responder",
+        ],
+      ],
+    },
+    {
+      title: "Excel",
+      topics: [
+        ["Libro, hojas, celdas y rangos", "excel-basico#Libro, hojas, celdas y rangos"],
+        ["Formato de números, fechas y tablas", "excel-basico#Formato de números, fechas y tablas"],
+        ["Ordenar y filtrar", "excel-basico#Ordenar y filtrar"],
+      ],
+    },
+    {
+      title: "Fórmulas",
+      topics: [
+        [
+          "Operaciones y referencias relativas y absolutas",
+          "excel-basico#Operaciones y referencias relativas y absolutas",
+        ],
+      ],
+    },
+    {
+      title: "Funciones",
+      topics: [
+        ["SUMA, PROMEDIO, CONTAR y SI", "excel-basico#SUMA, PROMEDIO, CONTAR y SI"],
+        ["BUSCARX para cruzar datos", "excel-basico#BUSCARX para cruzar datos"],
+      ],
+    },
+    {
+      title: "Tablas dinámicas",
+      topics: [
+        ["Tablas dinámicas", "excel-basico#Tablas dinámicas"],
+        ["Gráficos simples", "excel-basico#Gráficos simples"],
+      ],
+    },
+    {
+      title: "Limpieza de datos",
+      topics: [
+        ["Limpiar datos en Excel", "carrera-datos#Limpiar datos en Excel"],
+        [
+          "Power Query: limpiar una vez, repetir siempre",
+          "carrera-datos#Power Query: limpiar una vez, repetir siempre",
+        ],
+      ],
+    },
+    {
+      title: "SQL",
+      topics: [
+        [
+          "Preparar el entorno y cargar datos de práctica",
+          "sql-desde-cero#Preparar el entorno y cargar datos de práctica",
+        ],
+        ["SELECT y WHERE", "sql-desde-cero#SELECT y WHERE"],
+        ["ORDER BY y LIMIT", "sql-desde-cero#ORDER BY y LIMIT"],
+        ["Funciones de agregación y GROUP BY", "sql-desde-cero#Funciones de agregación y GROUP BY"],
+      ],
+    },
+    {
+      title: "Bases de datos",
+      topics: [
+        ["Tablas, filas, columnas y claves", "sql-desde-cero#Tablas, filas, columnas y claves"],
+        ["JOIN entre tablas", "sql-desde-cero#JOIN entre tablas"],
+        [
+          "Buenas prácticas y errores frecuentes",
+          "sql-desde-cero#Buenas prácticas y errores frecuentes",
+        ],
+      ],
+    },
+    {
+      title: "Visualización",
+      topics: [
+        [
+          "Qué pregunta responde un gráfico",
+          "visualizacion-de-datos#Qué pregunta responde un gráfico",
+        ],
+        [
+          "Barras, líneas, dispersión y cuándo usar cada uno",
+          "visualizacion-de-datos#Barras, líneas, dispersión y cuándo usar cada uno",
+        ],
+        [
+          "Ejes, escalas y comparaciones justas",
+          "visualizacion-de-datos#Ejes, escalas y comparaciones justas",
+        ],
+        [
+          "Color con propósito y accesible",
+          "visualizacion-de-datos#Color con propósito y accesible",
+        ],
+        [
+          "Títulos y etiquetas que explican",
+          "visualizacion-de-datos#Títulos y etiquetas que explican",
+        ],
+      ],
+    },
+    {
+      title: "Power BI",
+      topics: [
+        [
+          "Un tablero en Power BI desde cero",
+          "visualizacion-de-datos#Un tablero en Power BI desde cero",
+        ],
+        ["Modelo y medidas en Power BI", "carrera-datos#Modelo y medidas en Power BI"],
+      ],
+    },
+    {
+      title: "Dashboards",
+      topics: [
+        ["Diseñar un dashboard que se use", "carrera-datos#Diseñar un dashboard que se use"],
+      ],
+    },
+    {
+      title: "Indicadores",
+      topics: [["Indicadores clave", "visualizacion-de-datos#Indicadores clave"]],
+    },
+    {
+      title: "Análisis e interpretación",
+      topics: [
+        ["Analizar sin engañarse", "carrera-datos#Analizar sin engañarse"],
+        [
+          "Contar la historia de los datos",
+          "visualizacion-de-datos#Contar la historia de los datos",
+        ],
+        ["Del análisis a la recomendación", "carrera-datos#Del análisis a la recomendación"],
+      ],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 
