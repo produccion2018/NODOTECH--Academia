@@ -188,7 +188,8 @@ async function noOverflow(page) {
     check("Biblioteca: el PDF queda en su carpeta y marcado solo estudiantes",
       (await rowOf(`privado-${tag}.pdf`).innerText()).includes("Solo estudiantes aprobados") && (await rowOf(`privado-${tag}.pdf`).innerText()).includes(folder));
     await rowOf(`privado-${tag}.pdf`).getByRole("button", { name: "Copiar enlace" }).click();
-    const linkText = await page.locator("[role=status]").first().innerText();
+    await page.locator("[role=status]").filter({ hasText: "Enlace" }).first().waitFor({ timeout: 10000 }).catch(() => {});
+    const linkText = await page.locator("[role=status]").filter({ hasText: "Enlace" }).first().innerText().catch(() => "");
     const fileId = (linkText.match(/archivo\/([0-9a-f-]{36})/) || [])[1];
     check("Biblioteca: copiar enlace del archivo", Boolean(fileId), linkText);
     await rowOf(`guia-${tag}.docx`).getByRole("button", { name: "Editar" }).click();
@@ -203,7 +204,7 @@ async function noOverflow(page) {
     const opens = async (ctx) => {
       await ctx.page.goto(`${BASE}/archivo/${fileId}`);
       await ctx.page.waitForTimeout(8000);
-      return (await ctx.page.getByText("no tienes permiso").count()) === 0;
+      return (await ctx.page.getByText("no tienes permiso").count()) === 0 && (await ctx.page.getByRole("alert").count()) === 0;
     };
     check("Material solo estudiantes: un visitante no lo abre", !(await opens(anon)));
     await login(stu.page, state.student.email, state.student.password);
@@ -242,6 +243,37 @@ async function noOverflow(page) {
       }
     }
     check(`Responsive: ${pages.length} pantallas × 7 anchos sin desborde horizontal`, bad.length === 0, bad.join(", "));
+    const allErrors = [...errors, ...stu.errors, ...anon.errors];
+    check("Sin errores de página", allErrors.length === 0, allErrors.slice(0, 3).join(" | "));
+    await stu.context.close();
+    await anon.context.close();
+    await context.close();
+  }
+
+  // Fase extra: acceso al material solo para estudiantes con la inscripción ya aprobada (después de «panel»).
+  if (PHASE === "acceso") {
+    const state = JSON.parse(fs.readFileSync(STATE, "utf8"));
+    const tag = String(state.ts).slice(-6);
+    const { page, context, errors } = await newPage(browser);
+    const anon = await newPage(browser);
+    const stu = await newPage(browser);
+    await login(page, state.owner.email, state.owner.password);
+    await page.goto(`${BASE}/admin/biblioteca`);
+    check("Propietario pasa el doble factor", await passMfa(page, state));
+    await visible(page, `privado-${tag}.pdf`);
+    await page.locator("li, tr").filter({ hasText: `privado-${tag}.pdf` }).first().getByRole("button", { name: "Copiar enlace" }).click();
+    await page.locator("[role=status]").filter({ hasText: "Enlace" }).first().waitFor({ timeout: 10000 }).catch(() => {});
+    const linkText = await page.locator("[role=status]").filter({ hasText: "Enlace" }).first().innerText().catch(() => "");
+    const fileId = (linkText.match(/archivo\/([0-9a-f-]{36})/) || [])[1];
+    check("Biblioteca: copiar enlace del archivo", Boolean(fileId), linkText);
+    const opens = async (ctx) => {
+      await ctx.page.goto(`${BASE}/archivo/${fileId}`);
+      await ctx.page.waitForTimeout(8000);
+      return (await ctx.page.getByText("no tienes permiso").count()) === 0 && (await ctx.page.getByRole("alert").count()) === 0;
+    };
+    check("Material solo estudiantes: un visitante no lo abre", !(await opens(anon)));
+    await login(stu.page, state.student.email, state.student.password);
+    check("Material solo estudiantes: el estudiante con inscripción aprobada lo abre", await opens(stu));
     const allErrors = [...errors, ...stu.errors, ...anon.errors];
     check("Sin errores de página", allErrors.length === 0, allErrors.slice(0, 3).join(" | "));
     await stu.context.close();
