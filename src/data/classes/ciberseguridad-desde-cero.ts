@@ -1177,7 +1177,10 @@ Agenda un recordatorio mensual. Si tu equipo ya no recibe parches, escribe qué 
       ),
     ],
     resources: [
-      ["Microsoft: Seguridad de Windows", "https://support.microsoft.com/es-es/windows/security"],
+      [
+        "Microsoft: Seguridad de Windows",
+        "https://support.microsoft.com/es-ES/Windows/Security/Windows-Security/stay-protected-with-the-windows-security-app",
+      ],
       [
         "Google Play Protect: cómo ayuda a proteger tu equipo",
         "https://support.google.com/googleplay/answer/2812853?hl=es",
@@ -1544,7 +1547,7 @@ Entrega la tabla y el resultado de la restauración. Si no puedes comprar un dis
     resources: [
       [
         "Microsoft: hacer copias de seguridad en Windows",
-        "https://support.microsoft.com/es-es/windows/backup",
+        "https://support.microsoft.com/es-mx/help/4521035/choose-a-backup-solution-in-windows-10",
       ],
       ["Apple: copia de seguridad con Time Machine", "https://support.apple.com/es-co/104984"],
     ],

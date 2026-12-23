@@ -1217,7 +1217,7 @@ Combínalas para una mesa de 4 personas con platos de 28000. Luego cambia un sol
     resources: [
       [
         "MDN: funciones, bloques reutilizables",
-        "https://developer.mozilla.org/es/docs/Learn_web_development/Core/Scripting/Functions",
+        "https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Functions",
       ],
       [
         "MDN: valores de retorno",
@@ -1657,7 +1657,7 @@ Cambia un dato del array y recarga: la página debe actualizarse sin tocar el HT
     resources: [
       [
         "MDN: manipular documentos",
-        "https://developer.mozilla.org/es/docs/Learn_web_development/Core/Scripting/DOM_scripting",
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting",
       ],
       [
         "MDN: querySelector",

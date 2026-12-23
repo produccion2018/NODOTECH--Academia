@@ -730,7 +730,10 @@ Entrega capturas y tres mejoras en orden de prioridad.`,
         "Google: guía de SEO para principiantes",
         "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=es",
       ],
-      ["Perfil de Negocio de Google", "https://www.google.com/intl/es-419_co/business/"],
+      [
+        "Perfil de Negocio de Google",
+        "https://business.google.com/es-all/business-profile/?hl=es-419",
+      ],
     ],
   }),
 

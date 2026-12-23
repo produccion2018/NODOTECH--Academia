@@ -414,7 +414,7 @@ Entrega una captura del editor con la carpeta abierta y otra del navegador.`,
       ["Visual Studio Code: descarga oficial", "https://code.visualstudio.com/"],
       [
         "MDN: archivos y estructura de un sitio",
-        "https://developer.mozilla.org/es/docs/Learn_web_development/Getting_started/Your_first_website/Dealing_with_files",
+        "https://developer.mozilla.org/es/docs/Learn_web_development/Getting_started/Environment_setup/Dealing_with_files",
       ],
     ],
   }),
@@ -815,7 +815,7 @@ Prueba final: lee solo los títulos. ¿Se entiende de qué trata el texto?`,
       ],
       [
         "MDN: énfasis e importancia",
-        "https://developer.mozilla.org/es/docs/Learn_web_development/Core/Structuring_content/Emphasis_and_importance",
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Emphasis_and_importance",
       ],
     ],
   }),
@@ -1039,7 +1039,7 @@ Comprueba el \`alt\`: cambia a propósito el nombre de una imagen en \`src\` y m
       ],
       [
         "W3C: árbol de decisión para el texto alternativo",
-        "https://www.w3.org/WAI/tutorials/images/decision-tree/es",
+        "https://www.w3.org/WAI/tutorials/images/decision-tree/",
       ],
     ],
   }),
@@ -2100,7 +2100,7 @@ Entrega una tabla con tres columnas: problema, a quién afecta y cómo lo resolv
     resources: [
       [
         "W3C: revisiones fáciles de accesibilidad",
-        "https://www.w3.org/WAI/test-evaluate/preliminary/es",
+        "https://www.w3.org/WAI/test-evaluate/preliminary/",
       ],
       [
         "MDN: HTML y accesibilidad",

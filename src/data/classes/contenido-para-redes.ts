@@ -1134,7 +1134,7 @@ Míralo una vez sin sonido y otra sin mirar la pantalla. ¿Se entiende en ambos 
     resources: [
       [
         "TikTok: biblioteca de música comercial",
-        "https://ads.tiktok.com/business/creativecenter/music/pc/es",
+        "https://support.tiktok.com/es/business-and-creator/creator-and-business-accounts/commercial-use-of-music-on-tiktok",
       ],
     ],
   }),

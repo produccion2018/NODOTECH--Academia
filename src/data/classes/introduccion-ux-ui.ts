@@ -550,7 +550,7 @@ Lee el problema a uno de tus entrevistados: ¿se reconoce en él? Anota su reacc
     resources: [
       [
         "Interaction Design Foundation: ¿cómo podríamos? (en inglés)",
-        "https://www.interaction-design.org/literature/topics/how-might-we",
+        "https://ixdf.org/literature/topics/how-might-we",
       ],
     ],
   }),

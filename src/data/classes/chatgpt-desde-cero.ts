@@ -612,10 +612,6 @@ Entrega una tabla con el pedido vago, el claro y qué mejoró. En al menos uno a
     ],
     resources: [
       [
-        "OpenAI: buenas prácticas para escribir prompts",
-        "https://help.openai.com/es-419/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api",
-      ],
-      [
         "Prompting Guide en español: elementos de un prompt",
         "https://www.promptingguide.ai/es/introduction/elements",
       ],
