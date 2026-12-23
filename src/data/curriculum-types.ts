@@ -25,6 +25,8 @@ export type Slide = {
   points?: string[];
   /** Imagen ilustrativa opcional (URL pública). */
   image?: string;
+  /** Lo que muestra la imagen, para quien no puede verla. */
+  imageAlt?: string;
   /** Fragmento de código opcional. */
   code?: { language: string; source: string };
   diagram?: SlideDiagram;

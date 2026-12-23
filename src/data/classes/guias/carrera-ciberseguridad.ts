@@ -685,6 +685,69 @@ const guides: CourseGuides = {
     ],
     reviewMode: "sin-ia",
   },
+  "Usuarios y permisos: cada quien con su llave": {
+    opening:
+      '"La clave es admin123, está en el papelito." Todos entran, todos pueden borrar todo y, cuando algo desaparece, el culpable se llama "admin". Pobre admin, siempre tiene la culpa.',
+    demo: [
+      [
+        'Matriz llena de "nada"',
+        'Arranco con todas las celdas cerradas. Recepción necesita la agenda: subo a "modificar". ¿Fórmulas médicas? No me dieron una razón. Sigue en "nada".',
+      ],
+      [
+        "Cuenta estándar intentando instalar",
+        "Me pide la clave de administrador. Ese aviso que tanto molesta es justo el que frena a un programa que nadie invitó.",
+      ],
+    ],
+    realCase:
+      "Cuando prestas la casa en vacaciones entregas una llave, no el llavero entero con la del carro y la de la oficina. Y al volver, la pides.",
+    closing:
+      "Una cuenta por persona, permisos por función, lo mínimo que alcance, fecha para lo temporal y salida el mismo día.",
+    mistakes: [
+      ["Compartir una cuenta entre varios", "Crea una para cada persona"],
+      ["Trabajar todo el día como administrador", "Usa una cuenta estándar"],
+      ["Copiar los permisos de un compañero al nuevo", "Asigna el rol que corresponde"],
+    ],
+    practices: [
+      'Empieza cada permiso en "nada"',
+      "Pon vencimiento a las excepciones",
+      "Revisa la matriz cada tres meses",
+    ],
+    activity: {
+      objective: "Diseñar y justificar los accesos de una organización pequeña.",
+      minutes: 90,
+      resources: ["Una organización que lo autorice o inventada", "Tu propio equipo"],
+      criteria: [
+        "Cada permiso alto tiene una tarea que lo explica",
+        "La excepción tiene vencimiento",
+        "La lista de salida cabe en un día",
+      ],
+      deliverable: "Matriz, excepción, prueba de la cuenta estándar y lista de salida.",
+      feedback:
+        'Busca en tu matriz el rol con más "administrar". Pregúntate qué pasaría si mañana roban esa cuenta y baja lo que no resista la respuesta.',
+    },
+    review: [
+      [
+        "¿Qué propone el principio de mínimo privilegio?",
+        "Dar solo el acceso necesario y por el tiempo necesario",
+        "Dar acceso total a los jefes",
+        "Quitar todas las claves",
+        "Compartir una cuenta",
+      ],
+      [
+        "Ya comprobaste quién es la persona. ¿Qué falta decidir con la autorización?",
+        "Qué puede hacer una persona ya identificada",
+        "Cómo se llama",
+        "En qué ciudad está",
+        "Cuántos años tiene",
+      ],
+      {
+        open: "¿Por qué desactivar una cuenta antes de borrarla?",
+        expected:
+          "Para cortar el acceso de inmediato y conservar registros y archivos mientras se entregan a otra persona.",
+      },
+    ],
+    reviewMode: "sin-ia",
+  },
 };
 
 export default guides;

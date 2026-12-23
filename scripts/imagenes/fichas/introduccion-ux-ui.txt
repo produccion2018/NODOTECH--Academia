@@ -1,0 +1,96 @@
+= Qué es UX y qué es UI
+par: UI bonita, UX mala | UI sencilla, UX buena
+Se puede ver bien y funcionar mal
+La UI es lo que se ve. La UX es lo que le pasa a la persona de principio a fin.
+h Reserva tu cita
+b Continuar
+s Paso 1 de 9
+x Al final: «No hay horarios»
+> h Reserva tu cita
+> p Hoy hay lugar a las 3 y a las 4 p. m.
+> b Reservar a las 3
+> ok Listo en un paso
+= Entrevistas y observación
+documento: GUION DE ENTREVISTA
+Pregunta por lo que pasó, no por lo que opinan
+Quédate en silencio unos segundos después de cada respuesta: ahí sale lo mejor.
+x ¿Te gustaría una app para citas? ## Pregunta cerrada: todos dicen que sí
+ok Cuéntame la última vez que pediste una cita ## Abierta y sobre un hecho real
+ok ¿Qué hiciste cuando no contestaron? ## Sigue el hilo de lo que dijo
+s Hizo tres llamadas y se rindió ## Hallazgo: una conducta observada
+= Problema y objetivo del diseño
+red:
+Del problema a la pregunta
+Si la pregunta ya trae la solución, no deja espacio para otras ideas.
+o persona 0,0 Tres de cinco no lograron pedir cita por teléfono
+p alerta 1,0 Problema: la línea solo atiende de 8 a 10
+q lupa 2,0 ¿Cómo podríamos dar citas fuera de ese horario?
+o>p
+p>q
+= Flujos y arquitectura de información
+red:
+El camino feliz y sus desvíos
+Dibuja también lo que sale mal. Ahí es donde la gente abandona.
+a movil 0,0 Elige servicio
+b doc 1,0 Elige hora
+c escudo 2,0 Cita confirmada
+d alerta 1,1 No hay horas libres
+e sobre 2,1 Avísame si se libera
+a>b
+b>c
+b>d desvío
+d>e
+= Wireframes en papel y en Figma
+par: Baja fidelidad | Alta fidelidad
+El mismo botón, dos momentos
+Empieza por el dibujo: cuesta un minuto y nadie se encariña con él.
+h [Título]
+img caja con una X
+p ~~~~~~~~~~
+b2 [Botón]
+s Para discutir qué va y en qué orden
+> h Tu cita, en un minuto
+> img Consultorio con luz de día
+> p Elige el servicio y la hora
+> b Pedir cita
+> s Para probar y entregar
+= Tipografía, color y espaciado
+anidado:
+Los espacios de una tarjeta, de 8 en 8
+Lo que está relacionado va cerca. Lo distinto, más lejos.
+Espacio de 32 :: Separa esta tarjeta de la siguiente
+Relleno de 24 :: Aire entre el borde y el contenido
+Espacio de 16 :: Entre el párrafo y el botón
+Título y texto a 8 :: Muy cerca porque van juntos
+= Prototipo navegable
+red:
+Pantallas unidas por toques
+Conecta solo la tarea que vas a probar. No hace falta que funcione todo.
+a movil 0,0 Inicio
+b movil 1,0 Horarios
+c movil 2,0 Confirmación
+d doc 1,1 Ventana encima: detalles
+a>b toca «Pedir cita»
+b>c toca «Reservar»
+b>d toca «¿Dónde queda?»
+= Prueba de usabilidad con cinco personas
+hoja: ¿Lo logró sin ayuda?
+Lo que muestra una tabla de pruebas
+Datos de ejemplo. No ayudes durante la prueba: anota dónde se detuvo cada quien.
+Tarea | P1 | P2 | P3 | P4 | P5 | Lo logran
+Elegir servicio | sí | sí | sí | sí | sí | 5 de 5
+Encontrar la hora | !no | sí | !no | !no | sí | *2 de 5
+Cancelar la cita | sí | !no | sí | sí | sí | 4 de 5
+> Encontrar la hora falla con tres personas: es lo primero que se arregla.
+= Accesibilidad básica
+par: Difícil de usar | Accesible
+La misma pantalla para más personas
+Prueba con el teclado y sube el brillo al sol: son dos revisiones gratis.
+p Correo (gris claro, sin etiqueta)
+b2 OK
+x Error en rojo, sin explicar
+no El lector de pantalla no sabe qué es
+> i Correo=ana@ejemplo
+> x Error: falta el final, como .com
+> b Guardar cambios
+> ok Etiqueta, contraste y mensaje claro

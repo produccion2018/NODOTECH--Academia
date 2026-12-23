@@ -1,0 +1,95 @@
+= Por qué React y cómo crear un proyecto
+terminal: Crear el proyecto con Vite
+Cuatro órdenes para empezar
+Deja la terminal abierta mientras trabajas: si la cierras, la página deja de responder.
+$ npm create vite@latest mi-tienda ## Crea la carpeta
+  Framework: React
+$ cd mi-tienda ## Entra en ella
+$ npm install ## Descarga lo que necesita
+$ npm run dev ## Enciende el proyecto
+  Local: http://localhost:5173/ ## Ábrela en el navegador
+= JSX: HTML dentro de JavaScript
+codigo: Saludo.jsx
+Lo que cambia frente al HTML
+Entre llaves va cualquier expresión de JavaScript: algo que da un valor.
+return (
+  <> ## Fragmento: envuelve sin agregar un div
+    <h1 className="titulo"> ## className, no class
+      Hola, {nombre} ## Entre llaves, una expresión
+    </h1>
+    {esNuevo && <p>¡Bienvenida!</p>} ## Se ve solo si esNuevo es verdadero
+    <img src={foto} alt="" /> ## Toda etiqueta se cierra
+  </>
+);
+= Componentes y props
+red:
+Un componente, tres tarjetas
+Los datos viajan del padre al hijo. El hijo no cambia sus props.
+l carpeta 1,0 Lista (padre)
+a doc 0,1 Tarjeta: Mango
+b doc 1,1 Tarjeta: Piña
+c doc 2,1 Tarjeta: Coco
+l>a nombre, precio
+l>b nombre, precio
+l>c nombre, precio
+= useState: datos que cambian
+ciclo: Cada clic da una vuelta
+La vuelta que da un estado
+No cambies la variable a mano: React no se entera y la pantalla queda vieja.
+La persona hace clic :: onClick llama a tu función
+setCantidad(cantidad + 1) :: Pides un valor nuevo
+React vuelve a ejecutar el componente :: Ahora cantidad vale uno más
+La pantalla se actualiza :: Solo cambia lo que es distinto
+= Eventos y formularios controlados
+ciclo: El estado manda
+Un campo que obedece al estado
+Si pones value sin onChange, el campo queda trabado y no se puede escribir.
+Escribes una letra :: Ocurre onChange
+setNombre(…) :: Guardas e.target.value: lo que hay en el campo
+El estado cambia :: nombre tiene el texto nuevo
+value={nombre} :: El campo muestra el estado
+= Listas y claves
+par: key = posición | key = id
+Qué pasa al borrar el primero
+Usa el id que ya traen los datos. La posición cambia cuando la lista cambia.
+kv 0=Mango (borrado)
+kv 1=Piña pasa a ser 0
+kv 2=Coco pasa a ser 1
+no React confunde uno con otro
+> kv a7=Mango (borrado)
+> kv b2=Piña sigue siendo b2
+> kv c9=Coco sigue siendo c9
+> ok React sabe cuál se fue
+= useEffect y consumo de una API
+codigo: Productos.jsx
+Las tres partes de un efecto
+Si olvidas el segundo argumento, el efecto corre en cada dibujo y puede pedir datos sin parar.
+useEffect(() => {
+  const control = new AbortController();
+  fetch(url, { signal: control.signal }) ## Lo que hace al aparecer
+    .then((r) => r.json())
+    .then(setProductos)
+    .catch(() => {});
+  return () => control.abort(); ## Limpieza, al salir o repetir
+}, [url]); ## Se repite solo si cambia url
+= Estados de carga y error
+par: Mientras carga | Si falla
+Lo que la persona necesita ver
+Diseña los cuatro casos: cargando, error, lista vacía y lista con datos.
+h Productos
+p Cargando productos…
+s role="status" lo anuncia al lector de pantalla
+> h Productos
+> x No pudimos cargar los productos.
+> b Reintentar
+> s Dice qué pasó y qué hacer
+= Navegación entre páginas con React Router
+arbol: Rutas de una tienda
+Cada dirección muestra un componente
+Usa Link para moverte. Un enlace común recarga todo y borra el estado.
+/ ## Inicio
+  /productos ## Lista completa
+    /productos/:id ## :id cambia: 7, 8, 9…
+    /productos?orden=precio ## Parámetro de búsqueda
+  /carrito
+  * ## Cualquier otra: página no encontrada

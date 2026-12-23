@@ -1,0 +1,237 @@
+= Qué es JavaScript y dónde se ejecuta
+red:
+Tres archivos, una página
+defer hace que el código espere a que la página esté armada.
+h doc 0,0 HTML: el contenido
+c doc 0,1 CSS: la apariencia
+j doc 2,1 JavaScript: el comportamiento
+n pc 1,0 El navegador los une
+h>n
+c>n
+j>n script defer
+= Variables con let y const
+par: const | let
+Dos cajas con reglas distintas
+Empieza con const. Pasa a let solo cuando el valor de verdad tenga que cambiar.
+h precio
+kv Valor=4000
+no precio = 5000 da error
+s Úsala para lo que no se reasigna
+> h cantidad
+> kv Valor=1
+> ok cantidad = 2 funciona
+> s Úsala para lo que cambia
+= Tipos de datos y operadores
+codigo: consola
+Lo que responde la consola
+El mismo signo hace cosas distintas según el tipo. Por eso conviene revisar el tipo primero.
+"5" + 2     // "52" ## Con un texto, + une
+"5" * 2     // 10 ## Con *, convierte el texto en número
+"hola" * 2  // NaN ## No se puede: no es un número
+5 === "5"   // false ## Compara valor y tipo
+typeof 5    // "number" ## Pregunta el tipo
+= Condicionales: if, else y switch
+red:
+Un camino u otro
+Prueba siempre el valor del borde: justo el número donde cambia el camino.
+p persona 0,0.5 Edad: 18
+q lupa 1,0.5 ¿edad >= 18?
+s candado 2,0 Entra
+n alerta 2,1 No entra
+p>q
+q>s sí
+q>n no
+= Bucles: for y while
+hoja: Recorrido de for (let i = 1; i <= 3; i++) total += i
+Las vueltas, una por una
+Hacer esta tabla a mano se llama prueba de escritorio y encuentra casi todos los errores de un bucle.
+Vuelta | i | ¿i <= 3? | total
+Antes | 1 | sí | 0
+1 | 1 | sí | *1
+2 | 2 | sí | *3
+3 | 3 | sí | *6
+Fin | 4 | !no | *6
+> Cuando la condición es falsa, el bucle termina y total se queda en 6.
+> Si i nunca cambiara, la condición sería siempre verdadera: bucle infinito.
+= Funciones y parámetros
+codigo: funciones.js
+Las partes de una función
+Escribirla no hace nada: el código corre cuando la llamas.
+function descuento(precio, tasa) { ## Parámetros: huecos con nombre
+  const rebaja = precio * tasa; ## Vive solo aquí adentro
+  return precio - rebaja; ## Lo que devuelve
+}
+
+const total = descuento(20000, 0.1); ## Argumentos: los valores reales
+console.log(total); // 18000
+= Arrays y objetos
+par: Array | Objeto
+Posiciones o nombres
+Una lista de productos suele ser un array lleno de objetos: usas los dos a la vez.
+h frutas
+kv frutas[0]=mango
+kv frutas[1]=piña
+kv frutas[2]=coco
+s Se busca por posición, desde cero
+> h producto
+> kv nombre=Mango
+> kv precio=3000
+> kv enOferta=true
+> s Se busca por nombre: producto.precio
+= Seleccionar elementos del DOM
+arbol: document.querySelector busca en este árbol
+El navegador convierte tu HTML en un árbol
+Si ningún elemento coincide, querySelector devuelve null y la línea siguiente falla.
+document
+  body
+    h1.titulo ## querySelector(".titulo")
+    ul#lista ## querySelector("#lista")
+      li ## querySelector("li"): solo el primero
+      li ## querySelectorAll("li"): todos
+= Eventos: clic, teclado y envío
+red:
+De la acción a la función
+La función se entrega sin paréntesis: el navegador la llama cuando ocurre el evento.
+p persona 0,0 Hace clic en Agregar
+b pc 1,0 El botón avisa: click
+f tuerca 2,0 Tu función agregar(evento)
+p>b
+b>f addEventListener
+= Validar un formulario
+ventana: Tres revisiones antes de enviar
+Lo que ve la persona cuando algo falla
+El mensaje dice qué falta y cómo corregirlo, al lado del campo.
+i Nombre=(tres espacios) ## trim() quita los espacios: queda vacío
+x Escribe tu nombre
+i Edad=quince ## Number("quince") da NaN
+x Escribe la edad en números
+b Enviar ## Solo envía si la lista de errores está vacía
+= Guardar datos con localStorage
+red:
+Ida y vuelta de tus datos
+localStorage solo guarda texto. No pongas ahí contraseñas ni datos sensibles.
+a tuerca 0,0 Array en tu programa
+l bd 2,0 localStorage
+b tuerca 2,1 Texto guardado
+c pc 0,1 Otro día, al abrir
+a>l JSON.stringify
+l>b queda en este navegador
+b>c JSON.parse
+= Null, undefined, BigInt y Symbol
+codigo: consola
+Cuatro valores poco comunes
+undefined lo pone JavaScript. null lo pones tú, a propósito.
+let nombre;
+nombre              // undefined ## Nadie le dio valor
+let jefe = null;    // null ## Vacío a propósito
+typeof null         // "object" ## Un error histórico del lenguaje
+2n ** 64n           // 18446744073709551616n ## BigInt: enteros gigantes
+Symbol("a") === Symbol("a") // false ## Cada Symbol es único
+= Operadores de asignación, lógicos y ternario
+codigo: operadores.js
+Atajos que vas a leer todos los días
+?? solo reemplaza null y undefined. || también reemplaza 0 y texto vacío.
+total += 500; ## Igual que total = total + 500
+visitas++; ## Suma uno
+const tipo = edad >= 18 ? "adulto" : "menor"; ## Si sí, lo primero; si no, lo segundo
+const n = cantidad ?? 1; ## Usa 1 si no hay valor
+const m = cantidad || 1; ## Usa 1 también si es 0
+= Ciclos do...while, anidados, break y continue
+hoja: Ciclo anidado: fila por fuera, columna por dentro
+Un ciclo dentro de otro
+El de adentro da todas sus vueltas por cada vuelta del de afuera: 3 × 3 = 9.
+ | columna 1 | columna 2 | columna 3
+fila 1 | 1ª vuelta | 2ª vuelta | 3ª vuelta
+fila 2 | 4ª vuelta | *continue | 6ª vuelta
+fila 3 | 7ª vuelta | !break | no se llega
+> continue salta solo esa vuelta y sigue con la próxima.
+> break termina el ciclo de adentro.
+= Alcance, hoisting y formas de escribir una función
+anidado:
+Qué puede ver cada zona
+Desde adentro se ve hacia afuera, nunca al revés.
+Todo el archivo :: const iva = 0.19 se ve desde cualquier parte
+function total(precio) :: precio y las variables de aquí solo existen en la función
+if (precio > 0) { } :: Un let creado aquí muere al cerrar la llave
+= Métodos de arrays: agregar, buscar y transformar
+red:
+El mismo array, cuatro resultados
+Ninguno de estos cuatro cambia el array original.
+a bd 0,1 precios: 10, 25, 40
+m tuerca 2,0 map: 20, 50, 80
+f lupa 1,2 filter: 25, 40
+g lupa 2,1.5 find: 25
+r grafico 1,0 reduce: 75
+a>m por dos
+a>f mayores a 20
+a>g el primero mayor a 20
+a>r la suma
+= Objetos por dentro: métodos, anidados y desestructuración
+red:
+Dos nombres para el mismo objeto
+Copiar la variable no copia el objeto. Para una copia usa { ...persona }.
+a doc 0,0 const persona
+b doc 0,1 const copia = persona
+o bd 1.6,0.5 { nombre: "Luz", ciudad: "Cartagena" }
+a>o apunta a
+b>o apunta a lo mismo
+= Métodos de texto y de números
+codigo: consola
+Un texto limpio, paso a paso
+Los métodos de texto devuelven uno nuevo. Si no lo guardas, se pierde.
+const t = "  Ana PÉREZ ";
+t.trim()                 // "Ana PÉREZ" ## Quita espacios de las puntas
+t.trim().toLowerCase()   // "ana pérez" ## Todo en minúsculas
+t.trim().split(" ")      // ["Ana","PÉREZ"] ## Corta donde hay espacio
+(0.1 + 0.2).toFixed(2)   // "0.30" ## Redondea y devuelve texto
+= JSON, errores con try/catch y depuración
+red:
+Qué pasa cuando el texto está mal
+Sin try, el programa se detiene en esa línea y no llega a lo que sigue.
+t doc 0,0.5 Texto que llega
+p tuerca 1,0.5 try: JSON.parse
+o pc 2,0 Sigue con los datos
+c alerta 2,1 catch: avisa y sigue
+t>p
+p>o texto correcto
+p>c falta una comilla
+= Clases: moldes para crear objetos
+red:
+Un molde, muchos objetos
+Cada objeto guarda sus propios datos, y todos comparten los métodos de la clase.
+m tuerca 1,0 class Curso
+a doc 0,1 nombre: HTML, cupos: 20
+b doc 1,1 nombre: SQL, cupos: 15
+c doc 2,1 nombre: Excel, cupos: 30
+m>a new Curso()
+m>b
+m>c new Curso()
+= Promesas, async/await y fetch
+tiempo:
+Qué hace JavaScript mientras espera
+await detiene tu función, no la página: los botones siguen funcionando.
+Pide :: fetch sale a buscar los datos. La promesa queda pendiente.
+Espera :: La página sigue viva. Muestra «Cargando…» a la persona.
+Llega :: La promesa se cumple. Revisa respuesta.ok antes de seguir.
+Lee :: await respuesta.json() convierte el texto en datos.
+Falla :: Si no hay conexión, el error cae en catch.
+= Módulos: repartir el código en archivos
+red:
+Quién exporta y quién importa
+En el HTML va un solo script con type="module". Él trae a los demás.
+p doc 0,0 precios.js
+f doc 0,1 fechas.js
+m doc 1,0.5 main.js
+h pc 2,0.5 index.html
+p>m export function total
+f>m export function hoy
+m>h type="module"
+= Crear, cambiar y quitar elementos del DOM
+arbol: La lista después de tres instrucciones
+Qué cambió en el árbol
+Un elemento creado no se ve hasta que lo agregas dentro de otro que ya está en la página.
+ul#tareas
+  li Comprar harina
+  li.hecha Hornear ## classList.add("hecha")
+  li Vender ## createElement y append
+  li Limpiar ## remove(): este desaparece

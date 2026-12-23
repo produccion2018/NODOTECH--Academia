@@ -1,0 +1,70 @@
+= Tareas repetitivas y su costo de tiempo
+hoja: D2 | =B2*C2/60
+Cuánto cuesta una tarea pequeña
+Datos de ejemplo. Empieza por la tarea que suma más horas y tiene menos excepciones.
+Tarea | Minutos | Veces al mes | Horas al mes
+Copiar pedidos a la hoja | 4 | 300 | *20
+Avisar que llegó un pago | 2 | 150 | *5
+Hacer el informe del mes | 120 | 1 | *2
+> Cuatro minutos parecen poco, pero se repiten 300 veces.
+= Disparadores, acciones y datos
+red:
+Las piezas de un flujo
+El mapeo es la parte donde más errores aparecen: revisa campo por campo.
+d alerta 0,0 Disparador: llega un formulario
+m tuerca 1,0 Mapeo: qué dato va en qué campo
+a sobre 2,0 Acción: envía un correo
+d>m nombre, correo
+m>a Para: correo
+= Primer flujo: formulario a hoja de cálculo
+red:
+Cada respuesta, una fila
+Prueba con una respuesta tuya y mira la hoja antes de activar el flujo.
+f doc 0,0 Formulario
+e tuerca 1,0 Escenario
+h bd 2,0 Hoja de cálculo
+f>e respuesta nueva
+e>h agrega una fila
+= Avisos por correo y condiciones
+red:
+No todo merece un aviso
+Si avisas de todo, la gente deja de leer. Eso es fatiga de avisos.
+p doc 0,1 Pedido nuevo
+r tuerca 1,1 Ruta: ¿qué total tiene?
+a sobre 2,0 Avisa al gerente
+b bd 2,1 Solo lo guarda
+c alerta 2,2 Ruta por defecto: revisar
+p>r
+r>a más de $ 500.000
+r>b menos
+r>c sin total
+= Pruebas y manejo de errores
+ventana: Historial de ejecuciones
+Leer el historial cuando algo falla
+Guarda el número de pedido antes de crear nada: así una repetición no lo duplica.
+ok 08:10 Pedido 501 guardado
+no 08:14 Pedido 502: sin correo ## Caso extremo: faltaba un dato
+no 08:20 Pedido 503: el servicio no responde ## Error temporal: conviene reintentar
+ok 08:25 Pedido 503 guardado
+p 08:26 Pedido 503 ya existe, se omite ## Idempotencia: repetir no duplica
+= Documentar el flujo para otras personas
+documento: FICHA DEL FLUJO
+La hoja que salva a tu reemplazo
+Si alguien nuevo no puede apagar el flujo leyendo la ficha, le falta algo.
+kv Nombre=Pedidos a hoja ## Dice qué hace, no quién lo hizo
+kv Responsable=Equipo de ventas ## Un cargo o equipo, con contacto
+kv Depende de=Formulario y hoja «Pedidos 2026» ## Si cambian, el flujo se rompe
+kv Último cambio=10/03: se agregó la ciudad ## Registro de cambios
+= Permisos y datos personales
+par: Pide de más | Pide lo justo
+Dos formularios para el mismo envío
+Antes de pedir un dato, escribe para qué lo vas a usar. Si no hay respuesta, no lo pidas.
+i Nombre=
+i Cédula=
+i Fecha de nacimiento=
+i Estado civil=
+no Nada de eso hace falta para enviar
+> i Nombre=
+> i Dirección de entrega=
+> ok Autorizo usar mis datos para esta entrega
+> s Se borran 6 meses después

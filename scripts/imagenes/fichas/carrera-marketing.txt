@@ -1,0 +1,157 @@
+= Investigación de mercados
+red:
+Primero lo que ya existe
+Lo que la gente hizo vale más que lo que dice que haría.
+q lupa 0,0.5 ¿Hay clientes para almuerzos en la zona?
+s doc 1,0 Datos secundarios: censos, reseñas
+p persona 1,1 Una muestra: 12 conversaciones
+d escudo 2,0.5 Decisión con evidencia
+q>s
+q>p
+s>d
+p>d
+= Segmentar el público
+cuadrante: Compra poco / Compra seguido | Gasta poco / Gasta mucho
+Los mismos clientes, cuatro grupos
+Datos de ejemplo. A cada grupo se le dice algo distinto.
+Oficinas: pedidos cada semana :: 0.82,0.85*
+Fiestas: una vez al año :: 0.18,0.8
+Vecinos: pan todos los días :: 0.85,0.25
+Turistas: de paso :: 0.15,0.2
+= Estrategia digital
+arbol: Panadería: más pedidos de oficinas
+La estrategia decide y las tácticas ejecutan
+Si una táctica no cuelga de la estrategia, se quita.
+ser la opción de las oficinas ## Estrategia: a quién y con qué
+  página de pedidos ## Medio propio
+  correo de los lunes ## Medio propio
+  anuncio en Maps ## Medio pagado
+  reseñas de clientes ## Medio ganado
+= SEO: palabras clave y contenido
+hoja: Lo que escriben tus clientes
+Elige por intención, no solo por volumen
+Datos de ejemplo. Una frase larga trae menos visitas, pero más decididas.
+Búsqueda | Al mes | Qué quiere | Qué página hacer
+pan | 9000 | No se sabe | !Ninguna
+cómo guardar pan | 700 | Aprender | Guía corta
+almuerzos para oficina en Manga | 60 | Comprar | *Página de pedidos
+> La última es de cola larga: pocas búsquedas y mucha intención.
+= Google Ads: campaña de búsqueda
+arbol: Cómo se ordena una campaña
+Cada grupo, un solo tema
+Si el anuncio no repite lo que la persona buscó, falta un grupo de anuncios.
+campaña: almuerzos ## Presupuesto y zona
+  grupo: oficinas ## Un tema
+    "almuerzo para oficina" ## Concordancia de frase
+    -gratis ## Negativa: no aparecer
+    anuncio: menú semanal
+  grupo: eventos
+    [almuerzo para evento] ## Concordancia exacta
+= Meta Ads: campaña paso a paso
+anidado:
+Tres niveles, tres decisiones
+Si la frecuencia sube y los resultados bajan, la gente ya se cansó del anuncio.
+Campaña :: El objetivo: mensajes, ventas o visitas
+Conjunto de anuncios :: A quién, dónde, cuánto y cuándo
+Anuncio :: La creatividad: imagen, texto y botón
+= Correos automáticos y segmentos
+tiempo:
+Una secuencia de bienvenida
+Si alguien ya compró, sale de la secuencia. Nada peor que ofrecerle lo que ya tiene.
+Se inscribe :: Doble confirmación: responde que sí, que quiere tus correos.
+Día 0 :: Bienvenida y lo que prometiste.
+Día 2 :: La duda más frecuente, resuelta.
+Día 5 :: Un cliente cuenta su caso.
+Día 8 :: Una oferta. Mira cuántas personas se dan de baja.
+= Analítica con Google Analytics
+codigo: Un enlace con etiquetas
+Lo que cuenta cada etiqueta
+Escribe todo en minúscula y sin tildes: «Correo» y «correo» salen separados.
+https://trigal.ejemplo/pedidos
+  ?utm_source=instagram ## De dónde viene
+  &utm_medium=historia ## En qué formato
+  &utm_campaign=almuerzos-abril ## Para qué campaña
+
+evento: pedido_enviado ## Evento clave: lo que quieres lograr
+= Conversión y página de destino
+ventana: trigal.ejemplo/almuerzos
+Una página con un solo trabajo
+Cada campo que quitas del formulario es una razón menos para irse.
+h Almuerzos para tu oficina, a las 12 en punto ## Lo mismo que prometió el anuncio
+p Desde $ 14.000. Pedido mínimo: 5. ## Responde la primera duda
+s «Tres meses y nunca llegaron tarde» ## Prueba: un cliente real
+i Tu WhatsApp= ## Un solo campo: menos fricción
+b Quiero el menú ## Una sola acción
+= Planear una campaña completa
+documento: BRIEF
+La hoja que ordena la campaña
+Si el brief no cabe en una hoja, todavía no está claro.
+kv Objetivo=40 oficinas nuevas en mayo ## Cifra y fecha
+kv Para quién=Quien pide el almuerzo del equipo
+kv Concepto=«Que nadie almuerce tarde» ## La idea que une todas las piezas
+kv Piezas=3 videos, 1 página, 4 correos
+kv Cierre=Informe el 5 de junio ## Se decide desde el principio
+= Marca y branding
+red:
+Todos los lugares donde te conocen
+La marca es lo que la gente recuerda. El branding es lo que haces para eso.
+m tienda 1,0 La marca
+a movil 0,0 Tu perfil
+b sobre 2,0 El empaque
+c persona 0,1 Quien atiende
+d doc 1,1 La factura
+e camara 2,1 Tus videos
+m-a
+m-b
+m-c
+m-d
+m-e
+= El embudo: dónde se pierde la gente
+embudo:
+Busca la fuga más grande
+Datos de ejemplo. Arregla primero el paso que más gente pierde.
+1.000 visitas :: Entran a la página
+400 ven el menú :: Pasa el 40 %
+40 empiezan el pedido :: Pasa el 10 %: aquí está la fuga
+30 lo terminan :: Pasa el 75 %
+= Presupuesto de una campaña
+hoja: B5 | =B2-B3-B4
+Cuánto puedes pagar por un cliente
+Datos de ejemplo. Decide antes de empezar en qué momento paras.
+Concepto | Por pedido
+Precio de venta | 14000
+Ingredientes | 7000
+Empaque y envío | 2000
+Margen | *5000
+> Si un cliente cuesta más de $ 5.000, pierdes con el primer pedido.
+> Regla de parada: si gastas $ 50.000 sin una venta, pausa y revisa.
+= Informe de resultados que se entiende
+par: Informe que cansa | Informe que decide
+Lo que tu cliente necesita leer
+Compara siempre con algo: el mes anterior o la meta.
+kv Impresiones=48.210
+kv Seguidores nuevos=312
+kv Me gusta=2.904
+no ¿Y entonces?
+> kv Pedidos=52, antes eran 38
+> kv Costo por pedido=$ 4.100
+> p El video del menú trajo la mitad.
+> ok Propuesta: hacer dos más
+= Posicionamiento: el lugar que ocupas en la mente
+cuadrante: Más barato / Más caro | Entrega lenta / Entrega rápida
+El mapa de una panadería y su competencia
+Datos de ejemplo. Busca un espacio libre que a la gente sí le importe.
+Panadería de la esquina :: 0.15,0.35
+Supermercado :: 0.3,0.18
+Pastelería gourmet :: 0.88,0.4
+Tu panadería :: 0.5,0.85*
+= SEM: cuándo pagar por aparecer en el buscador
+ventana: Resultados de una búsqueda
+Lo pagado y lo ganado
+Paga para llegar ya. Trabaja el SEO para no depender siempre del pago.
+i Buscar=almuerzos para oficina
+s Patrocinado ## Aquí pagas por cada clic (CPC)
+p Almuerzos a las 12 · Trigal
+s Sin etiqueta ## Resultado orgánico: no se paga por clic
+p Menús para oficinas en Cartagena
+p Cómo elegir un proveedor de almuerzos

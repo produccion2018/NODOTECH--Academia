@@ -421,14 +421,31 @@ export function ClassEditor({
                         />
                       </FormField>
                     )}
-                    <FormField label="Imagen (URL, opcional)">
+                    <FormField
+                      label="Imagen (dirección, opcional)"
+                      hint="Una dirección que empiece por https:// o una imagen del sitio, como /material/…"
+                    >
                       <Input
                         className="h-11"
-                        type="url"
+                        inputMode="url"
                         value={slide.image ?? ""}
-                        onChange={(e) => setSlide(i, { image: e.target.value || undefined })}
+                        onChange={(e) =>
+                          setSlide(i, { image: e.target.value || undefined, imageAlt: undefined })
+                        }
                       />
                     </FormField>
+                    {slide.image && (
+                      <FormField
+                        label="Qué muestra la imagen"
+                        hint="Lo escuchan quienes no pueden verla. Al cambiar la imagen hay que escribirlo de nuevo."
+                      >
+                        <Textarea
+                          rows={3}
+                          value={slide.imageAlt ?? ""}
+                          onChange={(e) => setSlide(i, { imageAlt: e.target.value || undefined })}
+                        />
+                      </FormField>
+                    )}
                     <FormField label="Nota al pie (opcional)">
                       <Input
                         className="h-11"
@@ -463,8 +480,13 @@ export function ClassEditor({
                 {preview ? "Cerrar vista previa" : "Vista previa"}
               </Button>
             </div>
-            {preview && presentation.slides.length > 0 && <SlideDeck presentation={presentation} />}
-            <FormField label="PDF de la presentación (URL, opcional)">
+            {preview && presentation.slides.length > 0 && (
+              <SlideDeck presentation={presentation} cls={value} />
+            )}
+            <FormField
+              label="PDF propio (URL, opcional)"
+              hint="Si lo dejas vacío, el PDF se arma solo con estas diapositivas y el material de la clase."
+            >
               <Input
                 className="h-11"
                 type="url"

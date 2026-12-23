@@ -1957,6 +1957,192 @@ console.log(escapar("<b>Hola</b>")); // &#60;b&#62;Hola&#60;/b&#62;`,
       ["OWASP Top 10: riesgos en aplicaciones web", "https://owasp.org/www-project-top-ten/"],
     ],
   }),
+  "Usuarios y permisos: cada quien con su llave": clase({
+    description:
+      "Diseñas quién entra a qué, con el menor permiso que alcance, y revisas los accesos cuando algo cambia.",
+    durationMinutes: 45,
+    objectives: [
+      "Diferenciar identificación, autenticación y autorización",
+      "Construir una matriz de permisos por roles",
+      "Retirar accesos a tiempo y dejar registro",
+    ],
+    topics: ["Cuentas de usuario", "Mínimo privilegio", "Roles y grupos", "Altas, cambios y bajas"],
+    concepts: [
+      ["Autenticación", "Comprobar que una persona es quien dice ser."],
+      ["Autorización", "Decidir qué puede hacer esa persona una vez adentro."],
+      [
+        "Mínimo privilegio",
+        "Dar solo el acceso necesario para una tarea y por el tiempo necesario.",
+      ],
+      [
+        "Rol",
+        "Conjunto de permisos que corresponde a una función y no a una persona con nombre propio.",
+      ],
+    ],
+    theory: `En un edificio, el portero tiene llave de la entrada, tú la de tu apartamento y nadie, salvo una emergencia, la de todos. Ahora mira los computadores de muchas oficinas: todo el mundo entra como administrador, con la misma clave pegada en el monitor.
+
+## Tres preguntas distintas
+
+¿Quién dices que eres? Eso es **identificarse**: tu usuario. ¿Cómo lo demuestras? **Autenticarse**: contraseña y segundo factor. ¿Qué puedes hacer? **Autorizar**: abrir, modificar, borrar. Un sistema puede acertar en las dos primeras y fallar en la tercera, y entonces la practicante ve los sueldos.
+
+## Cuentas de cada quien
+
+Una cuenta por persona. Si tres comparten "caja1", el registro dirá que "caja1" borró la factura y nunca sabrás quién necesita ayuda. Para el uso diario conviene una cuenta estándar. La de administrador se guarda para instalar y configurar: si un programa malicioso se ejecuta con tu cuenta, hereda tus permisos.
+
+## Roles antes que nombres
+
+Dar permisos persona por persona parece fácil con cuatro empleados. Con doce ya nadie sabe por qué Hugo puede borrar copias. Crea **roles** o grupos: ventas, contabilidad, soporte. Asigna permisos al rol y personas al rol. Si alguien cambia de trabajo, cambias una sola cosa.
+
+Escribe una matriz: roles en las filas, recursos en las columnas y en cada celda "nada", "leer", "modificar" o "administrar". Empieza todo en "nada" y sube solo lo que una tarea justifique.
+
+## La puerta que nadie cierra
+
+Lo más olvidado es la salida. Cuando alguien se va, desactiva su cuenta ese día, cierra sesiones, cambia claves compartidas que conocía y pasa sus archivos a un responsable. **Desactivar** antes de borrar conserva el registro y evita perder documentos.
+
+Revisa la matriz cada tres meses. Pregunta en cada fila: ¿todavía lo necesita? Un permiso temporal sin fecha de fin es un permiso permanente con buena excusa.`,
+    example: `MATRIZ DE PERMISOS · Óptica Mirada Clara (ejemplo inventado)
+
+ROL            Agenda      Fórmulas médicas   Facturas    Copias
+Recepción      Modificar   Nada               Leer        Nada
+Optómetra      Leer        Modificar          Nada        Nada
+Contabilidad   Nada        Nada               Modificar   Nada
+Soporte        Nada        Nada               Nada        Administrar
+
+EXCEPCIÓN   Recepción modifica facturas del 1 al 5 de abril
+            Motivo: vacaciones de contabilidad
+            Autoriza: Clara · Vence sola: 5 de abril
+
+SALIDA DE UNA PERSONA (el mismo día)
+  [x] Cuenta desactivada, no borrada
+  [x] Sesiones cerradas en todos los equipos
+  [x] Clave del wifi de empleados cambiada
+  [x] Archivos entregados a Clara
+  [ ] Llave física devuelta   <- pendiente, con fecha
+
+DECISIÓN   Soporte administra las copias, pero no necesita leer
+           fórmulas médicas. Son datos de salud.`,
+    exampleLanguage: "text",
+    slidesTitle: "No todos necesitan la llave maestra",
+    slides: [
+      {
+        title: "El portero no tiene la llave de tu casa",
+        points: ["Cada quien entra a lo que necesita.", "La llave maestra se guarda."],
+      },
+      {
+        title: "Tres preguntas en la puerta",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "¿Quién eres? Usuario",
+            "¿Cómo lo pruebas? Clave y segundo factor",
+            "¿Qué puedes hacer? Permisos",
+          ],
+        },
+      },
+      {
+        title: '"caja1" borró la factura',
+        points: ["¿Quién era? No se sabe.", "Una persona, una cuenta."],
+      },
+      {
+        title: "Dos cuentas para quien administra",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "Estándar, todos los días",
+              items: ["Correo y documentos", "Navegar", "Menos daño si algo falla"],
+            },
+            {
+              title: "Administrador, cuando toca",
+              items: ["Instalar", "Configurar", "Cerrar al terminar"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Permisos al rol, personas al rol",
+        diagram: {
+          kind: "tabla",
+          headers: ["Rol", "Agenda", "Fórmulas", "Facturas"],
+          rows: [
+            ["Recepción", "Modificar", "Nada", "Leer"],
+            ["Optómetra", "Leer", "Modificar", "Nada"],
+            ["Contabilidad", "Nada", "Nada", "Modificar"],
+          ],
+        },
+        note: 'Empieza en "nada". Sube solo con una razón.',
+      },
+      {
+        title: "El día que alguien se va",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Desactivar la cuenta",
+            "Cerrar sesiones",
+            "Cambiar claves compartidas",
+            "Entregar archivos",
+            "Registrar",
+          ],
+        },
+      },
+      {
+        title: "Un permiso temporal necesita fecha",
+        points: ["Motivo.", "Quién autoriza.", "Cuándo vence."],
+      },
+    ],
+    activity: {
+      title: "Matriz de permisos de un lugar que conoces",
+      instructions: `Trabaja con una organización pequeña real que te autorice, o inventa una. No anotes claves ni datos personales.
+
+- Lista cinco recursos y cuatro roles.
+- Construye la matriz empezando todo en "nada".
+- Justifica cada "modificar" y cada "administrar" con una tarea concreta.
+- Escribe una excepción temporal completa.
+- Crea en tu propio equipo una cuenta estándar, intenta cambiar una configuración del sistema y explica qué ocurrió.
+- Redacta la lista de salida de una persona.`,
+    },
+    questions: [
+      opcion(
+        "Una practicante entra con su clave correcta y puede ver los sueldos. ¿Qué falló?",
+        "La autorización",
+        ["La autenticación", "El teclado", "La copia de seguridad"],
+        "Se comprobó quién era, pero se le permitió más de lo necesario.",
+      ),
+      opcion(
+        "¿Por qué usar una cuenta estándar para el trabajo diario?",
+        "Porque limita el daño si algo malicioso se ejecuta",
+        ["Porque es más rápida", "Porque no necesita contraseña", "Porque evita actualizar"],
+        "Los programas suelen heredar los permisos de la cuenta que los abre.",
+      ),
+      opcion(
+        "Alguien deja la empresa hoy. ¿Qué haces con su cuenta?",
+        "La desactivas hoy y conservas el registro",
+        [
+          "La dejas por si vuelve",
+          "La compartes con su reemplazo",
+          "La borras sin revisar sus archivos",
+        ],
+        "Desactivar corta el acceso sin perder evidencia ni documentos.",
+      ),
+      opcion(
+        "¿Qué ventaja tiene asignar permisos a un rol?",
+        "Que se cambian en un solo lugar y se entiende la razón",
+        ["Que nadie los ve", "Que todos quedan de administradores", "Que ya no hay que revisarlos"],
+        "El permiso responde a la función, no a la persona.",
+      ),
+      vf(
+        "Si un acceso es temporal, no hace falta escribir cuándo termina.",
+        false,
+        "Sin fecha de vencimiento suele quedarse para siempre.",
+      ),
+    ],
+    resources: [
+      [
+        "Microsoft: administrar cuentas de usuario en Windows",
+        "https://support.microsoft.com/es-es/windows/administrar-cuentas-de-usuario-en-windows-104dc19f-6430-4b49-6a2b-e4dbd1dcdf32",
+      ],
+    ],
+  }),
 };
 
 export default content;

@@ -2446,6 +2446,401 @@ QUÉ HAREMOS
       ],
     ],
   }),
+  "Posicionamiento: el lugar que ocupas en la mente": clase({
+    description:
+      "Descubres qué lugar ocupa hoy un negocio en la mente de la gente, eliges cuál quiere ocupar y lo demuestras.",
+    durationMinutes: 40,
+    objectives: [
+      "Dibujar un mapa de posicionamiento con dos criterios que le importen al cliente",
+      "Escribir una declaración de posicionamiento que un competidor no pueda copiar",
+      "Elegir pruebas que la hagan creíble",
+    ],
+    topics: [
+      "Percepción y posición",
+      "Mapa de posicionamiento",
+      "Declaración de posicionamiento",
+      "Pruebas y reposicionamiento",
+    ],
+    concepts: [
+      ["Percepción", "Idea que la gente ya tiene de una opción, sea justa o no."],
+      [
+        "Atributo decisivo",
+        "Característica que de verdad inclina la elección, no una que simplemente se espera.",
+      ],
+      [
+        "Espacio libre",
+        "Combinación que el público valora y que nadie está ofreciendo con claridad.",
+      ],
+      ["Reposicionar", "Cambiar de forma planeada el lugar que una marca ocupa para su público."],
+    ],
+    theory: `Pide en tu barrio que te recomienden dónde almorzar. "Si tienes afán, donde Nelly. Si quieres celebrar, el de la esquina." Nadie dijo "el mejor". Dijeron **para qué** sirve cada uno. Eso es una posición.
+
+## Tú no decides solo
+
+La posición vive en la cabeza de la gente. Puedes escribir "somos rápidos" en la pared; si la fila dura media hora, tu lugar es "el demorado". Por eso el trabajo empieza preguntando, no diseñando. Haz tres preguntas: ¿qué opciones consideraste?, ¿por qué escogiste esa?, ¿para qué ocasión no la recomendarías?
+
+## El mapa
+
+Dibuja una cruz. En cada eje pon algo que el cliente use para decidir: rápido o tranquilo, básico o especializado. Evita "calidad": todos se ubican en el mismo extremo y el mapa no dice nada. Ubica a los competidores según lo que contaron las personas, no según lo que dicen sus anuncios.
+
+Un hueco en el mapa puede ser una oportunidad o una advertencia. "Lento y caro" está vacío por una buena razón. Antes de instalarte, comprueba que alguien quiera eso.
+
+## La declaración
+
+Es una frase interna, no un eslogan: "Para *quién* que necesita *qué*, somos la opción *en qué* porque *prueba*". Haz la prueba del vecino: pon el nombre de tu competidor. Si sigue siendo cierta, falta filo.
+
+## Demostrarlo
+
+Una posición sin pruebas es un deseo. Si dices "almuerzo en doce minutos", muestra un reloj, reduce la carta y mide. Quizá tengas que renunciar a los veinte platos. **Posicionarse es renunciar** a ser la respuesta para todo.
+
+Cambiar de lugar toma tiempo: primero cambia lo que haces, después lo que dices, y vuelve a preguntar a los tres meses.`,
+    example: `MAPA DE ALMUERZOS CERCA DE LA UNIVERSIDAD (ejemplo inventado)
+Fuente: conversaciones con 12 estudiantes
+
+                     RÁPIDO
+                       |
+        Empanadas Rey  |   ( ¿vacío? )
+                       |
+  LLENA POCO ----------+---------- ALMUERZO COMPLETO
+                       |
+        Café Lunares   |   Donde Nelly
+                       |
+                     DEMORADO
+
+ESPACIO LIBRE   Almuerzo completo y rápido.
+¿ALGUIEN LO QUIERE?  9 de 12 tienen menos de 30 minutos entre clases.
+
+DECLARACIÓN
+  Para estudiantes con media hora entre clases, somos el almuerzo
+  completo que se sirve en 12 minutos, porque solo hay tres platos
+  y todo está listo antes de las 11:30.
+
+RENUNCIAS   Carta larga, platos al gusto, reservas.
+PRUEBA      Reloj visible y conteo diario de tiempos.`,
+    exampleLanguage: "text",
+    slidesTitle: "¿Por qué tú y no el de enfrente?",
+    slides: [
+      {
+        title: '"Si tienes afán, donde Nelly"',
+        points: ['Nadie recomienda "el mejor" y ya.', "Recomiendan para una ocasión."],
+      },
+      {
+        title: "Tres preguntas para saber tu lugar",
+        points: [
+          "¿Qué opciones consideraste?",
+          "¿Por qué escogiste esa?",
+          "¿Para qué no la recomendarías?",
+        ],
+      },
+      {
+        title: "Ejes que sirven y ejes que no",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "Sirven",
+              items: ["Rápido o tranquilo", "Básico o especializado", "A domicilio o en el sitio"],
+            },
+            {
+              title: "No sirven",
+              items: ["Buena o mala calidad", "Buen o mal servicio", "Moderno o feo"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Un vacío no siempre es oportunidad",
+        diagram: {
+          kind: "tabla",
+          headers: ["Espacio vacío", "Pregunta antes de ocuparlo"],
+          rows: [
+            ["Completo y rápido", "¿Cuántos tienen afán a esa hora?"],
+            ["Lento y caro", "¿Alguien quiere eso?"],
+          ],
+        },
+      },
+      {
+        title: "De la percepción a la posición",
+        diagram: {
+          kind: "flujo",
+          steps: ["Preguntar", "Mapear", "Elegir", "Cumplir", "Contarlo", "Volver a preguntar"],
+        },
+      },
+      {
+        title: "Posicionarse es renunciar",
+        points: ["Tres platos en vez de veinte.", "Una ocasión clara en vez de todas."],
+        note: "Si nadie queda por fuera, tampoco queda claro para quién es.",
+      },
+      {
+        title: "La frase debe tener filo",
+        points: [
+          "Cambia tu nombre por el del competidor.",
+          "¿Sigue siendo cierta? Reescribe.",
+          "¿Tiene una prueba que se vea? Avanza.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Mapa y declaración de un negocio cercano",
+      instructions: `Escoge un tipo de negocio que tenga al menos cuatro opciones en tu zona.
+
+- Haz las tres preguntas de la clase a seis personas que hayan comprado allí.
+- Elige dos ejes con sus palabras y ubica las cuatro opciones.
+- Señala un espacio libre y busca una evidencia de que alguien lo quiere.
+- Escribe la declaración para uno de los negocios y hazle la prueba del competidor.
+- Define dos pruebas visibles y dos renuncias.`,
+    },
+    questions: [
+      opcion(
+        "¿Dónde está realmente la posición de una marca?",
+        "En la percepción de la gente",
+        ["En el letrero", "En el registro mercantil", "En el presupuesto de anuncios"],
+        "La marca propone, pero el lugar lo asigna quien compara y decide.",
+      ),
+      opcion(
+        "¿Qué par de ejes ayuda a construir un mapa útil?",
+        "Entrega inmediata o por encargo, y básico o especializado",
+        [
+          "Bueno o malo, y bonito o feo",
+          "Calidad alta, y servicio excelente",
+          "Nuevo o viejo, y grande o importante",
+        ],
+        "Son criterios con los que alguien elige y en los que las opciones se separan.",
+      ),
+      opcion(
+        "Encuentras un espacio que nadie ocupa. ¿Qué haces primero?",
+        "Comprobar que el público lo valora",
+        ["Lanzar la campaña", "Cambiar el logotipo", "Bajar los precios"],
+        "Puede estar vacío porque a nadie le interesa.",
+      ),
+      opcion(
+        'Una tienda quiere ser "la más rápida", pero demora dos días en responder. ¿Por dónde empieza?',
+        "Por reducir el tiempo de respuesta",
+        ["Por un eslogan sobre velocidad", "Por pautar más", "Por contratar un influenciador"],
+        "La experiencia tiene que respaldar la posición antes de anunciarla.",
+      ),
+      vf(
+        "La declaración de posicionamiento se publica tal cual como eslogan.",
+        false,
+        "Es una guía interna para decidir; el mensaje público se escribe a partir de ella.",
+      ),
+    ],
+    resources: [
+      ["Superintendencia de Industria y Comercio: marcas", "https://www.sic.gov.co/marcas"],
+    ],
+  }),
+
+  "SEM: cuándo pagar por aparecer en el buscador": clase({
+    description:
+      "Entiendes qué es el SEM, en qué se diferencia del SEO y cuándo conviene combinar los dos.",
+    durationMinutes: 40,
+    objectives: [
+      "Diferenciar resultados pagados y orgánicos en una página de búsqueda",
+      "Relacionar puja, calidad y posición del anuncio",
+      "Decidir con cuentas entre SEO, SEM o ambos",
+    ],
+    topics: ["Página de resultados", "SEO y SEM", "Subasta y calidad", "Decidir con números"],
+    concepts: [
+      [
+        "SEM",
+        "Marketing en buscadores; en la práctica, se usa sobre todo para los anuncios pagados.",
+      ],
+      [
+        "Resultado orgánico",
+        "Página que aparece porque el buscador la considera útil, sin pagar por el clic.",
+      ],
+      ["CPC", "Costo por clic: lo que se paga cuando alguien toca el anuncio."],
+      [
+        "Nivel de calidad",
+        "Valoración de qué tan útiles y pertinentes son un anuncio y su página para una búsqueda.",
+      ],
+    ],
+    theory: `Se te inunda la cocina a las diez de la noche. Buscas "plomero urgente". ¿Bajas hasta el octavo resultado? No. Llamas a uno de los primeros. Aparecer ahí, justo a esa hora, es de lo que trata el **SEM**.
+
+## Dos formas de estar
+
+La página de resultados mezcla anuncios, marcados como patrocinados, y resultados **orgánicos**. Al orgánico se llega con SEO: una página útil, clara y rápida. Toma semanas o meses, y cada clic no se cobra. El anuncio aparece el mismo día y desaparece cuando se acaba el dinero.
+
+Es como arrendar o construir. El arriendo te resuelve hoy. La casa propia tarda, pero queda.
+
+## No gana solo quien más paga
+
+Cada búsqueda abre una subasta en milésimas de segundo. Cuentan la puja, la calidad del anuncio y de la página, el contexto de la persona y otros factores. Un anuncio muy pertinente puede quedar por encima de otro que ofrece más.
+
+Google Ads muestra un **nivel de calidad** de 1 a 10 como diagnóstico. Sirve para encontrar qué mejorar: si el clic era esperable, si el anuncio coincide con lo buscado y si la página responde.
+
+## La cuenta que decide
+
+Antes de encender, multiplica: visitas por tasa de contacto por tasa de cierre. Si cien clics de $900 traen cinco contactos y dos ventas, cada cliente costó $45.000. ¿Te dejan más que eso? Entonces tiene sentido. ¿Dejan $30.000? Cada venta te hunde un poco.
+
+## ¿SEO, SEM o ambos?
+
+- **SEM** cuando hay urgencia, una temporada corta o una página nueva que nadie conoce.
+- **SEO** cuando la gente investiga y puedes explicar algo que sabes de verdad.
+- **Ambos** cuando los anuncios te enseñan qué palabras venden y luego creas páginas para ellas.
+
+Si nadie busca lo que ofreces porque no sabe que existe, el buscador no es el lugar: primero hay que darlo a conocer en otra parte.`,
+    example: `PLOMERÍA "LA LLAVE" · decisión de un mes (números inventados)
+
+SUPUESTOS
+  Costo por clic promedio          $900
+  De cada 100 visitas, contactan   5
+  De cada 5 contactos, contratan   2
+  Ganancia por servicio            $80.000
+
+CUENTA CON 300 CLICS
+  Gasto        300 × $900              = $270.000
+  Contactos    300 × 5 %               = 15
+  Clientes     15 × 40 %               = 6
+  Por cliente  $270.000 ÷ 6            = $45.000
+  Queda        $80.000 − $45.000       = $35.000 por servicio
+
+DECISIÓN
+  SEM hoy para "plomero urgente" (la gente no puede esperar).
+  SEO desde ya con la página "qué hacer mientras llega el plomero".
+  Se revisa el día 15: si el cliente cuesta más de $60.000, se pausa.`,
+    exampleLanguage: "text",
+    slidesTitle: "Pagar por aparecer, ¿sí o no?",
+    slides: [
+      {
+        title: "Diez de la noche, cocina inundada",
+        points: ["Nadie baja al octavo resultado.", "Tienes que estar cuando te necesitan."],
+      },
+      {
+        title: "Arrendar o construir",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "SEM, arriendo",
+              items: ["Apareces hoy", "Pagas por clic", "Se acaba con el dinero"],
+            },
+            {
+              title: "SEO, casa propia",
+              items: ["Tarda semanas o meses", "No pagas por clic", "Sigue trabajando"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Una subasta en un parpadeo",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Alguien busca",
+            "Se comparan pujas y calidad",
+            "Se ordenan los anuncios",
+            "Alguien hace clic",
+            "Se cobra",
+          ],
+        },
+      },
+      {
+        title: "Lo que revisa el nivel de calidad",
+        diagram: {
+          kind: "tabla",
+          headers: ["Pregunta", "Si falla"],
+          rows: [
+            ["¿Es probable que hagan clic?", "Título más claro"],
+            ["¿Coincide con lo buscado?", "Grupos más pequeños"],
+            ["¿La página responde?", "Una página por necesidad"],
+          ],
+        },
+      },
+      {
+        title: "De 300 clics a 6 clientes",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Clics", value: 300 },
+            { label: "Contactos", value: 15 },
+            { label: "Clientes", value: 6 },
+          ],
+        },
+        note: "Datos inventados para practicar la cuenta.",
+      },
+      {
+        title: "¿Conviene?",
+        points: [
+          "Gasto dividido entre clientes: $45.000.",
+          "Ganancia por servicio: $80.000.",
+          "Queda margen, así que se puede probar.",
+        ],
+      },
+      {
+        title: "¿Qué escoges?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Situación", "Empieza por"],
+          rows: [
+            ["Urgencia o temporada corta", "SEM"],
+            ["La gente investiga mucho", "SEO"],
+            ["No sabes qué palabras venden", "SEM pequeño y luego SEO"],
+            ["Nadie sabe que existe", "Otro canal"],
+          ],
+        },
+      },
+    ],
+    activity: {
+      title: "SEO, SEM o ninguno",
+      instructions: `Trabaja con tres negocios distintos: uno de urgencia, uno que la gente investiga con calma y uno muy nuevo.
+
+- Haz una búsqueda de cada uno en ventana privada y anota qué resultados son patrocinados y cuáles orgánicos.
+- Decide para cada negocio si empiezas por SEO, SEM, ambos u otro canal, con una razón.
+- Para uno, haz la cuenta completa con supuestos escritos: clics, contactos, clientes y costo por cliente.
+- Cambia la tasa de contacto a la mitad y explica qué pasa.
+- Escribe la regla con la que pausarías.`,
+    },
+    questions: [
+      opcion(
+        "Un cerrajero acaba de abrir y necesita llamadas esta semana. ¿Qué conviene primero?",
+        "Anuncios de búsqueda para servicios urgentes",
+        [
+          "Un blog de historia de las llaves",
+          "Esperar seis meses de SEO",
+          "Cambiar de nombre cada día",
+        ],
+        "La necesidad es inmediata y existe gente buscándolo.",
+      ),
+      opcion(
+        "200 clics cuestan $1.000 cada uno y traen 4 clientes. ¿Cuánto costó cada cliente?",
+        "$50.000",
+        ["$1.000", "$200.000", "$4.000"],
+        "El gasto fue $200.000; dividido entre 4 da $50.000.",
+      ),
+      opcion(
+        "¿Por qué un anuncio que ofrece menos puede quedar por encima?",
+        "Porque también cuentan la calidad y la pertinencia",
+        [
+          "Porque se turnan por orden alfabético",
+          "Porque lleva más tiempo registrado",
+          "Porque usa mayúsculas",
+        ],
+        "La subasta combina varios factores además de la puja.",
+      ),
+      opcion(
+        "¿Qué ocurre con los anuncios cuando se acaba el presupuesto?",
+        "Dejan de mostrarse",
+        ["Pasan a ser resultados orgánicos", "Suben de posición", "Se cobran al año siguiente"],
+        "El tráfico pagado depende de seguir pagando.",
+      ),
+      vf(
+        "Un producto que nadie conoce puede necesitar otro canal antes que el buscador.",
+        true,
+        "Sin búsquedas, no hay a quién mostrarle el anuncio.",
+      ),
+    ],
+    resources: [
+      [
+        "Google Ads: información sobre el nivel de calidad",
+        "https://support.google.com/google-ads/answer/6167118?hl=es",
+      ],
+      [
+        "Google Ads: cómo funciona la subasta",
+        "https://support.google.com/google-ads/answer/6366577?hl=es",
+      ],
+    ],
+  }),
 };
 
 export default content;

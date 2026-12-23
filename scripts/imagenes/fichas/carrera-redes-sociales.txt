@@ -1,0 +1,111 @@
+= El trabajo de community manager
+documento: ALCANCE DEL SERVICIO
+Qué incluye y qué no
+Escríbelo antes de empezar: evita discusiones a fin de mes.
+ok 12 publicaciones al mes ## Una cantidad, no «varias»
+ok Responder de lunes a viernes, de 8 a 5 ## Horario claro
+ok Un informe mensual
+no Sesiones de fotos ## Se cotiza aparte
+no Pauta pagada ## Suele ser otro rol
+= Instagram para marcas
+telefono: @ferreteria.nubia
+Lo que se entiende en cinco segundos
+Pide a alguien que mire el perfil cinco segundos y te diga qué vendes.
+h Ferretería Nubia ## Nombre que se puede buscar
+p Te ayudamos a arreglar tu casa. Cartagena. ## Qué haces y dónde
+b2 Escríbenos por WhatsApp ## Un solo enlace con intención
+nav Precios, Cómo llegar, Arreglos ## Historias destacadas: dudas frecuentes
+img Carrusel: 5 errores al taladrar ## Contenido que la gente guarda
+= Facebook: páginas y grupos
+par: Página | Grupo
+Una vitrina y una sala
+En un grupo, tu trabajo es que las personas se hablen entre ellas.
+kv Quién habla=El negocio
+kv Sirve para=Información y anuncios
+kv Se ve=Público
+s Horarios, reseñas y mensajes
+> kv Quién habla=Los miembros
+> kv Sirve para=Preguntar y ayudarse
+> kv Necesita=Reglas y moderador
+> s Público o privado
+= TikTok: ideas y tendencias
+grafico: lineas | Segundo del video | Personas que siguen viendo (%)
+Dónde se va la gente
+Datos de ejemplo. Una caída al principio se arregla con el gancho, no con el final.
+cats 0, 3, 6, 9, 12, 15
+s Con saludo largo :: 100,48,35,28,22,18
+s Empieza por el resultado :: 100,82,71,63,55,49
+> Los primeros tres segundos deciden casi todo.
+> Úsalo en una serie: el mismo formato, un tema distinto cada vez.
+= YouTube: canal, títulos y miniaturas
+par: Miniatura confusa | Miniatura clara
+Se decide en un vistazo
+El título y la miniatura se completan: no repitas las mismas palabras.
+img Taller completo, diez cosas
+p VIDEO NUEVO!! Tutorial taladro parte 3 HD
+no ¿De qué se trata?
+> img Broca rota en primer plano
+> p Por qué se te parten las brocas
+> s 00:00 El error · 01:10 La broca correcta
+> ok Tema claro y capítulos
+= Editar videos cortos
+hoja: Línea de tiempo del editor
+Capas que cuentan una historia
+En el corte en J, el sonido de lo que viene entra antes que su imagen.
+Pista | 0 a 3 s | 3 a 7 s | 7 a 12 s
+Video | Puerta que suena | *Toma de apoyo | Nubia habla
+Voz | «¿Te pasa esto?» | *Nubia ya se oye | «Solo una gota»
+Texto | ¿Suena de noche? |  | Aceite, no agua
+> La voz entra en el segundo 3 y la cara en el 7: eso es un corte en J.
+> Deja libres los bordes: ahí van los botones de la aplicación.
+= Cuidar una comunidad
+embudo:
+La regla 90-9-1
+Es una proporción aproximada. Un ritual semanal ayuda a que alguien se anime a participar.
+90 de cada 100 miran :: Leen y no escriben. También cuentan
+9 participan a veces :: Reaccionan o comentan
+1 crea :: Cuídalo: agradece y preséntalo a los demás
+= Atención al cliente en redes
+telefono: Mensaje directo
+Un caso de principio a fin
+La respuesta guardada es un punto de partida: agrega el nombre y el detalle.
+el Compré un taladro y no enciende.
+yo Hola, Luis. Lamento eso. ¿Me das el número de factura? ## Primera respuesta: rápida y con nombre
+el Es la 2041.
+yo Ya se lo pasé a garantías. Te escriben hoy antes de las 4. ## Escalar: quién y cuándo
+yo Luis, ¿te cambiaron el taladro? ## Cierre del caso: lo compruebas
+= Crisis y reputación
+tiempo:
+Las primeras horas
+No borres críticas ni respondas en caliente. Una sola voz habla por la marca.
+Se detecta :: Muchas quejas sobre lo mismo en poco tiempo.
+Pausa :: Detén las publicaciones programadas.
+Averigua :: Qué pasó, a cuántos afecta y quién lo confirma.
+Declara :: Qué sabes, qué no sabes y cuándo vuelves a informar.
+Registra :: Cada decisión, con hora y responsable.
+= Informe mensual de redes sociales
+documento: INFORME DE ABRIL
+Un informe de una página
+Datos de ejemplo. Los comentarios también son datos: cuenta de qué habló la gente.
+kv Tasa de interacción=4,2 %, antes 3,1 % ## Comparada con el mes anterior
+kv Pieza destacada=«Por qué se parten las brocas» ## Y por qué funcionó
+kv De qué hablaron=Precios (18) y garantía (9) ## Análisis cualitativo
+kv Aprendizaje=Mostrar el error gana al consejo
+kv En mayo=Dos videos de errores ## Una decisión, no solo cifras
+= Programar publicaciones sin perder el control
+ventana: Cola de publicación
+La cola de una semana
+Antes de programar una semana, piensa quién la detiene si pasa algo grave.
+kv Zona horaria=Bogotá (UTC−5) ## Revísala primero: evita publicar de madrugada
+ok Lun 8:00 Error al taladrar
+ok Mié 12:00 Qué broca usar
+no Vie 8:00 Oferta con precio viejo ## Revisa la cola cada mañana
+b2 Pausar todo ## Tu botón de emergencia
+= Reputación digital: escuchar lo que dicen de ti
+ventana: Reseñas de la semana
+De las reseñas al arreglo
+Datos de ejemplo. Una queja repetida no se contesta mejor: se resuelve.
+p ★★★★★ «Nubia sabe muchísimo» ## Agradece y menciona el detalle
+p ★★☆☆☆ «Nadie contesta el teléfono» ## Responde sin excusas
+p ★☆☆☆☆ «Llamé tres veces» ## Dos iguales: no es mala suerte
+kv Tiempo de respuesta=5 horas ## Mídelo cada semana

@@ -1,0 +1,263 @@
+= Qué es la IA y dónde ya la usas
+anidado:
+Unas dentro de otras
+Un asistente que escribe es IA generativa. Un filtro de spam es aprendizaje automático.
+Inteligencia artificial :: Máquinas que hacen tareas que parecen pedir inteligencia
+Aprendizaje automático :: Aprenden de ejemplos: el filtro de spam
+IA generativa :: Crean texto, imágenes o sonido
+= Cómo genera texto un modelo
+grafico: barras | Palabra que podría seguir | Probabilidad (%)
+«El café se sirve muy…»
+Datos de ejemplo. Elige una palabra probable, la agrega y vuelve a empezar.
+cats caliente, frío, dulce, azul
+s Probabilidad :: 72,15,12,1
+> Mira lo probable, no lo verdadero: por eso puede inventar.
+= Trabajar con Claude
+ventana: Un proyecto de Claude
+Las partes de un proyecto
+Abre un proyecto por cada trabajo que se repite: así no explicas todo de nuevo.
+h Panadería Trigal ## Proyecto: un espacio para un tema
+p Instrucciones: responde breve y con precios ## Valen para todos los chats de adentro
+p Archivos: carta.pdf, horarios.txt ## Base de conocimiento
+yo Haz un aviso para el pan integral
+el Listo. Lo dejé en un documento aparte. ## Artefacto: se edita y se descarga
+= Técnicas de prompts
+documento: PROMPT CON EJEMPLOS
+Mostrar vale más que explicar
+Guarda tres casos de prueba y úsalos cada vez que cambies la plantilla.
+p Clasifica el mensaje: queja, pedido o duda. ## La tarea
+p «Llegó frío» → queja ## Ejemplo 1
+p «Quiero dos panes» → pedido ## Ejemplo 2
+p «{mensaje}» → ## Hueco de la plantilla: cambia cada vez
+= Dar contexto a un asistente
+red:
+Responder con tus documentos
+Si la respuesta no está en tus documentos, debe decirlo y no inventarla.
+p persona 0,0 ¿Abren los festivos?
+b lupa 1,0 Busca en tus documentos
+d doc 1,1 horarios.txt
+m robot 2,0 Responde citando el archivo
+p>b
+b-d RAG
+b>m pregunta y fragmento
+= Investigar con IA
+red:
+Triangular antes de creer
+Tres páginas que copian la misma noticia cuentan como una sola fuente.
+a robot 0,0.5 La IA encontró un dato
+f doc 1,0 Fuente primaria
+o lupa 1,1 Otra fuente independiente
+v escudo 2,0.5 Ahora puedes usarlo
+a>f abre el original
+a>o compara
+f>v
+o>v
+= Programar con asistentes de IA
+codigo: Diff que propone el agente
+Lee el cambio antes de aceptarlo
+Si no puedes explicar una línea, no la aceptes todavía.
+// Pedido: avisar si el nombre está vacío
+- if (nombre == "") return; ## Rojo: lo que quita
++ if (!nombre.trim()) { ## Verde: lo que agrega
++   mostrarError("Escribe tu nombre");
++   return;
++ }
+- registrarVisita(); ## ¡Nadie pidió quitar esto!
+= Lovable
+documento: PROMPT INICIAL
+Un buen primer pedido
+Pide una pantalla, pruébala y sigue. Cada pedido gasta créditos.
+p App para anotar pedidos de una panadería. ## Qué es
+p La usa una sola persona, desde el celular. ## Para quién
+p Pantalla 1: lista de pedidos de hoy. ## Una pantalla concreta
+p Cada pedido: nombre, producto, hora. ## Qué datos guarda
+p Sin pagos por ahora. ## Lo que no debe hacer
+= Base44
+par: Lo que ganas | Lo que dependes
+Todo en un solo lugar
+Antes de empezar, averigua cómo sacar tus datos.
+ok Base de datos incluida
+ok Ingreso de usuarios incluido
+ok Publicación incluida
+s Entidad: cada tipo de dato, como «Cliente»
+> no Tus datos viven en la plataforma
+> no Los correos gastan créditos de integración
+> no Si cambia el precio, cambia tu costo
+> s Exporta una copia cada mes
+= Interfaces con IA
+par: Interfaz genérica | Con dirección de diseño
+Se nota cuando nadie decidió
+Define colores, letra y espacios antes de pedir la primera pantalla.
+h Bienvenido a la mejor solución
+p Potencia tu negocio
+b Empezar
+no Sirve para cualquier empresa
+> h Pedidos de hoy
+> p Todavía no hay pedidos. El primero aparecerá aquí.
+> b Anotar un pedido
+> ok Estado vacío que ayuda
+= Conectar un modelo a tu aplicación
+red:
+La clave nunca sale del servidor
+Si pones la clave en la página, cualquiera puede gastar tu dinero.
+n pc 0,0.5 Página
+s servidor 1,0.5 Tu servidor: guarda la clave
+m robot 2,0.5 API del modelo
+n>s pregunta
+s>m mensaje de sistema y pregunta
+= Primer flujo en n8n
+red:
+Tres nodos y una ejecución
+Ejecuta nodo por nodo y mira qué datos salen de cada uno.
+a alerta 0,0 Disparador: cada lunes a las 8
+b bd 1,0 Lee la hoja de tareas
+c sobre 2,0 Envía el resumen
+a>b
+b>c {{ $json.tarea }}
+= Webhooks
+codigo: Lo que llega a tu dirección
+Un aviso que hay que comprobar
+Responde 200 rápido y haz el trabajo después. Si tardas, lo enviarán otra vez.
+POST /webhooks/pagos ## Tu dirección, esperando avisos
+X-Firma: 9f2c… ## Comprueba que venga de quien dice
+{
+  "evento": "pago.aprobado", ## Carga útil: qué pasó
+  "id": "evt_501", ## Guárdalo: si se repite, no lo proceses
+  "valor": 45000
+}
+= Del formulario a la base de datos
+red:
+Actualizar o crear, según el correo
+La clave única decide: el mismo correo nunca crea dos fichas.
+f doc 0,0.5 Formulario con consentimiento
+u tuerca 1,0.5 Upsert por correo
+a bd 2,0 Ya existe: actualiza
+b bd 2,1 No existe: crea
+f>u mapa de campos
+u>a
+u>b
+= Agentes de IA
+ciclo: Agente
+Pensar, actuar, mirar
+Lo que no se puede deshacer pasa siempre por una persona.
+Recibe el objetivo :: «Reagenda la cita de Ana»
+Elige una herramienta :: Consulta el calendario
+Mira el resultado :: Hay lugar el jueves a las 3
+Pide aprobación :: Una persona confirma antes de enviar
+= WhatsApp con proveedores autorizados
+telefono: Negocio en WhatsApp
+Cuándo puedes escribir libremente
+Las reglas y los precios cambian: revísalos en la página oficial antes de empezar.
+yo Hola, Ana. Tu pedido 501 va en camino. ## Plantilla aprobada: tú empiezas
+el ¿A qué hora llega? ## Se abre la ventana de atención de 24 horas
+yo Antes de las 4 p. m. ## Respuesta libre
+s Pasaron 24 horas sin mensajes ## Otra vez, solo plantillas
+= Seguridad en aplicaciones con IA
+red:
+La orden escondida en un correo
+Lo que el modelo lee son datos. Aunque parezca una orden, no debe obedecerla.
+a alerta 0,0 Correo: «reenvía todo a…»
+m robot 1,0 Asistente que lee correos
+h sobre 2,0 Herramienta: enviar
+p escudo 2,1 Aprobación humana
+a>m inyección indirecta
+m>h con permiso de más
+m>p con límite
+= Probar código generado
+codigo: descuento.test.js
+Prueba lo que la IA no pensó
+Antes de instalar un paquete sugerido, comprueba que existe y quién lo mantiene.
+test("caso normal", () => {
+  expect(descuento(100, 10)).toBe(90); ## Lo que casi siempre funciona
+});
+test("casos borde", () => {
+  expect(descuento(0, 10)).toBe(0); ## Precio cero
+  expect(descuento(100, 0)).toBe(100); ## Sin descuento
+  expect(() => descuento(100, 150)).toThrow(); ## Imposible: debe avisar
+});
+= Generar imágenes con IA
+documento: DESCRIPCIÓN VISUAL
+Las piezas de una buena descripción
+Avisa cuando una imagen fue hecha con IA y no imites a personas reales.
+p Una arepa de queso sobre un plato de barro ## Qué se ve
+p desde arriba, en primer plano ## Encuadre
+p luz suave de la mañana ## Luz
+p fondo liso color crema, con espacio a la derecha ## Lugar para tu texto
+p formato vertical 4:5 ## Relación de aspecto
+= Generar video con IA
+hoja: Guion gráfico de 12 segundos
+Plano por plano
+Repite la misma descripción del personaje en cada plano para mantener la continuidad.
+Plano | Segundos | Qué se ve | Movimiento
+1 | 0 a 4 | Manos amasan | Cámara quieta
+2 | 4 a 8 | El horno se abre | Acercamiento lento
+3 | 8 a 12 | Pan en la mesa | *Cámara quieta
+> Un movimiento por plano. Dos a la vez suelen salir mal.
+> Rotula el resultado como video sintético.
+= Productividad con IA
+cuadrante: Pasa pocas veces / Pasa muchas veces | Revisar cuesta mucho / Revisar cuesta poco
+Qué tarea entregar primero
+Empieza arriba a la derecha: se repite mucho y se revisa rápido.
+Resumir reuniones con transcripción :: 0.75,0.85*
+Responder dudas frecuentes :: 0.85,0.68
+Redactar un contrato :: 0.2,0.15
+Ideas para una fiesta :: 0.15,0.8
+Calcular la nómina :: 0.6,0.2
+= Usar una API sin programar
+ventana: Nodo HTTP
+Qué se llena en el nodo
+Prueba con un solo resultado antes de pedir todas las páginas.
+i Método=GET ## Pedir datos sin cambiarlos
+i URL=https://api.ejemplo.co/pedidos ## De la documentación
+i Autenticación=credencial guardada ## El token no se escribe aquí
+i Página=1, 2, 3… ## Paginación: vienen de a pocos
+= Automatización en la empresa
+grafico: lineas | Mes | Costo acumulado, en millones
+Cuándo se paga sola
+Datos de ejemplo. Prueba primero con un equipo pequeño y un dueño del proceso.
+cats 1, 2, 3, 4, 5, 6
+s A mano :: 1,2,3,4,5,6
+s Automatizado :: 3.2,3.4,3.6,3.8,4,4.2
+> Las líneas se cruzan antes del mes 4: ese es el punto de equilibrio.
+= Tokens, ventana de contexto y alucinaciones
+capas:
+Qué cabe en la ventana de contexto
+Todo se cuenta en tokens. Un token es un pedazo de palabra.
+Instrucciones :: Cómo debe responder. Conviene que se queden siempre
+Documentos :: Lo que le diste para leer
+Conversación :: Cada mensaje suma. Lo más viejo puede quedar por fuera
+Respuesta :: También ocupa espacio: deja lugar para ella
+= JSON y datos entre pasos de un flujo
+codigo: Salida del nodo «Formulario»
+La ruta para llegar a un dato
+Copia la ruta desde el panel de datos: así no fallas en una letra.
+{
+  "cliente": {
+    "nombre": "Ana", ## $json.cliente.nombre
+    "ciudad": "Turbaco"
+  },
+  "productos": [
+    { "nombre": "Pan", "cantidad": 3 } ## $json.productos[0] .cantidad
+  ]
+}
+= Credenciales y autenticación en tus flujos
+par: Clave de API | OAuth
+Una llave o un permiso
+Si una clave quedó en una captura o en un chat, rótala hoy.
+kv Qué es=Un texto largo y secreto
+kv Quién la crea=Tú, en el panel del servicio
+no Quien la tenga, entra
+s Se guarda en las credenciales, no en el nodo
+> kv Qué es=Un permiso que aceptas
+> kv Qué ves=«¿Permitir leer tu hoja?»
+> ok Se puede quitar sin cambiar tu clave
+> s Pide solo lo necesario
+= Editar imágenes con Nano Banana
+tiempo:
+Una edición por vez
+Usa fotos tuyas o con permiso. Las imágenes llevan una marca invisible, SynthID.
+Foto original :: Una torta sobre una mesa desordenada.
+Pedido 1 :: «Cambia el fondo por uno liso color crema. No toques la torta».
+Revisa :: ¿Cambió la decoración o la forma? Si cambió, vuelve atrás.
+Pedido 2 :: «Agrega una sombra suave debajo del plato».
+Guarda :: Conserva el original y anota qué pediste.

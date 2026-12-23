@@ -85,7 +85,7 @@ export function clase(spec: {
       title: spec.slidesTitle,
       objectives: spec.objectives,
       slides: spec.slides.map((slide, i) => ({ id: `d${i + 1}`, ...slide })),
-      pdfDownloadEnabled: false,
+      pdfDownloadEnabled: true,
     },
     activity: { kind: "ejercicio", ...spec.activity },
     evaluation: {

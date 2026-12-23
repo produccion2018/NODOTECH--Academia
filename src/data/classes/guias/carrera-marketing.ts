@@ -878,6 +878,132 @@ const guides: CourseGuides = {
     ],
     reviewMode: "practica",
   },
+  "Posicionamiento: el lugar que ocupas en la mente": {
+    opening:
+      '"¿Dónde almuerzo?" "Si tienes afán, donde Nelly." Nadie te dijo que fuera la mejor cocinera. Te dijeron cuándo ir. Nelly tiene algo que muchas marcas pagan por conseguir.',
+    demo: [
+      [
+        "Una cruz vacía y cuatro negocios",
+        'Pongo "rápido" arriba y "demorado" abajo. Ubico a cada uno donde lo pusieron los estudiantes, no donde dice su letrero.',
+      ],
+      [
+        "La frase con el nombre del vecino",
+        '"Comida deliciosa con el mejor servicio", firma el de al lado. Le queda perfecta. Entonces no es nuestra.',
+      ],
+    ],
+    realCase:
+      "En todo grupo de amigos hay uno al que llamas si te varas y otro si quieres bailar. Ninguno puso un aviso. Se ganaron el puesto a punta de repetirlo.",
+    closing:
+      "Pregunta qué lugar ocupas, dibuja el mapa, elige un espacio que alguien quiera, renuncia a algo y demuéstralo antes de anunciarlo.",
+    mistakes: [
+      ['Poner "calidad" como eje del mapa', "Usa criterios donde las opciones se separen"],
+      ["Ubicar a los competidores a ojo", "Pregunta a quienes les compran"],
+      ["Anunciar un lugar que todavía no cumples", "Cambia primero la operación"],
+    ],
+    practices: [
+      "Anota las palabras exactas de los clientes",
+      "Escribe tus renuncias",
+      "Repite las preguntas a los tres meses",
+    ],
+    activity: {
+      objective: "Descubrir y proponer una posición creíble para un negocio.",
+      minutes: 110,
+      resources: ["Cuatro negocios del mismo tipo", "Seis clientes"],
+      criteria: [
+        "Los ejes salen de las respuestas",
+        "El espacio libre tiene evidencia",
+        "Hay dos pruebas y dos renuncias",
+      ],
+      deliverable: "Mapa, declaración, pruebas y renuncias.",
+      feedback:
+        "Mira tus renuncias. Si ninguna te dolió un poco, probablemente el negocio sigue queriendo ser para todo el mundo.",
+    },
+    review: [
+      [
+        "¿Qué representa un mapa de posicionamiento?",
+        "Cómo percibe la gente varias opciones según dos criterios",
+        "Las calles donde están los locales",
+        "El recorrido de un pedido",
+        "El plan de anuncios",
+      ],
+      [
+        "¿Qué hace creíble una posición?",
+        "Una prueba que la gente pueda ver o vivir",
+        "Repetirla en mayúsculas",
+        "Un logotipo nuevo",
+        "Muchos adjetivos",
+      ],
+      {
+        open: "¿Por qué se dice que posicionarse es renunciar?",
+        expected:
+          "Porque para ser la opción clara en algo hay que dejar de intentar ser la respuesta para todos y para todo.",
+      },
+    ],
+    reviewMode: "practica",
+  },
+  "SEM: cuándo pagar por aparecer en el buscador": {
+    opening:
+      'Diez de la noche, el agua te llega a los tobillos y buscas "plomero". ¿Lees un artículo de doce párrafos sobre tuberías? Llamas al primero que conteste. A veces hay que pagar por ser ese primero.',
+    demo: [
+      [
+        "Página de resultados con colores",
+        "Marco en amarillo lo patrocinado y en verde lo orgánico. Mucha gente no sabía que había dos. Desde hoy no se te vuelve a pasar.",
+      ],
+      [
+        "La cuenta en cuatro renglones",
+        "300 clics, 15 contactos, 6 clientes, 45.000 por cada uno. Ahora sí puedo contestar si es caro.",
+      ],
+    ],
+    realCase:
+      'Un puesto en la feria cuesta y dura tres días. La tienda de la esquina tardó cinco años en ser "la de siempre". Muchos negocios necesitan las dos cosas.',
+    closing:
+      "SEM para aparecer hoy, SEO para seguir apareciendo mañana, calidad para no pagar de más y una cuenta escrita para saber cuándo parar.",
+    mistakes: [
+      ["Creer que gana quien más paga", "Mejora anuncio y página"],
+      ["Pagar por búsquedas donde nadie quiere comprar", "Revisa la intención"],
+      ["Apagar el SEO porque los anuncios funcionan", "Empieza a construir lo propio"],
+    ],
+    practices: [
+      "Escribe los supuestos de tu cuenta",
+      "Prueba con poco dinero",
+      "Define la regla de pausa antes de encender",
+    ],
+    activity: {
+      objective: "Elegir entre SEO, SEM o ambos con argumentos y números.",
+      minutes: 80,
+      resources: ["Buscador en ventana privada", "Calculadora"],
+      criteria: [
+        "Se distinguen anuncios y orgánicos",
+        "La cuenta muestra sus supuestos",
+        "La regla de pausa tiene un número",
+      ],
+      deliverable: "Decisión para tres negocios y cuenta completa de uno.",
+      feedback:
+        "¿Qué pasó al bajar la tasa de contacto a la mitad? El costo por cliente se duplicó. Mira entonces dónde conviene poner el esfuerzo: en más clics o en contestar mejor.",
+    },
+    review: [
+      [
+        "¿Qué diferencia hay entre un resultado orgánico y uno patrocinado?",
+        "Por el patrocinado se paga; al orgánico se llega por utilidad",
+        "El orgánico es de comida",
+        "El patrocinado es gratis",
+        "Ninguna",
+      ],
+      [
+        "¿Qué mide el CPC?",
+        "Lo que cuesta cada clic en el anuncio",
+        "Los clientes por ciudad",
+        "La calidad del logotipo",
+        "El tiempo en la página",
+      ],
+      {
+        open: "¿Cómo pueden ayudar los anuncios al SEO?",
+        expected:
+          "Muestran rápido qué palabras traen clientes, y con eso decides qué páginas vale la pena crear.",
+      },
+    ],
+    reviewMode: "practica",
+  },
 };
 
 export default guides;

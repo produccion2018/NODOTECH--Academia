@@ -1,0 +1,81 @@
+= Objetivo de la cuenta y tono de voz
+par: Tono en un reclamo | Tono en una celebración
+La misma voz, dos tonos
+La voz es quién eres. El tono cambia según lo que le pasa a la otra persona.
+el Mi pedido llegó frío.
+yo Lamento eso, Luis. Te reponemos el almuerzo hoy mismo.
+s Serio, breve, con solución
+> el ¡Hoy cumplo un año comprando aquí!
+> yo ¡Un año, Luis! El café de hoy va por nuestra cuenta.
+> s Alegre, igual de cercano
+= Pilares de contenido
+arbol: Una ferretería de barrio
+Pilares, ángulos e ideas
+Con tres o cuatro pilares y varios ángulos por pilar, no empiezas de cero cada semana.
+cuenta
+  arreglos en casa ## Pilar 1
+    paso a paso ## Ángulo
+    errores comunes
+  herramientas ## Pilar 2
+    cuál elegir
+  el equipo ## Pilar 3
+    quién te atiende
+= Calendario editorial
+hoja: Semana del 6 de abril
+Una semana que se puede cumplir
+La fecha interna es anterior a la de publicar: es tu colchón para imprevistos.
+Publica | Tema | Formato | Entrega interna | Estado
+Lun 6 | Error al taladrar | Video | Jue 2 | *Listo
+Mié 8 | Qué broca usar | Carrusel | Lun 6 | En revisión
+Vie 10 | Conoce a Nubia | Foto | Mié 8 | !Falta foto
+> Los estados te muestran el riesgo antes de que llegue el día.
+> Grabar los videos de dos semanas en una tarde es producir por tandas.
+= Textos que se leen: copywriting básico
+telefono: Publicación con PAS
+Problema, agitación, solución
+Lee el gancho solo. Si no da motivo para seguir, cambia esa línea antes que el resto.
+h ¿Tu puerta suena de noche? ## Gancho: lo único que se ve al pasar
+p Cada vez que alguien entra, se despierta la casa. ## Agitación: por qué importa
+p Una gota de aceite en la bisagra lo arregla. ## Solución
+b Mira cómo ## Llamado a la acción
+= Diseño de piezas con plantillas
+par: Todo compite | Hay jerarquía
+Qué se ve primero
+Aleja la pantalla: lo que todavía se lee es lo que la gente verá.
+h OFERTA
+h 20 % HOY
+h TALADROS
+h LLÁMANOS YA
+no Cuatro gritos a la vez
+> img Un taladro sobre fondo limpio
+> h Taladros con 20 %
+> p Solo hoy, hasta las 6 p. m.
+> ok Uno, dos, tres
+= Videos cortos con el celular
+tiempo:
+Un video de 25 segundos, segundo a segundo
+Graba cada plano por separado. Los planos de apoyo tapan los cortes.
+0 a 3 s :: Gancho: la puerta suena. Primer plano de la bisagra.
+3 a 8 s :: Tú hablas a la cámara, con la luz de frente.
+8 a 18 s :: Planos de apoyo: el aceite, la mano, la bisagra.
+18 a 22 s :: Resultado: la puerta se abre en silencio.
+22 a 25 s :: «Guárdalo para cuando te pase».
+= Mejores momentos y formatos por red
+red:
+Una idea, tres formas
+Adaptar es rehacer la pieza para cada red, no copiar y pegar el mismo archivo.
+i lupa 0,0.5 Idea: qué broca usar
+a movil 1,0 Video vertical de 20 s
+b doc 2,0.5 Carrusel para guardar
+c camara 1,1 Video largo con demostración
+i>a
+i>b
+i>c
+= Métricas que importan
+hoja: E2 | =(C2+D2)/B2
+La publicación con más vistas no ganó
+Datos de ejemplo. Compara tasas, no totales: así una pieza pequeña puede enseñarte más.
+Publicación | Alcance | Comentarios | Guardados | Tasa
+Meme del lunes | 10000 | 40 | 60 | 1 %
+Cómo elegir broca | 2000 | 30 | 170 | *10 %
+> El meme llegó a más personas, pero la guía les sirvió: la guardaron.

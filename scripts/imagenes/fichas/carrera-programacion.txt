@@ -1,0 +1,111 @@
+= Algoritmos
+documento: PSEUDOCÓDIGO
+El algoritmo antes del código
+Hazlo con papel y prueba un caso límite: ¿qué pasa si la lista está vacía?
+p 1. Leer la lista de precios
+p 2. mayor = el primer precio ## Un punto de partida
+p 3. Para cada precio de la lista: ## Se repite
+p → si precio > mayor, mayor = precio ## Se decide
+p 4. Mostrar mayor ## El resultado
+= Constantes
+par: Reasignar | Mutar
+Lo que const impide y lo que no
+const protege el nombre, no el contenido.
+h const tope = 5
+p tope = 6
+no Error: no se puede cambiar
+> h const lista = [1, 2]
+> p lista.push(3)
+> ok Funciona: es la misma lista, con más cosas
+= Operadores
+codigo: consola
+Operadores que ahorran líneas
+El cortocircuito deja de mirar apenas conoce la respuesta.
+17 % 5               // 2 ## Módulo: lo que sobra
+8 % 2 === 0          // true ## Así se sabe si es par
+0 == ""              // true ## Con dos iguales convierte: evítalo
+0 === ""             // false ## Con tres, compara de verdad
+usuario && usuario.nombre ## Si no hay usuario, no sigue
+= Objetos
+codigo: producto.js
+Las partes de un objeto
+Usa punto cuando sabes el nombre y corchetes cuando el nombre está en una variable.
+const producto = {
+  nombre: "Arepa", ## Propiedad: nombre y valor
+  precio: 5000,
+  conIva() { return this.precio * 1.19; }, ## Método: una función adentro
+};
+producto.precio // 5000 ## Con punto
+const campo = "nombre";
+producto[campo] // "Arepa" ## Con corchetes y variable
+= Resolución de problemas
+codigo: Una traza de error
+Leer el error de arriba abajo
+Copia el mensaje, busca tu archivo y ve a esa línea antes de cambiar nada.
+TypeError: Cannot read properties ## Qué pasó
+  of undefined (reading 'precio') ## Qué estaba leyendo
+    at total (carrito.js:12:20) ## Dónde: archivo, línea y columna
+    at pagar (carrito.js:30:5) ## Quién la llamó
+= Manipulación de elementos
+par: innerHTML | textContent
+El mismo comentario, dos resultados
+Lo que escribe la gente se pone con textContent.
+i Comentario=<img src=x onerror=robar()>
+x El navegador lo ejecuta
+no XSS: código ajeno en tu página
+> i Comentario=<img src=x onerror=robar()>
+> p Se ve escrito tal cual, como texto
+> ok No se ejecuta nada
+= Formularios en JavaScript
+tiempo:
+Lo que ocurre al presionar Enviar
+Desactiva el botón mientras envías: evita pedidos repetidos.
+submit :: La persona presiona Enviar o la tecla Enter.
+preventDefault() :: Evitas que la página se recargue.
+FormData :: Lees todos los campos por su name.
+Enviando… :: Botón desactivado y aviso visible.
+Respuesta :: Confirmas, o muestras el error sin borrar lo escrito.
+= JSON
+par: JSON con errores | JSON correcto
+Un detalle y no se puede leer
+JSON se parece a un objeto de JavaScript, pero es solo texto y con reglas más estrictas.
+p { nombre: 'Pan',
+p   "precio": 1500, }
+no Faltan comillas en nombre
+no Comillas simples
+no Sobra la última coma
+> p { "nombre": "Pan",
+> p   "precio": 1500,
+> p   "activo": true }
+> ok Comillas dobles y sin coma final
+= Fetch
+codigo: productos.js
+Pedir datos sin sorpresas
+fetch no falla con un 404: por eso hay que mirar ok.
+const control = new AbortController(); ## Permite cancelar
+const r = await fetch("/api/productos", {
+  signal: control.signal,
+}); ## await: espera la respuesta
+if (!r.ok) throw new Error(r.status); ## 404 y 500 llegan hasta aquí
+const datos = await r.json(); ## Otra espera: leer el contenido
+= APIs
+terminal: Una petición con curl
+Las partes de una llamada
+Al pasarte del límite, espera lo que diga la respuesta y vuelve a intentar.
+$ curl https://api.ejemplo.co/v1/clima \ ## Endpoint: la dirección del recurso
+  -H "Authorization: Bearer $CLAVE" ## La clave sale de una variable
+  { "ciudad": "Cartagena", "grados": 31 } ## Respuesta en JSON
+$ curl https://api.ejemplo.co/v1/clima
+  401 Unauthorized ## Faltó la clave
+  429 Too Many Requests ## Pasaste el límite de uso
+= TypeScript: tipos que avisan antes
+codigo: envio.ts
+El error aparece mientras escribes
+Al compilar, los tipos desaparecen: el navegador recibe JavaScript normal.
+type Estado = "pendiente" | "enviado"; ## Unión: solo esos dos textos
+let cupos = 20; ## Inferencia: ya sabe que es número
+function avisar(estado: Estado) { }
+
+avisar("enviado"); // bien
+avisar("envido"); // error ## Una letra menos y te avisa
+cupos = "veinte"; // error ## Texto donde iba un número

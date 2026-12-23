@@ -1,0 +1,115 @@
+= Cómo funciona un computador
+red:
+Qué pasa al abrir un programa
+Al apagar, la memoria RAM se borra. El almacenamiento no.
+d bd 0,0 Almacenamiento: guarda el programa
+r chip 1,0 RAM: la mesa de trabajo
+c tuerca 2,0 Procesador: ejecuta
+f candado 1,1 Firmware: arranca el equipo
+d>r se copia
+r>c instrucciones
+f>r despierta
+= Qué hace un sistema operativo
+capas:
+Quién habla con quién
+Un programa pide permiso y el sistema decide. Por eso un usuario sin privilegios limita el daño.
+Programas :: Navegador, editor, juegos: cada uno es un proceso
+Permisos :: ¿Este proceso puede leer ese archivo?
+Sistema operativo :: Reparte memoria, tiempo y dispositivos
+Equipo :: Procesador, memoria, disco y red
+= Asegurar un equipo con Windows
+documento: LÍNEA BASE DE UN EQUIPO
+La lista que se cumple en todos
+Guarda la clave de recuperación fuera del equipo. Sin ella, los datos cifrados se pierden.
+ok Cuenta diaria sin permisos de administrador ## Limita lo que un programa puede hacer
+ok BitLocker activado ## Si roban el equipo, no leen el disco
+ok Actualizaciones automáticas
+ok Cortafuegos encendido
+no Programas que nadie usa ## Superficie de ataque: desinstálalos
+= Primeros pasos en Linux
+terminal: Terminal de Linux
+Seis órdenes para ubicarte
+Antes de usar sudo, lee la orden completa: actúa con todos los permisos.
+$ pwd ## ¿Dónde estoy?
+  /home/ana
+$ ls -l ## ¿Qué hay aquí y de quién es?
+  -rw-r--r-- 1 ana ana 220 notas.txt
+$ cd /var/log ## Cambiar de carpeta
+$ sudo tail auth.log ## Últimas líneas del registro de ingresos
+  Failed password for root ## Alguien probó una clave
+= TCP/IP: capas, puertos y paquetes
+anidado:
+Un paquete dentro de otro
+Un cortafuegos sencillo solo mira las cajas de afuera: IP y puerto.
+Red local (Ethernet) :: De tu equipo al router
+Internet (IP) :: De qué dirección a cuál
+Transporte (TCP, puerto 443) :: A qué programa del servidor
+Datos (HTTPS) :: El mensaje, cifrado
+= Cortafuegos y segmentación
+red:
+Tres zonas y una puerta entre ellas
+Se niega todo y se abre solo lo necesario, con nombre y motivo.
+i nube 0,0.5 Internet
+f escudo 1,0.5 Cortafuegos
+v wifi 2,0 VLAN invitados
+o pc 2,1 VLAN oficina
+i>f todo llega aquí
+f>v solo navegar
+f>o nada entra sin regla
+= Cifrado y datos personales
+par: Cifrado | Hash
+Uno se abre y el otro no
+La cédula se cifra porque hay que leerla. La contraseña se guarda con hash.
+kv Entra=310 555 0101
+kv Se guarda=x8Kq…2Lz
+ok Con la clave se recupera
+s Para datos que hay que volver a leer
+> kv Entra=miClave123
+> kv Se guarda=$2b$12$9f…
+> no No se puede volver atrás
+> s Para comprobar, no para leer
+= Gestión de vulnerabilidades
+cuadrante: Daño bajo / Daño alto | Difícil de aprovechar / Fácil de aprovechar
+Qué se arregla primero
+Datos de ejemplo. El puntaje CVSS ayuda, pero el riesgo depende de tu red.
+Servidor web público sin parche :: 0.85,0.88*
+Equipo aislado sin parche :: 0.75,0.18
+Página interna con datos públicos :: 0.18,0.75
+Impresora vieja :: 0.25,0.3
+= Laboratorio propio y ética
+anidado:
+Practicar sin tocar a nadie
+Fuera de tu laboratorio, solo con permiso escrito y dentro del alcance acordado.
+Tu computador :: Lo único real. Es tuyo
+Red interna sin salida :: Lo que pase aquí no llega a Internet
+Máquinas virtuales :: Una que prueba y otra que se protege
+Instantánea :: Vuelves al punto limpio en segundos
+= Respuesta a incidentes
+ciclo: Todo queda anotado
+Las cuatro fases
+Contén antes de limpiar y guarda la evidencia antes de borrar.
+Preparar :: Contactos, copias y un plan escrito
+Detectar :: ¿Qué pasó y desde cuándo?
+Contener y recuperar :: Aislar, limpiar, restaurar
+Aprender :: Línea de tiempo y un cambio concreto
+= Seguridad web desde la defensa
+red:
+Dónde se pone cada defensa
+Practica estas pruebas solo en tu laboratorio o con permiso escrito.
+u persona 0,0.5 Lo que escribe alguien
+s servidor 1,0.5 Tu servidor
+b bd 2,0 Base de datos
+p pc 2,1 Página que ven otros
+u>s ¿puede hacer esto?
+s>b consulta parametrizada
+s>p texto escapado
+= Usuarios y permisos: cada quien con su llave
+hoja: Permisos por rol
+La matriz de quién puede qué
+Los permisos se dan al rol. Cuando alguien cambia de cargo, se le cambia el rol.
+Rol | Ver pedidos | Cambiar precios | Ver nómina
+Ventas | sí | !no | !no
+Bodega | sí | !no | !no
+Administración | sí | *sí | *sí
+> Mínimo privilegio: cada rol tiene solo lo que usa.
+> Cada persona entra con su propio usuario: así se sabe quién hizo qué.

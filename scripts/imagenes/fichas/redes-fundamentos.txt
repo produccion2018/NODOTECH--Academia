@@ -1,0 +1,123 @@
+= Qué es una red: LAN, WAN e Internet
+red:
+De tu casa al mundo
+Si falla la LAN, tampoco funciona la impresora. Si falla la WAN, la impresora sí funciona.
+a pc 0,0 Computador
+b movil 0,1 Celular
+r router 1,0.5 Router
+i nube 2,0.5 Internet: muchas redes unidas
+a-r LAN
+b-r LAN
+r-i WAN
+= Router, switch y punto de acceso
+red:
+Quién hace cada trabajo
+El aparato que entrega tu operador suele traer los tres en una sola caja.
+i nube 0,0 Internet
+r router 1,0 Router: une tu red con otra
+s switch 2,0 Switch: reparte por cable
+w wifi 1,1 Punto de acceso: reparte sin cable
+c movil 0,1 Celular
+p pc 2,1 Computador
+i-r
+r-s
+r-w
+w-c wifi
+s-p cable
+= Cables y wifi
+par: Banda de 2,4 GHz | Banda de 5 GHz
+Más alcance o más velocidad
+La señal en dBm es negativa: −50 es buena y −80 es mala.
+bar Alcance=90
+bar Velocidad=35
+s Atraviesa mejor las paredes
+s Más vecinos en el mismo canal
+> bar Alcance=50
+> bar Velocidad=85
+> s Pierde fuerza con cada pared
+> s Más canales libres
+= Direcciones IP y máscara de red
+codigo: 192.168.1.25 / 255.255.255.0
+La parte de la red y la parte del equipo
+Si los tres primeros números coinciden, con esta máscara están en la misma red.
+IP       192.168.1 . 25 ## 25 es el equipo
+Máscara  255.255.255 . 0 ## 255 marca la parte de la red
+Red      192.168.1.0
+Puerta   192.168.1.1 ## Puerta de enlace: la salida
+Otra PC  192.168.1.40 ## Misma red: se hablan directo
+= DHCP: direcciones automáticas
+red:
+Cuatro mensajes para tener dirección
+Una dirección que empieza por 169.254 avisa que nadie contestó.
+c movil 0,0 1. ¿Alguien me da una IP?
+s router 2,0 2. Te ofrezco la .25
+d movil 0,1 3. La acepto
+t router 2,1 4. Es tuya por 24 horas
+c>s descubrir
+s>d ofrecer
+d>t pedir
+= DNS: de nombres a direcciones
+red:
+Quién sabe la dirección
+La respuesta se guarda un tiempo, el TTL. Por eso un cambio no se ve al instante.
+p pc 0,0.5 Tu equipo
+r servidor 1,0.5 DNS que resuelve
+a servidor 2,0 Raíz: «pregunta a .co»
+b servidor 2,1 El del dominio: «es 203.0.113.10»
+p>r ¿ejemplo.co?
+r>a primero
+r>b al final
+= Comandos ping, ipconfig y tracert
+terminal: Símbolo del sistema de Windows
+Qué mirar en cada respuesta
+En Linux y Mac los comandos equivalentes son ip addr y traceroute.
+C:\> ipconfig ## ¿Tengo dirección y puerta de enlace?
+  IPv4 . . . . : 192.168.1.25
+  Puerta . . . : 192.168.1.1
+C:\> ping 192.168.1.1 ## ¿Responde mi router?
+  Enviados 4, recibidos 4
+C:\> ping 8.8.8.8 ## ¿Salgo a Internet?
+  Enviados 4, recibidos 1 ## 75 % perdido: aquí está la falla
+C:\> tracert 8.8.8.8 ## ¿En qué salto se corta?
+= Resolver fallas de conexión paso a paso
+red:
+De lo cercano a lo lejano
+Cambia una sola cosa por vez y anótala. Si no, no sabrás qué lo arregló.
+a pc 0,0 1. ¿Cable o wifi conectado?
+b doc 1,0 2. ¿Tengo IP?
+c router 2,0 3. ¿Responde el router?
+d nube 2,1 4. ¿Responde 8.8.8.8?
+e lupa 1,1 5. ¿Resuelve nombres?
+f escudo 0,1 Causa encontrada
+a>b sí
+b>c sí
+c>d sí
+d>e sí
+e>f no: es DNS
+= Seguridad básica del router
+ventana: Panel del router
+Cinco ajustes que valen la pena
+El panel se abre desde tu propia red. Los nombres cambian según la marca.
+i Clave de administrador=cambiada ## La de fábrica está publicada en Internet
+i Seguridad wifi=WPA3 o WPA2 ## Nunca WEP ni red abierta
+i Red de invitados=activada ## Visitas y televisores, aparte
+i Firmware=actualizado ## Corrige fallas conocidas
+= Modelo OSI: siete capas para encontrar una falla
+capas:
+Las siete capas y su pregunta
+Empieza por abajo: si el cable está suelto, no sirve revisar el navegador.
+7 Aplicación :: ¿El programa responde? HTTP, DNS
+6 Presentación :: ¿Se entiende el formato? Cifrado, texto
+5 Sesión :: ¿Se mantiene la conversación?
+4 Transporte :: ¿Está abierto el puerto? TCP, UDP
+3 Red :: ¿Llega a esa IP? Router
+2 Enlace :: ¿Se ven en la misma red? Switch, MAC
+1 Física :: ¿Hay cable, luz o señal?
+= Subredes: dividir una red con sentido
+capas:
+Una red /24 partida en cuatro /26
+Cada parte tiene 64 direcciones y 62 sirven para equipos.
+192.168.1.0 /26 :: Oficina: equipos del .1 al .62, difusión .63
+192.168.1.64 /26 :: Ventas: equipos del .65 al .126, difusión .127
+192.168.1.128 /26 :: Invitados: equipos del .129 al .190, difusión .191
+192.168.1.192 /26 :: Cámaras: equipos del .193 al .254, difusión .255

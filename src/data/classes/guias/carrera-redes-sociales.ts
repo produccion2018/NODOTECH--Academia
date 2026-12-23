@@ -628,6 +628,132 @@ const guides: CourseGuides = {
     ],
     reviewMode: "practica",
   },
+  "Programar publicaciones sin perder el control": {
+    opening:
+      'Son las ocho de la noche, hay sirenas en toda la ciudad y tu cuenta acaba de publicar: "¡Prende la fiesta!". Tú estabas cenando. La publicación, no.',
+    demo: [
+      [
+        "Tablero con seis estados",
+        'Muevo la pieza de "borrador" a "revisión" y pongo un nombre al lado. Si no hay nombre, nadie la revisó.',
+      ],
+      [
+        "El botón de pausa cronometrado",
+        'Me escriben "pausa". Abro la cola, detengo, aviso. Cuarenta segundos. La primera vez me tomó seis minutos porque no recordaba dónde estaba.',
+      ],
+    ],
+    realCase:
+      "Dejar el arroz en bajo y salir a la tienda está bien. Salir de viaje, no. Programar es dejar el arroz en bajo: alguien tiene que volver.",
+    closing:
+      "Una pieza, un estado, una lista de revisión, alguien que responda y dos personas que sepan pausar. Lo programado también se cuida.",
+    mistakes: [
+      ["Programar un mes entero y olvidarlo", "Revisa la cola cada semana"],
+      ["Confiar en la hora del computador", "Comprueba la zona horaria de la cuenta"],
+      ["Conectar herramientas sin mirar permisos", "Revisa qué pueden hacer y cómo se retiran"],
+    ],
+    practices: [
+      "Abre cada enlace antes de aprobar",
+      "Programa a horas en que alguien atienda",
+      "Ensaya la pausa cada dos meses",
+    ],
+    activity: {
+      objective: "Preparar una semana programada y comprobar que la puedes detener.",
+      minutes: 90,
+      resources: ["Cinco piezas", "Una cuenta propia o una tabla", "Alguien que dé la señal"],
+      criteria: [
+        "Cada pieza tiene estado y responsable",
+        "Se corrigieron dos errores reales",
+        "El simulacro tiene tiempo medido",
+      ],
+      deliverable: "Cola de la semana, lista de revisión y resultado del simulacro.",
+      feedback:
+        "Tu tiempo de pausa es un buen indicador. Si pasó de dos minutos, el problema casi siempre es de accesos: resuélvelo hoy, no el día de la emergencia.",
+    },
+    review: [
+      [
+        "¿Qué es la cola de publicación?",
+        "Las piezas aprobadas que esperan su fecha",
+        "La fila de clientes",
+        "Los comentarios sin leer",
+        "Una lista de seguidores",
+      ],
+      [
+        "¿Quién debería poder pausar lo programado?",
+        "Al menos dos personas con acceso",
+        "Cualquier seguidor",
+        "Nadie",
+        "Solo quien diseñó",
+      ],
+      {
+        open: "¿Qué se comprueba en un enlace antes de programar?",
+        expected:
+          "Que abra, que lleve al lugar correcto en el celular y que lo que promete la pieza esté allí.",
+      },
+    ],
+    reviewMode: "practica",
+  },
+  "Reputación digital: escuchar lo que dicen de ti": {
+    opening:
+      "Búscate en internet. No tú: tu negocio, desde el celular de otra persona. ¿El horario es el correcto? ¿Quién contestó aquella queja de enero? Exacto. Nadie.",
+    demo: [
+      [
+        "Primera página en ventana privada",
+        "Voy de arriba abajo. Primer resultado, horario del año pasado. Ahí ya perdimos a alguien que llegó y encontró cerrado.",
+      ],
+      [
+        "Respuesta defensiva contra respuesta útil",
+        '"Eso no fue así." Lo borro. "Tienes razón, ese día nadie quedó en el teléfono; ya hay turno fijo." La lee uno; la entienden cien.',
+      ],
+    ],
+    realCase:
+      "En un pueblo todos saben quién arregla bien los zapatos. Nadie leyó un anuncio. Escucharon a la tía. Las reseñas son la tía de todo el mundo.",
+    closing:
+      "Búscate como desconocido, agrupa lo que se repite, arregla la operación, contesta para el que viene detrás y nunca compres estrellas.",
+    mistakes: [
+      ["Responder solo las reseñas malas", "Agradece también las buenas, con detalle"],
+      ["Tratar cinco quejas iguales como cinco casos sueltos", "Busca la causa"],
+      ["Discutir en público", "Contesta una vez y ofrece un canal privado"],
+    ],
+    practices: [
+      "Haz la auditoría el mismo día cada mes",
+      "Guarda fecha y fuente",
+      "Pide opinión a todos por igual",
+    ],
+    activity: {
+      objective: "Auditar una reputación y proponer un cambio de fondo.",
+      minutes: 100,
+      resources: ["Un negocio con reseñas públicas", "Hoja de cálculo"],
+      criteria: [
+        "Veinte reseñas clasificadas",
+        "Las respuestas no revelan datos",
+        "El cambio propuesto es de operación",
+      ],
+      deliverable: "Auditoría, tres respuestas y dos alertas.",
+      feedback:
+        "Lee tu respuesta a la reseña mala como si fueras el próximo cliente. ¿Llevarías a tu perro ahí? Ajusta hasta que la respuesta sea sí.",
+    },
+    review: [
+      [
+        "¿Qué es la escucha digital?",
+        "Revisar con método lo que se dice en público sobre una marca",
+        "Grabar llamadas",
+        "Leer mensajes privados",
+        "Poner música en la página",
+      ],
+      [
+        "¿Qué se hace con una reseña claramente falsa?",
+        "Guardar evidencia y reportarla en la plataforma",
+        "Publicar quién la escribió",
+        "Contestar con insultos",
+        "Escribir diez a favor",
+      ],
+      {
+        open: "¿Cómo diferencias una anécdota de un problema?",
+        expected:
+          "Por la repetición: varias menciones del mismo tema en poco tiempo indican una causa que se debe corregir.",
+      },
+    ],
+    reviewMode: "practica",
+  },
 };
 
 export default guides;

@@ -1,0 +1,92 @@
+= Navegadores y servidores
+codigo: Una conversación HTTP
+La pregunta y la respuesta
+El primer número del código orienta: 2 salió bien, 4 fue el pedido, 5 fue el servidor.
+GET /cursos HTTP/1.1 ## Método y dirección
+Host: ejemplo.co ## Cabecera: a qué sitio
+Accept: text/html
+
+HTTP/1.1 200 OK ## Código de estado
+Content-Type: text/html ## Qué tipo de contenido llega
+<h1>Cursos</h1> ## El motor de renderizado lo dibuja
+= CSS
+codigo: estilos.css
+Las partes de una regla
+rem depende del tamaño de letra que eligió la persona: respeta su preferencia.
+.tarjeta { ## Selector: a quién
+  padding: 1rem; ## Espacio por dentro
+  border: 1px solid #ccc; ## Propiedad: valor
+  margin: 0 0 2rem; ## Espacio por fuera
+  color: #222; ## Lo heredan los textos de adentro
+}
+= Selectores
+codigo: ¿De qué color queda el botón?
+Gana el más específico
+Si terminas usando !important, casi siempre hay un selector demasiado fuerte antes.
+<button id="pagar" class="boton">Pagar</button>
+
+button { color: black; } ## 0,0,1: una etiqueta
+.boton { color: blue; } ## 0,1,0: una clase
+.boton:hover { color: teal; } ## 0,2,0: clase y pseudoclase
+#pagar { color: red; } ## 1,0,0: gana, queda rojo
+= Flexbox
+par: flex-direction: row | flex-direction: column
+Dos ejes que cambian de lugar
+justify-content trabaja sobre el eje principal y align-items sobre el transversal.
+nav Logo, Cursos, Entrar
+s Eje principal: de izquierda a derecha →
+s Eje transversal: de arriba abajo ↓
+> p Logo
+> p Cursos
+> p Entrar
+> s Eje principal: de arriba abajo ↓
+> s Eje transversal: de izquierda a derecha →
+= Grid
+hoja: .galeria | grid-template-columns: 1fr 2fr 1fr
+Filas y columnas a la vez
+fr reparte el espacio que sobra: 2fr recibe el doble que 1fr.
+1fr | 2fr (el doble de ancho que las otras) | 1fr
+menú | *contenido | avisos
+menú | *contenido | avisos
+> Una pista es una fila o una columna completa.
+> minmax(12rem, 1fr) evita que una columna quede demasiado angosta.
+= Responsive Design
+par: Celular (base) | Desde 48rem
+Primero el celular, después lo demás
+Los puntos de quiebre se ponen donde el diseño se rompe, no según una marca de celular.
+h Cursos
+img Tarjeta 1
+img Tarjeta 2
+s Una columna, sin media query
+> h Cursos
+> nav Inicio, Cursos, Entrar
+> img Tarjeta 1 · Tarjeta 2 · Tarjeta 3
+> s @media (min-width: 48rem)
+= Bootstrap
+hoja: <div class="row"> con doce columnas
+Las doce columnas
+Cada fila suma doce. col-md-4 significa: cuatro de doce desde pantallas medianas.
+Clase | Celular | Desde md | Caben por fila
+col-12 | 12 de 12 | 12 de 12 | 1
+col-12 col-md-6 | 12 de 12 | *6 de 12 | 2
+col-12 col-md-4 | 12 de 12 | *4 de 12 | 3
+> Sin una clase más grande, el tamaño del celular se mantiene hacia arriba.
+= Sass
+red:
+De varios parciales a un solo CSS
+El navegador no entiende Sass: solo recibe el CSS compilado.
+a doc 0,0 _colores.scss
+b doc 0,1 _botones.scss
+m doc 1,0.5 main.scss
+c pc 2,0.5 main.css
+a>m @use
+b>m @use
+m>c compilar
+= Modelo de caja
+anidado:
+Las cuatro cajas de un elemento
+Con box-sizing: border-box, el ancho que escribes incluye relleno y borde.
+margin :: Separa de los vecinos. No tiene color
+border :: El contorno
+padding :: Aire por dentro. Lleva el color de fondo
+contenido :: El texto o la imagen

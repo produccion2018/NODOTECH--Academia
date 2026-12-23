@@ -1,0 +1,142 @@
+= Jerarquía, alineación y contraste
+par: Sin orden | Con orden
+El mismo contenido, dos lecturas
+Entrecierra los ojos: lo primero que ves debe ser lo más importante.
+p Taller de cerámica
+p Sábado 9 a. m.
+p Cupos: 8
+p Precio: $ 40.000
+p Inscribirme
+no Todo pesa igual
+> h Taller de cerámica
+> s Sábado, 9 a. m. · 8 cupos
+> p $ 40.000
+> b Inscribirme
+> ok Título, datos, acción
+= Componentes y estados de una interfaz
+hoja: Un botón tiene más de una cara
+Los estados que hay que diseñar
+Si solo dibujas el estado normal, quien programa inventará los demás.
+Estado | Cuándo | Qué se ve | Texto
+Normal | Listo para usar | Color pleno | Guardar
+Foco | Llega con el teclado | *Borde visible | Guardar
+Cargando | Está trabajando | Desactivado | *Guardando…
+Éxito | Terminó bien | Marca de listo | *Guardado
+Error | Algo falló | !Mensaje al lado | *Reintentar
+= Personas basadas en evidencia
+documento: PERSONA: «LA QUE LLAMA»
+Cada línea tiene de dónde salió
+Sin entrevistas es una protopersona: útil para empezar, no para decidir.
+p Prefiere llamar que llenar un formulario ## 4 de 6 entrevistas
+p Pide la cita para otra persona ## 3 de 6 entrevistas
+p Desconfía si no le confirman por escrito ## 5 de 6 entrevistas
+kv Trabajo por hacer=«Que mi mamá tenga la cita antes del viernes» ## Lo que de verdad quiere lograr
+= Mapa del recorrido del usuario
+grafico: lineas | Momento del recorrido | Cómo se siente (1 a 5)
+La emoción, paso a paso
+Datos de ejemplo. El punto más bajo suele ser la mejor oportunidad.
+cats Busca, Llama, Espera, Confirma, Asiste
+s Emoción :: 3,2,1,4,5
+> «Espera» es el momento de la verdad: ahí decide si sigue.
+> Oportunidad: avisar cuántas personas hay antes.
+= Diseñar para varias pantallas
+par: Celular | Escritorio
+Lo primero sigue siendo lo primero
+Decide qué va primero en el celular. Después reparte lo demás en la pantalla grande.
+h Tu próxima cita
+p Jueves, 3 p. m.
+b Reprogramar
+s Lo demás, más abajo
+> nav Citas, Resultados, Perfil
+> h Tu próxima cita
+> p Jueves, 3 p. m. · Consultorio 204
+> b Reprogramar
+> s Al lado: historial y documentos
+= Tipografía para pantallas
+hoja: Escala tipográfica con base 16 y razón 1,25
+Tamaños que se llevan bien
+Con pocos tamaños alcanza. Líneas de 45 a 75 letras se leen mejor.
+Uso | Tamaño | Interlineado | Cuenta
+Texto | 16 | 24 | base
+Subtítulo | 20 | 28 | 16 × 1,25
+Título | *25 | 32 | 20 × 1,25
+Portada | *31 | 40 | 25 × 1,25
+> A mayor tamaño, menor interlineado en proporción.
+= Color en interfaces
+capas:
+Un color, un significado
+Texto normal: contraste de 4,5 a 1 como mínimo. Texto grande: 3 a 1.
+Neutros :: La mayoría de la pantalla: fondos, textos y bordes
+Principal :: Solo para la acción más importante
+Error :: Algo falló. Con ícono y mensaje, no solo rojo
+Éxito :: Terminó bien. Con texto que lo diga
+Alerta :: Cuidado antes de seguir
+= Sistemas de diseño
+red:
+Del valor al componente
+Cambias el valor en un lugar y cambia en todas las pantallas.
+v doc 0,0 Valor: #0F766E
+t tuerca 1,0 Token semántico: color-accion
+b pc 2,0 Botón
+e pc 2,1 Enlace
+g persona 0,1 Gobierno: quién aprueba cambios
+v>t
+t>b
+t>e
+g-v
+= Figma: auto layout, componentes y entrega
+arbol: Panel de capas
+Cómo se ve un archivo ordenado
+Cambias el componente principal y todas sus instancias cambian con él.
+Botón ## Componente principal
+  tipo=principal ## Variante
+  tipo=secundario ## Variante
+Pantalla / Citas
+  Lista ## Auto layout: crece con el contenido
+    Tarjeta
+      Botón ## Instancia
+= Contar tu caso de diseño
+tiempo:
+El orden de un buen caso
+Si hay acuerdo de confidencialidad, cambia nombres y cifras o pide permiso.
+Problema :: A quién le pasaba y cómo lo supiste.
+Tu papel :: Qué hiciste tú y qué hizo el equipo.
+Proceso :: Dos o tres decisiones, con lo que descartaste.
+Resultado :: Qué cambió, con una cifra si la tienes.
+Aprendizaje :: Qué harías distinto hoy.
+= Usabilidad: que se pueda usar sin pensar
+ventana: Pagar pedido
+Una revisión con heurísticas
+Anota la gravedad: así el equipo sabe qué corregir primero.
+s Paso 2 de 3 ## Bien: dice dónde estás
+i Fecha=mm/dd/aa ## Media: no es el formato que usamos aquí
+x Error 0x80 ## Grave: no dice qué hacer
+b Confirmar
+b2 Borrar todo ## Grave: pegado al botón principal y sin deshacer
+= Diseño centrado en las personas
+ciclo: Se repite
+Cuatro actividades y otra vuelta
+Cada vuelta corrige un supuesto. Es más barato corregirlo en papel.
+Entender el contexto de uso :: Dónde, con qué y con cuánta prisa
+Definir lo que necesitan :: Con palabras de ellos
+Diseñar soluciones :: Varias, antes de elegir
+Evaluar con personas :: Lo que falla abre la vuelta siguiente
+= Grillas y espaciado
+hoja: 4 columnas de 72, canal de 16 y márgenes de 12 = 360
+Una grilla para celular
+12 + 72 + 16 + 72 + 16 + 72 + 16 + 72 + 12 suman los 360 de la pantalla.
+Bloque | Ocupa | Ancho
+Botón pequeño | 1 columna | 72
+Tarjeta media | 2 columnas y 1 canal | *160
+Tarjeta completa | 4 columnas y 3 canales | *336
+> Los espacios salen de una escala: 4, 8, 16, 24 y 32.
+> Lo que va junto usa espacios pequeños. Lo distinto, grandes.
+= Entrega a desarrollo (handoff)
+documento: ESPECIFICACIÓN: TARJETA DE CITA
+Lo que no se ve en el dibujo
+Usa el mismo nombre en Figma y en el código: así todos hablan de lo mismo.
+kv Nombre=TarjetaCita ## Igual en Figma y en el código
+kv Relleno=16, token espacio-4 ## Con el token, no solo el número
+kv Nombre largo=Dos líneas y puntos suspensivos ## Caso límite
+kv Sin citas=Mensaje y botón «Pedir cita» ## Otro caso límite
+kv Foco=Borde de 2 en color-accion

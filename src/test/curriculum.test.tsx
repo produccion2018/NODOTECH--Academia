@@ -144,7 +144,16 @@ describe("Visor de presentaciones", () => {
   });
 
   it("no ofrece descargar el PDF si el propietario no lo habilitó", () => {
-    render(<SlideDeck presentation={javascriptVariables} />);
-    expect(screen.queryByRole("link", { name: "Descargar PDF" })).not.toBeInTheDocument();
+    const { rerender } = render(
+      <SlideDeck presentation={{ ...javascriptVariables, pdfDownloadEnabled: false }} />,
+    );
+    expect(screen.queryByRole("button", { name: "Descargar PDF" })).not.toBeInTheDocument();
+    rerender(<SlideDeck presentation={javascriptVariables} />);
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument();
+    rerender(<SlideDeck presentation={{ ...javascriptVariables, pdfUrl: "/propio.pdf" }} />);
+    expect(screen.getByRole("link", { name: "Descargar PDF" })).toHaveAttribute(
+      "href",
+      "/propio.pdf",
+    );
   });
 });

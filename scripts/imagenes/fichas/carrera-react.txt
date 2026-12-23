@@ -1,0 +1,29 @@
+= Pensar en componentes
+arbol: La pantalla de una tienda
+De la pantalla al árbol
+Si para describir un componente necesitas una «y», quizá son dos.
+Tienda ## Guarda los datos
+  Buscador
+  ListaProductos ## Recorre los productos
+    Tarjeta ## Muestra uno solo
+      BotonAgregar
+  Panel ## Recibe lo de adentro con children
+= Hooks
+codigo: Contador.jsx
+Cuatro hooks, cuatro trabajos
+Los hooks se llaman siempre arriba del componente, nunca dentro de un if.
+const [total, setTotal] = useState(0); ## Recuerda y redibuja
+const campo = useRef(null); ## Recuerda sin redibujar
+const tema = useContext(TemaContexto); ## Lee un dato compartido
+const { datos } = useProductos(); ## Hook propio: lógica con nombre
+= Arquitectura de componentes
+red:
+Elevar el estado
+El dato vive en el padre común más cercano de quienes lo usan.
+p carpeta 1,0 Tienda: guarda el filtro
+b lupa 0,1 Buscador: lo cambia
+l doc 2,1 Lista: lo usa
+d grafico 1,1 Total: se calcula, no se guarda
+b>p avisa el cambio
+p>l pasa el filtro
+p>d

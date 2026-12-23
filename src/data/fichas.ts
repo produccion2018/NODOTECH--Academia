@@ -49,10 +49,10 @@ export const programEstimatedHours: Record<string, number> = {
   "desarrollo-full-stack": 147,
   "desarrollo-full-stack-ia": 192,
   "inteligencia-artificial-automatizacion": 65,
-  "marketing-digital": 74,
-  "community-manager": 62,
+  "marketing-digital": 79,
+  "community-manager": 66,
   "analisis-datos-herramientas-digitales": 69,
-  "ciberseguridad-seguridad-informatica": 54,
+  "ciberseguridad-seguridad-informatica": 56,
   "diseno-ux-ui": 83,
 };
 

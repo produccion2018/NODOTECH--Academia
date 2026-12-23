@@ -657,7 +657,13 @@ const marketing = buildCurriculum({
     },
     {
       title: "Marca y branding",
-      topics: [["Marca y branding", "carrera-marketing#Marca y branding"]],
+      topics: [
+        ["Marca y branding", "carrera-marketing#Marca y branding"],
+        [
+          "Posicionamiento: el lugar que ocupas en la mente",
+          "carrera-marketing#Posicionamiento: el lugar que ocupas en la mente",
+        ],
+      ],
     },
     {
       title: "Estrategia digital",
@@ -680,6 +686,10 @@ const marketing = buildCurriculum({
     {
       title: "SEM",
       topics: [
+        [
+          "SEM: cuándo pagar por aparecer en el buscador",
+          "carrera-marketing#SEM: cuándo pagar por aparecer en el buscador",
+        ],
         [
           "Publicidad paga: cómo funciona",
           "marketing-digital-fundamentos#Publicidad paga: cómo funciona",
@@ -813,7 +823,13 @@ const comunidad = buildCurriculum({
     },
     {
       title: "Calendario editorial",
-      topics: [["Calendario editorial", "contenido-para-redes#Calendario editorial"]],
+      topics: [
+        ["Calendario editorial", "contenido-para-redes#Calendario editorial"],
+        [
+          "Programar publicaciones sin perder el control",
+          "carrera-redes-sociales#Programar publicaciones sin perder el control",
+        ],
+      ],
     },
     {
       title: "Copywriting",
@@ -869,7 +885,13 @@ const comunidad = buildCurriculum({
     },
     {
       title: "Crisis y reputación digital",
-      topics: [["Crisis y reputación", "carrera-redes-sociales#Crisis y reputación"]],
+      topics: [
+        [
+          "Reputación digital: escuchar lo que dicen de ti",
+          "carrera-redes-sociales#Reputación digital: escuchar lo que dicen de ti",
+        ],
+        ["Crisis y reputación", "carrera-redes-sociales#Crisis y reputación"],
+      ],
     },
   ],
   finalProject: {
@@ -1070,7 +1092,13 @@ const ciberseguridad = buildCurriculum({
     },
     {
       title: "Linux",
-      topics: [["Primeros pasos en Linux", "carrera-ciberseguridad#Primeros pasos en Linux"]],
+      topics: [
+        ["Primeros pasos en Linux", "carrera-ciberseguridad#Primeros pasos en Linux"],
+        [
+          "Usuarios y permisos: cada quien con su llave",
+          "carrera-ciberseguridad#Usuarios y permisos: cada quien con su llave",
+        ],
+      ],
     },
     {
       title: "Redes",

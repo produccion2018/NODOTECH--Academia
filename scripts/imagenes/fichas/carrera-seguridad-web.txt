@@ -1,0 +1,61 @@
+= Variables de entorno en desarrollo
+par: .env | .env.example
+Uno es secreto y el otro es la plantilla
+Si .env no está en .gitignore, agrégalo antes del primer commit.
+kv DATABASE_URL=el valor real
+kv PUERTO=3000
+no No se sube a Git
+s Cada quien tiene el suyo
+> kv DATABASE_URL=(vacío)
+> kv PUERTO=3000
+> ok Sí se sube a Git
+> s Dice qué variables hacen falta
+= Protección de credenciales
+tiempo:
+Se subió una clave a GitHub
+Borrarla del código no alcanza: sigue en el historial.
+Primero :: Rota la clave: crea una nueva y anula la vieja.
+Después :: Cambia la clave en el servidor y prueba.
+Revisa :: Mira el registro de uso: ¿alguien la aprovechó?
+Reduce :: Dale a la nueva el menor alcance posible.
+Evita :: Guarda las claves en un gestor de secretos.
+= Validación de entradas
+hoja: El mismo texto escrito en cuatro lugares
+Cada destino se protege distinto
+No existe un «limpiar todo»: se protege según a dónde va el texto.
+Destino | Peligro | Protección
+Consulta SQL | Inyección | *Parámetros
+Página HTML | Código ajeno (XSS) | *Escapar
+Lista de opciones | Valor inesperado | *Lista permitida
+Página completa | Script de otro sitio | *CSP
+= CORS
+red:
+Quién pone la regla y quién la hace cumplir
+CORS protege a quien navega. No reemplaza la autenticación de tu API.
+p pc 0,0.5 Página en tienda.co
+n escudo 1,0.5 Navegador
+a servidor 2,0.5 API en api.co
+p>n fetch con PUT
+n>a petición previa: OPTIONS
+= Manejo de errores
+par: Lo que ve la persona | Lo que queda en el registro
+Dos mensajes para el mismo error
+El código de referencia une los dos: con él encuentras el detalle en segundos.
+h No pudimos guardar
+p Tus datos siguen aquí. Intenta en un minuto.
+s Referencia: 7F3A
+b Reintentar
+> kv id=7F3A
+> kv ruta=POST /pedidos
+> kv causa=tiempo de espera de la base
+> s Sin claves ni datos personales
+= Seguridad de APIs
+capas:
+Defensa en profundidad
+Si una capa falla, la siguiente todavía protege.
+HTTPS :: Nadie lee el mensaje en el camino
+Límite de uso :: Frena miles de intentos por minuto
+Autenticación :: ¿Quién eres?
+Autorización :: ¿Puedes ver este dato?
+Respuesta justa :: Devuelve solo los campos necesarios
+Registro :: Queda huella de lo que pasó

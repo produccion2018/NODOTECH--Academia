@@ -1,0 +1,65 @@
+= Repositorios
+red:
+Tu copia y la compartida
+Git trabaja en tu equipo. GitHub guarda la copia que todos comparten.
+a pc 0,0.5 Tu repositorio local
+g nube 1,0.5 GitHub: el remoto origin
+b pc 2,0.5 El de tu compañera
+a>g git push
+g>b git pull
+= Commits
+red:
+Tres lugares para un cambio
+El área de preparación te deja elegir qué entra en cada commit.
+c carpeta 0,0 Carpeta: editaste 3 archivos
+s doc 1,0 Preparación: eliges 2
+h bd 2,0 Historial: commit a1b2c3
+c>s git add
+s>h git commit
+= Branches
+arbol: Historial con una rama
+La rama parte de un punto de main
+Guarda con stash lo que no quieres confirmar todavía y cámbiate de rama tranquilo.
+a1 Página inicial
+  b2 Menú de cursos ## De aquí sale la rama
+    c3 formulario: campos ## Rama formulario
+      d4 formulario: errores
+    e5 Corrige un precio ## main siguió por su lado
+= Merge
+codigo: index.html en conflicto
+Cómo se lee un conflicto
+Un conflicto no es un daño. Git te pregunta porque dos personas tocaron la misma línea.
+<<<<<<< HEAD ## Lo que hay en tu rama
+<h1>Cursos gratis</h1>
+======= ## La separación
+<h1>Cursos en línea</h1>
+>>>>>>> formulario ## Lo que llega de la otra
+<!-- Elige, borra las 3 marcas, haz commit -->
+= Pull requests
+ventana: Pull request
+Qué mira quien revisa
+Uno pequeño se revisa en minutos. Uno de cuarenta archivos se aprueba sin leer.
+h Agrega el formulario de contacto
+p Qué cambia y cómo probarlo, con una captura. ## Descripción: ahorra preguntas
+ok Pruebas automáticas ## Integración continua
+s formulario.js, línea 12: ¿y si llega vacío? ## Revisión sobre el código
+b Unir ## Solo cuando alguien aprobó
+= GitHub Pages
+par: Ruta absoluta | Ruta relativa
+Por qué se rompen las imágenes al publicar
+En GitHub Pages el sitio vive dentro de una carpeta con el nombre del repositorio.
+p src="/img/logo.png"
+p busca en ana.github.io/img/
+no 404: no está ahí
+> p src="img/logo.png"
+> p busca en ana.github.io/mi-sitio/img/
+> ok Se ve el logo
+= Trabajo colaborativo
+hoja: Tablero del equipo
+Una tarea, un issue, una persona
+La regla de rama impide subir directo a main sin revisión.
+Por hacer | En curso | En revisión | Hecho
+#14 Pie de página | *#12 Formulario (Luz) | #11 Menú (Iván) | #9 Inicio
+#15 Mapa |  | | #10 Colores
+> El #12 tiene rama propia: 12-formulario.
+> «Closes #12» en el pull request cierra el issue al unir.

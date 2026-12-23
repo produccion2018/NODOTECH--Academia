@@ -1,0 +1,74 @@
+= Qué pregunta responde un gráfico
+grafico: lineas | Mes | Pedidos
+¿En qué mes cayeron los pedidos?
+Datos de ejemplo. Escribe la pregunta antes de abrir la herramienta.
+cats Ene, Feb, Mar, Abr, May, Jun
+s Pedidos :: 210,225,230,140,150,190
+> La respuesta se ve sola: en abril.
+> El gráfico muestra cuándo, no por qué. Eso pide otra pregunta.
+= Barras, líneas, dispersión y cuándo usar cada uno
+grafico: puntos | Precio del envío, en miles de pesos | Pedidos por día
+La dispersión busca relaciones
+Datos de ejemplo. Barras comparan, líneas muestran tiempo y puntos muestran relación.
+s Un día :: 2 48,3 45,4 41,5 40,6 33,7 31,8 26,9 22,10 45
+> Los puntos bajan hacia la derecha: a más costo, menos pedidos.
+> El punto alto de la derecha es un valor atípico. Averigua qué pasó ese día.
+= Ejes, escalas y comparaciones justas
+grafico: barras | Año | Ventas (el eje empieza en 96)
+Cuando el eje exagera
+Datos de ejemplo. En barras, el eje empieza en cero. Siempre mira los números del eje.
+cats Este año, El año pasado
+min 96
+s Ventas :: 100,98
+> Una barra parece el doble de la otra, pero la diferencia es de 2 %.
+> Con el eje desde cero, las dos barras se verían casi iguales.
+= Color con propósito y accesible
+capas:
+Qué paleta usar según el dato
+No dependas solo del color: agrega una etiqueta o una forma distinta.
+Secuencial :: De claro a oscuro. Para cantidades: pocos o muchos clientes
+Divergente :: Dos colores que se abren desde el centro. Para bajo y sobre la meta
+Categórica :: Colores distintos. Para grupos sin orden, como ciudades
+Un solo acento :: Todo gris y un dato en color. Para señalar lo importante
+= Títulos y etiquetas que explican
+par: Título que nombra | Título que explica
+El título hace la mitad del trabajo
+Lee solo el título. Si ya sabes qué pasó, funciona.
+h Ventas por ciudad
+bar Serie 1=80
+bar Serie 2=45
+no Falta la conclusión y las etiquetas
+> h Cartagena vende casi el doble que Turbaco
+> bar Cartagena: 80=80
+> bar Turbaco: 45=45
+> s Fuente: registro de ventas, marzo
+= Indicadores clave
+documento: FICHA DE UN INDICADOR
+Un indicador necesita su ficha
+Un indicador solo se puede engañar. Por eso lleva otro que lo equilibra.
+kv Nombre=Pedidos entregados a tiempo
+kv Cómo se calcula=A tiempo ÷ total × 100 ## Sin fórmula, cada quien mide distinto
+kv Meta=95 % ## Con qué se compara
+kv Se equilibra con=Pedidos dañados ## Evita correr y romper
+kv Lo revisa=Logística, cada lunes ## Alguien decide con él
+= Un tablero en Power BI desde cero
+red:
+El camino de los datos en Power BI
+Datos sucios dan un tablero sucio. La limpieza va antes del diseño.
+e doc 0,0 Archivo de Excel
+q tuerca 1,0 Power Query: limpia
+m bd 2,0 Modelo: relaciona
+d grafico 1,1 Medidas: calcula
+t pc 0,1 Tablero con segmentador
+e>q
+q>m
+m>d
+d>t
+= Contar la historia de los datos
+documento: RESUMEN EJECUTIVO
+Una historia que cabe en una hoja
+Datos de ejemplo. Primero lo que encontraste, después cómo lo sabes.
+p Los pedidos cayeron 39 % en abril. ## Hallazgo: qué pasó
+p Coincide con el alza del envío. ## Explicación posible, no una prueba
+p Propongo envío gratis desde $ 60.000 por un mes. ## Llamado a la acción
+s No incluye las ventas por teléfono. ## Limitación, dicha con honestidad

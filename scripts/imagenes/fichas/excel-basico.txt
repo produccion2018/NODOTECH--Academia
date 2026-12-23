@@ -1,0 +1,86 @@
+= Libro, hojas, celdas y rangos
+hoja: B3 | 4500
+Cómo se llama cada parte
+La letra es la columna y el número es la fila. B2:B4 se lee «de B2 a B4».
+Producto | Precio | Cantidad
+Pan | *1500 | 20
+Leche | *4500 | 8
+Queso | *9000 | 5
+> Lo dorado es el rango B2:B4.
+> La barra de arriba muestra lo que de verdad guarda la celda B3.
+= Formato de números, fechas y tablas
+hoja: La celda guarda una cosa y muestra otra
+El formato es la ropa del número
+Cambiar el formato nunca cambia el valor. Las cuentas usan el valor guardado.
+Lo que guarda | Formato | Lo que muestra
+1500 | Moneda | *$ 1.500
+0,19 | Porcentaje | *19 %
+46014 | Fecha corta | *23/12/2025
+!'1500 | Texto | !1500 (a la izquierda)
+> Las fechas son números: días contados desde 1900.
+> Un número guardado como texto no suma.
+= Ordenar y filtrar
+par: Ordenar | Filtrar
+Mover filas o esconderlas
+Antes de ordenar, revisa que estén incluidas todas las columnas.
+kv Turbaco=80
+kv Cartagena=50
+kv Arjona=20
+s Están todas, en otro orden
+> kv Cartagena=50
+> kv Cartagena=30
+> s Las demás siguen ahí, ocultas
+> s SUBTOTALES suma solo lo visible
+= Operaciones y referencias relativas y absolutas
+hoja: C3 | =B3*$E$1
+Qué cambia al copiar hacia abajo
+Con la tecla F4 pones y quitas los signos de pesos.
+Producto | Precio | IVA | Fórmula en C | 0,19
+Pan | 1000 | 190 | =B2*$E$1 | 
+Leche | 4000 | *760 | *=B3*$E$1 | 
+Queso | 9000 | 1710 | =B4*$E$1 | 
+> B2 pasa a B3 y B4: es relativa, se mueve con la fila.
+> $E$1 no cambia: es absoluta, siempre mira la tasa.
+= SUMA, PROMEDIO, CONTAR y SI
+hoja: D2 | =SI(C2>=B2;"Cumplió";"Falta")
+Una prueba y dos respuestas
+Según la configuración de tu equipo, los argumentos se separan con punto y coma o con coma.
+Vendedor | Meta | Venta | Resultado
+Ana | 100 | 120 | *Cumplió
+Luis | 100 | 80 | *Falta
+Marta | 100 | 100 | *Cumplió
+Total | 300 | *=SUMA(C2:C4) | 
+> Marta llegó justo a 100: cumple porque la prueba dice «mayor o igual».
+> SUMA recorre el rango C2:C4 y da 300.
+= BUSCARX para cruzar datos
+hoja: E2 | =BUSCARX(D2;A2:A4;B2:B4;"No está")
+Buscar en una columna, traer de otra
+Si sale «No está» y tú lo ves en la lista, revisa espacios de más con ESPACIOS.
+Código | Producto | | Busco | Encuentro
+P01 | Pan | | *P03 | *Queso
+P02 | Leche | | P09 | !No está
+P03 | *Queso | | P01 | Pan
+> Busca P03 en la columna A y trae lo que hay en esa fila de la columna B.
+> P09 no existe: en lugar de #N/D muestra tu mensaje.
+= Tablas dinámicas
+par: Tus datos | Tabla dinámica
+De la lista al resumen
+Si cambias los datos, la tabla dinámica no cambia sola: hay que actualizarla.
+kv Ana · Enero=100
+kv Luis · Enero=80
+kv Ana · Febrero=120
+kv Luis · Febrero=60
+s Una fila por venta
+> kv Ana=220
+> kv Luis=140
+> kv Total general=360
+> s Filas: vendedor
+> s Valores: suma de ventas
+= Gráficos simples
+grafico: barras | Mes | Ventas en miles de pesos
+El mismo dato, leído de un vistazo
+Datos de ejemplo. Con pocos periodos, columnas; para ver una tendencia larga, líneas.
+cats Enero, Febrero, Marzo, Abril
+s Ventas :: 120,95,160,180
+> El eje empieza en cero: la altura se puede comparar.
+> Con una sola serie, la leyenda sobra.

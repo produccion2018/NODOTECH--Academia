@@ -100,7 +100,7 @@ export function ClassView({
               </section>
             )}
             {cls.presentation && cls.presentation.slides.length > 0 && (
-              <SlideDeck presentation={cls.presentation} />
+              <SlideDeck presentation={cls.presentation} cls={cls} />
             )}
             {cls.concepts && cls.concepts.length > 0 && (
               <section>

@@ -38,6 +38,11 @@ export type ClassGuide = {
 
 export type CourseGuides = Record<string, ClassGuide>;
 
+/** Imagen educativa de una clase. Se dibuja con scripts/imagenes y vive en `imagenes/`. */
+export type ClassImage = { src: string; title: string; note: string; alt: string };
+
+export type ClassImages = Record<string, ClassImage>;
+
 const codeLanguages = [
   "javascript",
   "typescript",
@@ -111,7 +116,12 @@ function buildReview(guide: ClassGuide): ReviewQuestion[] {
 }
 
 /** Presentación completa: apertura, conceptos, desarrollo, errores, buenas prácticas y repaso. */
-function buildSlides(title: string, cls: ClassContent, guide: ClassGuide): Slide[] {
+function buildSlides(
+  title: string,
+  cls: ClassContent,
+  guide: ClassGuide,
+  image?: ClassImage,
+): Slide[] {
   const own = cls.presentation?.slides ?? [];
   const example = cls.example ?? "";
   const showExample =
@@ -124,6 +134,17 @@ function buildSlides(title: string, cls: ClassContent, guide: ClassGuide): Slide
       title: "Palabras que necesitas",
       points: (cls.concepts ?? []).map((c) => `**${c.term}**: ${c.definition}`),
     },
+    ...(image
+      ? [
+          {
+            id: "imagen",
+            title: image.title,
+            image: image.src,
+            imageAlt: image.alt,
+            note: image.note,
+          },
+        ]
+      : []),
     ...own.slice(0, -1),
     ...(showExample
       ? [
@@ -147,20 +168,25 @@ function buildSlides(title: string, cls: ClassContent, guide: ClassGuide): Slide
     ...own.slice(-1),
     {
       id: "repaso",
-      title: "Antes de la próxima clase",
+      title: "Preguntas de preparación",
       points: guide.review.map((q) => (Array.isArray(q) ? q[0] : q.open)),
-      note: "Respóndelas sin mirar el material: así empieza el repaso de la clase siguiente.",
+      note: "Respóndelas antes de ver el video y sin mirar el material. Vuelven en el repaso con el que empieza la clase siguiente.",
     },
   ];
 }
 
-export function completeClass(title: string, cls: ClassContent, guide?: ClassGuide): ClassContent {
+export function completeClass(
+  title: string,
+  cls: ClassContent,
+  guide?: ClassGuide,
+  image?: ClassImage,
+): ClassContent {
   if (!guide) return cls;
   const { activity } = guide;
   return {
     ...cls,
     ...(cls.presentation
-      ? { presentation: { ...cls.presentation, slides: buildSlides(title, cls, guide) } }
+      ? { presentation: { ...cls.presentation, slides: buildSlides(title, cls, guide, image) } }
       : {}),
     ...(cls.activity
       ? {

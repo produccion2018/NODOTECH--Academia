@@ -1,0 +1,98 @@
+= Qué pasa cuando abres una página
+red:
+El viaje de una dirección web
+Todo ocurre en menos de un segundo, y por eso parece que la página ya estaba en tu equipo.
+n pc 0,0 Tu navegador
+d lupa 1,1 DNS
+s servidor 2,0 Servidor del sitio
+n>d ¿qué IP tiene ese nombre?
+n>s pide la página por HTTP
+= Herramientas: editor de código y navegador
+arbol: Así se ve la carpeta de tu proyecto
+La carpeta que abres en el editor
+Abre la carpeta completa en el editor, no un archivo suelto: así funcionan las rutas.
+mi-sitio/ ## Una carpeta por proyecto, sin espacios ni tildes
+  index.html ## La primera página que busca el navegador
+  contacto.html
+  img/ ## Las imágenes, juntas y aparte
+    logo.png
+= Estructura mínima de un documento HTML
+codigo: index.html
+El esqueleto, línea por línea
+Este esqueleto se repite en todas las páginas. Cambian el título y lo que va dentro de body.
+<!DOCTYPE html> ## Avisa que es HTML moderno
+<html lang="es"> ## El idioma: lo usan los lectores de pantalla
+  <head>
+    <meta charset="UTF-8"> ## Para que se vean bien tildes y eñes
+    <title>Mi página</title> ## Texto de la pestaña
+  </head>
+  <body> ## Todo lo que se ve en la página
+    <h1>Hola</h1>
+  </body>
+</html>
+= Títulos, párrafos y énfasis
+arbol: Los títulos forman un índice
+Los títulos son el índice de la página
+Un h3 cuelga siempre de un h2. Si saltas un nivel, el índice queda con un hueco.
+h1 Panadería del barrio ## Uno solo: de qué trata la página
+  h2 Panes ## Un tema grande
+    h3 Integrales ## Una parte de ese tema
+    h3 Dulces
+  h2 Horarios
+  h2 Cómo llegar
+= Enlaces e imágenes con texto alternativo
+ventana: Cuando la imagen no carga
+Lo que hace cada atributo
+El texto alternativo reemplaza a la imagen: describe lo que se ve, no dice «foto».
+img Tres panes integrales sobre una mesa ## alt: lo que se lee si la foto no carga
+b2 Ver el menú ## href="menu.html": ruta relativa, dentro del sitio
+b2 Cómo llegar ## href="https://…": ruta absoluta, otro sitio
+b2 Ir a horarios ## href="#horarios": salta a una parte de la página
+= Listas y tablas
+par: Lista | Tabla
+¿Lista o tabla?
+Si cada elemento tiene un solo dato, es lista. Si tiene varios que se comparan, es tabla.
+h Ingredientes
+p • Harina
+p • Agua
+p • Sal
+s Un dato por elemento: ul o ol
+> h Precios
+> kv Producto=Precio
+> kv Pan integral=$ 4.000
+> kv Mogolla=$ 1.500
+> s Dos datos por fila: table con th
+= Etiquetas semánticas: header, main, section, footer
+anidado:
+Las zonas de una página
+Cada etiqueta dice qué es esa parte. Un div no dice nada.
+body :: Toda la página visible
+main :: El contenido principal: uno solo por página
+section :: Un tema con su propio título
+article :: Una pieza que se entiende sola, como una noticia
+= Campos de formulario y etiquetas
+ventana: registro.html
+Qué hay detrás de cada campo
+Haz clic en la etiqueta de un campo: si el cursor entra, están bien unidas.
+i Nombre completo=Ana Pérez ## label for="nombre" unido a id="nombre"
+i Correo=ana@ejemplo.com ## type="email": el celular muestra el teclado con arroba
+i Fecha de nacimiento=12/05/2001 ## type="date": abre un calendario
+b Enviar ## type="submit": envía el formulario
+= Validación nativa del navegador
+ventana: registro.html
+Qué revisa el navegador antes de enviar
+El navegador ayuda a la persona, pero el servidor tiene que volver a revisar todo.
+i Nombre= ## required: no deja enviar vacío
+x Completa este campo
+i Correo=ana.ejemplo.com ## type="email": falta la arroba
+x Incluye una @ en la dirección
+i Código postal=1300 ## pattern="[0-9]{6}": pide seis números
+x Usa seis números, como 130001
+= Revisión de accesibilidad con el teclado
+ventana: Recorrido con la tecla Tab
+El orden en que salta el foco
+Suelta el mouse y recorre tu página con Tab. Si te pierdes, otra persona también.
+nav Inicio, Cursos, Contacto ## Tab 1 a 3: el menú, de izquierda a derecha
+h Escríbenos
+i Tu mensaje=| ## Tab 4: el borde del foco tiene que verse
+b Enviar ## Tab 5: Enter lo activa sin mouse

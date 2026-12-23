@@ -1,0 +1,63 @@
+= Qué es un asistente de IA y qué no es
+telefono: Asistente de IA
+Suena seguro aunque se equivoque
+Escribe la continuación más probable, no la verdad comprobada.
+yo ¿Quién ganó el premio de poesía de mi barrio en 2019?
+el Lo ganó Carmen Ruiz, con el libro «Mareas». ## Suena bien, pero puede ser inventado
+yo ¿De dónde sacaste ese dato? ## La pregunta que siempre conviene hacer
+el No tengo una fuente para confirmarlo. ## Aquí se ve el límite
+= Primer uso: conversación, historial y ajustes
+ventana: Pantalla de un asistente
+Dónde está cada cosa
+Los nombres de los botones cambian según el asistente, pero estas partes aparecen en casi todos.
+nav Chat nuevo, Historial, Ajustes ## Un tema por chat: así no mezcla contextos
+el ¿En qué te ayudo hoy?
+yo Dame ideas para un aviso de panadería ## Tu pedido o prompt
+i Escribe un mensaje= ## Aquí sigues la misma conversación
+b2 Chat temporal ## No queda en el historial
+= Contexto, objetivo y formato de la respuesta
+documento: UN PEDIDO COMPLETO
+Las partes de un buen pedido
+No hace falta usar estos títulos. Lo que importa es que la información esté.
+p Tengo una panadería en un barrio de Cartagena. ## Contexto: quién eres y para quién es
+p Escribe un aviso para el pan integral nuevo. ## Objetivo: una sola tarea clara
+p Que tenga tres frases y termine con el horario. ## Formato: cómo quieres la respuesta
+p No prometas beneficios para la salud. ## Restricción: lo que no debe hacer
+= Iterar: corregir y pedir mejoras
+telefono: Segunda y tercera vuelta
+Corregir con precisión
+«Hazlo mejor» no dice nada. Di qué parte cambiar y cómo la quieres.
+el ¡Descubre la magia de nuestro pan artesanal!
+yo Quita «magia». Di el precio y a qué hora sale del horno. ## Corrección específica
+el Pan integral a $ 4.000. Sale del horno a las 6 a. m.
+yo ¿Qué le falta a este aviso para quien no nos conoce? ## Le pides que critique su texto
+el Falta la dirección.
+= Resumir, explicar y estudiar con IA
+ciclo: Estudiar, no copiar
+Una vuelta de estudio con IA
+Lo que se aprende es lo que recuerdas sin mirar, no lo que lees en pantalla.
+Lee tú primero :: El texto original, sin resumen
+Pide preguntas :: Cinco, sin mostrar las respuestas
+Responde de memoria :: Escribe lo que recuerdes
+Compara :: Que señale solo lo que falló
+= Verificar datos y detectar errores
+documento: RESPUESTA DEL ASISTENTE, REVISADA
+Marcar lo que se puede comprobar
+Subraya cifras, fechas, nombres y citas. Eso es lo que se verifica.
+p Según una ley de 2012, ## Fecha y norma: búscala en el sitio oficial
+p el 87 % de los negocios ## Cifra sin fuente: no la uses todavía
+p debe pedir permiso para usar datos personales. ## Afirmación: compárala con dos fuentes
+ok Confirmado: Ley 1581 de 2012
+no Sin fuente: el 87 %
+= Privacidad: qué no compartir
+par: No lo pegues así | Versión anónima
+El mismo pedido, sin datos personales
+Si el texto permite saber quién es la persona, todavía no está anónimo.
+kv Nombre=Rosa Díaz
+kv Cédula=1.0XX.XXX.XXX
+kv Diagnóstico=Diabetes
+no Identifica a alguien y revela su salud
+> kv Persona=Cliente A
+> kv Edad=Entre 40 y 50
+> kv Consulta=Cambio de una cita
+> ok Sirve igual para redactar la respuesta

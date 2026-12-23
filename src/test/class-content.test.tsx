@@ -28,7 +28,10 @@ function expectComplete(cls: ClassContent, at: string) {
   expect(words(cls.example), at).toBeGreaterThanOrEqual(10);
   expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(7);
   for (const s of cls.presentation!.slides)
-    expect(Boolean(s.points?.length || s.code || s.diagram), `${at}: ${s.title}`).toBe(true);
+    expect(
+      Boolean(s.points?.length || s.code || s.diagram || (s.image && s.imageAlt && s.note)),
+      `${at}: ${s.title}`,
+    ).toBe(true);
   expect(words(cls.activity!.instructions), at).toBeGreaterThanOrEqual(35);
   expect(cls.evaluation!.questions.length, at).toBeGreaterThanOrEqual(5);
   expect(cls.resources!.length, at).toBeGreaterThanOrEqual(1);

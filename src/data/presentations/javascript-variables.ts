@@ -12,7 +12,7 @@ export const javascriptVariables: Presentation = {
     "Reconocer los tipos de datos primitivos",
     "Evitar los errores más comunes al declarar variables",
   ],
-  pdfDownloadEnabled: false,
+  pdfDownloadEnabled: true,
   slides: [
     {
       id: "que-es",
@@ -52,6 +52,14 @@ export const javascriptVariables: Presentation = {
         source: 'let edad = 20;\nedad = 21; // permitido\n\nconst ciudad = "Cartagena";\nciudad = "Bogotá"; // TypeError: Assignment to constant variable.',
       },
       note: "Usa const por defecto y cambia a let solo cuando necesites reasignar.",
+    },
+    {
+      id: "imagen",
+      title: "Dos cajas con reglas distintas",
+      image: "/material/javascript-desde-cero/variables-con-let-y-const.svg",
+      imageAlt:
+        "Dos cajas. const precio vale 4000 y asignarle 5000 da error: úsala para lo que no se reasigna. let cantidad vale 1 y asignarle 2 funciona: úsala para lo que cambia.",
+      note: "Empieza con const. Pasa a let solo cuando el valor de verdad tenga que cambiar.",
     },
     {
       id: "tipos",
@@ -95,6 +103,16 @@ export const javascriptVariables: Presentation = {
         "typeof te dice de qué tipo es un valor.",
       ],
       note: "En la clase principal vas a usar estas variables para resolver un ejercicio paso a paso.",
+    },
+    {
+      id: "repaso",
+      title: "Preguntas de preparación",
+      points: [
+        "¿Qué es una variable?",
+        "¿Cuál es la diferencia entre let y const?",
+        "¿Qué significa declarar, inicializar y asignar?",
+      ],
+      note: "Respóndelas antes de ver el video y sin mirar el material. Vuelven en el repaso con el que empieza la clase siguiente.",
     },
   ],
 };

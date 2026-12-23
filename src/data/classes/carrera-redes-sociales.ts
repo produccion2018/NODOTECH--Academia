@@ -1758,6 +1758,403 @@ OCTUBRE
       ["Instagram: acerca de las estadísticas", "https://help.instagram.com/788388387972460"],
     ],
   }),
+  "Programar publicaciones sin perder el control": clase({
+    description:
+      "Preparas, revisas y programas una semana de publicaciones, y sabes qué detener cuando algo cambia.",
+    durationMinutes: 40,
+    objectives: [
+      "Organizar un flujo desde el borrador hasta lo publicado",
+      "Revisar una pieza con una lista antes de programarla",
+      "Definir quién puede pausar y en qué casos",
+    ],
+    topics: [
+      "Flujo de publicación",
+      "Lista de revisión",
+      "Herramientas para programar",
+      "Pausa y corrección",
+    ],
+    concepts: [
+      ["Programar", "Dejar lista una publicación para que salga sola en una fecha y hora."],
+      ["Cola de publicación", "Conjunto ordenado de piezas aprobadas que esperan su turno."],
+      ["Zona horaria", "Referencia de hora que usa la cuenta; si está mal, todo sale a destiempo."],
+      ["Botón de pausa", "Acuerdo de quién detiene lo programado y cómo lo hace."],
+    ],
+    theory: `Viernes, ocho de la noche. Hay una emergencia en la ciudad y tu cuenta publica: "¡Que nada te dañe la rumba!". Nadie fue malo. El texto llevaba dos semanas esperando su turno y nadie se acordó de él.
+
+## Un camino con puertas
+
+**Borrador**, **revisión**, **aprobada**, **programada**, **publicada**, **respondida**. Cada pieza está en un solo estado y pasa a la siguiente cuando alguien responde por ella. Si eres una sola persona, deja al menos unas horas entre escribir y revisar: con los ojos fríos aparecen los errores.
+
+## Antes de tocar "programar"
+
+- Fecha, hora y **zona horaria** correctas.
+- Precio, dirección y enlace probados, no recordados.
+- Permiso de quien aparece y licencia de imagen y música.
+- Texto alternativo y subtítulos.
+- La cuenta es la correcta. Mucha gente ha publicado su almuerzo en la cuenta del trabajo.
+
+## Con qué se programa
+
+Facebook e Instagram tienen herramientas propias en Meta Business Suite; YouTube permite elegir la fecha al subir el video. También existen gestores que reúnen varias redes. Antes de conectar uno, revisa qué permisos pide, quién lo administra y cómo se retira. Nunca entregues la contraseña: conecta la cuenta con el permiso oficial.
+
+Las opciones cambian con el tiempo y según el tipo de cuenta, así que confirma en la ayuda oficial antes de prometer algo.
+
+## Programado no es abandonado
+
+La primera hora trae preguntas. Si programas a las seis de la mañana y contestas al mediodía, perdiste la conversación. Programa cuando alguien pueda estar pendiente.
+
+## La pausa
+
+Escribe tres situaciones que detienen todo: una emergencia, un error propio y una noticia que cambia el sentido de una pieza. Pon dos personas con acceso y ensáyalo. Si algo salió mal, corrige o retira, explica en una frase y anota qué puerta falló.`,
+    example: `COLA DE LA SEMANA · Vivero Hoja Nueva (ejemplo inventado)
+Zona horaria: Bogotá (UTC-5)
+
+DÍA   HORA   PIEZA                         ESTADO       ATIENDE
+Lun   12:10  Carrusel "riego de helechos"  Programada   Sara
+Mié   18:30  Video "trasplante en 30 s"    Aprobada     Iván
+Vie   12:10  Historia con pregunta         Borrador     Sara
+Sáb   09:00  Horario del festivo           Revisión     Iván
+
+REVISIÓN DEL MIÉRCOLES
+  [x] Precio probado en la caja, no de memoria
+  [x] La clienta firmó permiso
+  [ ] Subtítulos: decía "mata" donde era "maceta"
+
+PAUSA   Sara o Iván. Emergencia en la ciudad, error propio o cierre
+        inesperado. Detener, avisar al otro, revisar toda la cola.`,
+    exampleLanguage: "text",
+    slidesTitle: "Lo que sale mientras duermes",
+    slides: [
+      {
+        title: "La publicación que nadie detuvo",
+        points: ["Se escribió hace dos semanas.", "Hoy significa otra cosa."],
+      },
+      {
+        title: "Cada pieza, en un solo estado",
+        diagram: {
+          kind: "flujo",
+          steps: ["Borrador", "Revisión", "Aprobada", "Programada", "Publicada", "Respondida"],
+        },
+      },
+      {
+        title: "Cinco preguntas antes de programar",
+        points: [
+          "¿Hora y zona horaria?",
+          "¿Precio y enlace probados?",
+          "¿Permisos y licencias?",
+          "¿Subtítulos y texto alternativo?",
+          "¿Es la cuenta correcta?",
+        ],
+      },
+      {
+        title: "Dónde programar",
+        diagram: {
+          kind: "tabla",
+          headers: ["Lugar", "Cuida"],
+          rows: [
+            ["Meta Business Suite", "Página y cuenta correctas"],
+            ["YouTube", "Fecha y visibilidad"],
+            ["Gestor externo", "Permisos y cómo retirarlo"],
+          ],
+        },
+        note: "Las opciones cambian: confirma en la ayuda oficial.",
+      },
+      {
+        title: "No programes si nadie va a contestar",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "6:00 a. m., nadie atiende",
+              items: ["Preguntas sin respuesta", "La conversación se enfría"],
+            },
+            {
+              title: "12:10, Sara atiende",
+              items: ["Respuestas en minutos", "Se resuelven dudas de compra"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Tres razones para pausar todo",
+        points: ["Una emergencia.", "Un error propio.", "Una noticia que cambia el sentido."],
+      },
+      {
+        title: "Si ya salió mal",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Detener",
+            "Corregir o retirar",
+            "Explicar en una frase",
+            "Revisar la cola",
+            "Arreglar la puerta que falló",
+          ],
+        },
+      },
+    ],
+    activity: {
+      title: "Una semana lista y un simulacro de pausa",
+      instructions: `Usa cinco piezas tuyas o inventa cinco para un negocio cercano.
+
+- Arma la cola con día, hora, estado y persona que atiende.
+- Pasa cada pieza por la lista de revisión y corrige al menos dos errores reales.
+- Programa una publicación de prueba en una cuenta tuya, compruébala y cancélala antes de que salga. Si no tienes cuenta, hazlo en una tabla.
+- Pide a alguien que te escriba "pausa" en un momento inesperado y cronometra cuánto tardas en detener todo.
+- Explica qué cambiarías para tardar la mitad.`,
+    },
+    questions: [
+      opcion(
+        "Hay una emergencia en la ciudad y tienes cuatro piezas programadas. ¿Qué haces primero?",
+        "Pausar la cola y revisarla",
+        ["Dejar que salgan para no perder alcance", "Cambiar los colores", "Esperar comentarios"],
+        "Primero se detiene; después se decide qué sigue siendo adecuado.",
+      ),
+      opcion(
+        "Todas tus publicaciones salen dos horas tarde. ¿Qué revisas?",
+        "La zona horaria de la cuenta o la herramienta",
+        ["El número de seguidores", "La paleta de colores", "La velocidad del celular"],
+        "Una diferencia constante suele venir de la hora configurada.",
+      ),
+      opcion(
+        "Un gestor externo te pide la contraseña por correo. ¿Qué haces?",
+        "No la entregas y usas solo la conexión oficial",
+        ["La envías y luego la cambias", "La publicas en el grupo", "Creas una más corta"],
+        "Las herramientas serias se conectan con permisos que puedes retirar.",
+      ),
+      opcion(
+        "¿Por qué dejar unas horas entre escribir y revisar?",
+        "Porque con distancia se notan mejor los errores",
+        ["Porque la red lo exige", "Porque sube el alcance", "Porque el texto se corrige solo"],
+        "Recién escrito, lees lo que quisiste decir y no lo que dice.",
+      ),
+      vf(
+        "Programar una publicación significa que ya no hay que estar pendiente de ella.",
+        false,
+        "Falta atender comentarios y comprobar que siga siendo adecuada.",
+      ),
+    ],
+    resources: [
+      [
+        "YouTube: programar la publicación de un video",
+        "https://support.google.com/youtube/answer/1270709?hl=es",
+      ],
+    ],
+  }),
+
+  "Reputación digital: escuchar lo que dicen de ti": clase({
+    description:
+      "Revisas qué encuentra alguien al buscar una marca, respondes reseñas y construyes confianza sin trampas.",
+    durationMinutes: 40,
+    objectives: [
+      "Hacer una auditoría de reputación con fuentes y fecha",
+      "Responder reseñas positivas, negativas y falsas",
+      "Definir señales que avisan de un problema a tiempo",
+    ],
+    topics: [
+      "Qué forma la reputación",
+      "Escucha digital",
+      "Responder reseñas",
+      "Señales de alerta",
+    ],
+    concepts: [
+      [
+        "Reputación digital",
+        "Idea que alguien se forma de una persona o marca con lo que encuentra en internet.",
+      ],
+      [
+        "Escucha digital",
+        "Revisión ordenada y periódica de lo que se dice, aunque no te etiqueten.",
+      ],
+      [
+        "Reseña",
+        "Opinión pública de alguien sobre su experiencia, normalmente con una calificación.",
+      ],
+      ["Tiempo de respuesta", "Lo que pasa entre un comentario y la primera contestación útil."],
+    ],
+    theory: `Vas a llevar a tu perro a una guardería. Buscas el nombre. Hay cuarenta reseñas buenas y una mala que dice "no contestaron en todo el día". ¿Cuál lees? La mala. ¿Y qué miras después? Si alguien respondió. Ahí se decide todo.
+
+## Lo que ven los demás
+
+La reputación se arma con pedazos: resultados del buscador, reseñas, comentarios viejos, fotos de clientes y respuestas tuyas. No la controlas, pero sí puedes conocerla. Búscate en ventana privada, como si no supieras nada, y mira la primera página completa.
+
+## Escuchar con método
+
+Haz una lista corta: nombre, nombre mal escrito, producto principal y nombre del dueño si es público. Revisa siempre el mismo día y anota **fuente, fecha, tema y tono**. Un comentario es una anécdota; cinco sobre lo mismo son un problema de operación, no de redes.
+
+Escuchar no es espiar. Trabaja con lo que es público y no guardes datos personales que no necesitas.
+
+## Responder reseñas
+
+- **Buena**: agradece algo concreto. "Gracias por contarlo, a Bruno también le gustó la piscina".
+- **Mala y cierta**: reconoce, di qué hiciste y ofrece un canal privado.
+- **Mala y dudosa**: no acuses. "No encuentro tu visita; ¿me escribes la fecha?".
+- **Falsa u ofensiva**: guarda evidencia y repórtala en la plataforma. No publiques datos de quien la escribió.
+
+Quien lee tu respuesta es, sobre todo, el siguiente cliente.
+
+## Lo que no se hace
+
+Comprar reseñas, escribirlas tú con otro nombre o regalar algo solo a quien ponga cinco estrellas. Engaña a la gente, incumple las reglas de las plataformas y, cuando se descubre, cuesta más que cien críticas. Lo que sí puedes hacer: pedir a **todos** los clientes que cuenten su experiencia, sin condiciones.
+
+## Señales de alerta
+
+Define números antes: tres quejas del mismo tema en una semana, una sobre seguridad, o un tiempo de respuesta que se duplica. Cada señal tiene dueño y siguiente paso. Así la crisis te encuentra despierto.`,
+    example: `AUDITORÍA · Guardería canina "Patio Feliz" (ejemplo inventado)
+Fecha: 10 de marzo · Ventana privada · Bogotá
+
+DÓNDE              QUÉ APARECE                       TONO      ACCIÓN
+Buscador, puesto 1 Página propia, horario viejo      Neutro    Corregir hoy
+Mapa               4,6 con 41 reseñas                Bueno     Responder 9 pendientes
+Reseña de febrero  "No contestaron en todo el día"   Malo      Responder y revisar turnos
+Red social         Foto de clienta con su perro      Bueno     Agradecer y pedir permiso
+
+TEMAS EN 41 RESEÑAS   trato 22 · espacio 11 · no contestan 6 · precio 2
+
+RESPUESTA A LA RESEÑA MALA
+  "Tienes razón, ese viernes nadie quedó encargado del teléfono.
+   Desde el lunes hay una persona fija de 7 a 6. Si nos escribes
+   por privado, revisamos tu caso hoy."
+
+ALERTA   Tres menciones de "no contestan" en siete días:
+         Paula revisa los turnos ese mismo día.`,
+    exampleLanguage: "text",
+    slidesTitle: "Lo que aparece cuando te buscan",
+    slides: [
+      {
+        title: "Cuarenta buenas y una mala",
+        points: ["Lees la mala.", "Después buscas si alguien respondió."],
+      },
+      {
+        title: "¿De qué está hecha tu reputación?",
+        points: [
+          "Resultados del buscador.",
+          "Reseñas y calificaciones.",
+          "Comentarios viejos.",
+          "Fotos de clientes.",
+          "Tus propias respuestas.",
+        ],
+      },
+      {
+        title: "Escuchar siempre igual",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Buscar",
+            "Anotar fuente y fecha",
+            "Agrupar por tema",
+            "Decidir",
+            "Volver el próximo mes",
+          ],
+        },
+      },
+      {
+        title: "¿De qué se quejan?",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Trato, bueno", value: 22 },
+            { label: "Espacio, bueno", value: 11 },
+            { label: "No contestan", value: 6 },
+            { label: "Precio", value: 2 },
+          ],
+        },
+        note: "Datos inventados. Seis quejas iguales piden cambiar turnos, no textos.",
+      },
+      {
+        title: "Una respuesta para cada caso",
+        diagram: {
+          kind: "tabla",
+          headers: ["Reseña", "Responde"],
+          rows: [
+            ["Buena", "Gracias por algo concreto"],
+            ["Mala y cierta", "Reconoce, qué hiciste, canal privado"],
+            ["Dudosa", "Pide la fecha sin acusar"],
+            ["Falsa", "Evidencia y reporte"],
+          ],
+        },
+      },
+      {
+        title: "Dos formas de crecer",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "Trampa",
+              items: [
+                "Comprar estrellas",
+                "Escribirte con otro nombre",
+                "Premiar solo las de cinco",
+              ],
+            },
+            {
+              title: "Trabajo",
+              items: ["Pedir opinión a todos", "Arreglar lo que se repite", "Contestar a tiempo"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Avisos antes de la crisis",
+        points: [
+          "Tres quejas iguales en una semana.",
+          "Una sola sobre seguridad.",
+          "El doble de tiempo para contestar.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Auditoría de una marca que no es la tuya",
+      instructions: `Escoge un negocio pequeño con reseñas públicas. Trabaja solo con lo público y no publiques nombres de clientes.
+
+- Busca en ventana privada y registra la primera página de resultados.
+- Clasifica veinte reseñas por tema y tono, con fecha.
+- Escribe respuestas para una buena, una mala y una dudosa. No las publiques.
+- Encuentra el tema que más se repite y propón un cambio en la operación, no en el texto.
+- Define dos señales de alerta con número, responsable y siguiente paso.`,
+    },
+    questions: [
+      opcion(
+        "Seis reseñas dicen que nadie contesta el teléfono. ¿Qué conviene cambiar?",
+        "Los turnos para atender el teléfono",
+        ["El color de la página", "La foto de perfil", "El texto de la biografía"],
+        "Una queja repetida señala un problema de operación.",
+      ),
+      opcion(
+        "Recibes una reseña de alguien que no encuentras en tus registros. ¿Qué respondes?",
+        "Pides la fecha de la visita para revisar, sin acusar",
+        ['"Usted miente"', "Publicas su teléfono", "No respondes jamás"],
+        "Puede haber usado otro nombre; los demás están leyendo cómo tratas a la gente.",
+      ),
+      opcion(
+        "¿Cuál forma de pedir reseñas es honesta?",
+        "Invitar a todos los clientes a contar su experiencia",
+        [
+          "Dar descuento solo por cinco estrellas",
+          "Pedir a primos que inventen visitas",
+          "Comprar un paquete de opiniones",
+        ],
+        "No condiciona ni selecciona las opiniones.",
+      ),
+      opcion(
+        "¿Para qué se busca el nombre en una ventana privada?",
+        "Para ver resultados menos influidos por tu historial",
+        ["Para que nadie sepa que existes", "Para borrar reseñas", "Para subir en el buscador"],
+        "Se acerca más a lo que encontraría alguien que no te conoce.",
+      ),
+      vf(
+        "Quien más aprovecha tu respuesta a una reseña suele ser el próximo cliente que la lee.",
+        true,
+        "La respuesta es pública y muestra cómo resuelves.",
+      ),
+    ],
+    resources: [
+      [
+        "Google: responder a las reseñas de tu perfil de empresa",
+        "https://support.google.com/business/answer/3474050?hl=es",
+      ],
+    ],
+  }),
 };
 
 export default content;

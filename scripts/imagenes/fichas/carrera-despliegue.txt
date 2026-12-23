@@ -1,0 +1,70 @@
+= Vercel
+red:
+De un cambio a una dirección
+La vista previa se revisa antes de unir. Si algo sale mal, se vuelve al despliegue anterior.
+r doc 0,0.5 Subes una rama
+b tuerca 1,0.5 Vercel compila
+p lupa 2,0 Vista previa con su enlace
+m nube 2,1 Producción
+r>b git push
+b>p rama
+b>m main
+= Render
+tiempo:
+La primera visita del día
+En planes que se duermen, la primera visita espera. Las siguientes no.
+Sin visitas :: El servicio se apaga para ahorrar.
+Llega alguien :: Arranque en frío: el servidor se enciende.
+Revisión de salud :: Render consulta /salud y espera un 200.
+Listo :: Responde esta visita y las que siguen con rapidez.
+= Configuración de dominios
+hoja: Registros DNS de ejemplo.co
+Qué dice cada registro
+Un TTL bajo antes de un cambio hace que se note más rápido.
+Tipo | Nombre | Valor | Para qué
+A | @ | 203.0.113.10 | El dominio principal
+CNAME | www | sitio.ejemplo.net | El dominio con www
+TXT | @ | verificacion=abc123 | Probar que es tuyo
+MX | @ | correo.ejemplo.net | Recibir correo
+> El dominio se compra en el registrador. Los registros le dicen a dónde apuntar.
+= Variables de entorno en producción
+par: Variable de compilación | Variable de ejecución
+Cuándo se lee cada una
+Todo lo que llega al navegador es público, aunque se llame «secreto».
+p VITE_URL_API
+s Se copia dentro del código al compilar
+no No pongas secretos: cualquiera la ve
+no Si cambia, hay que compilar de nuevo
+> p DATABASE_URL
+> s La lee el servidor cuando corre
+> ok Aquí sí van los secretos
+> ok No viaja al navegador
+= Resend
+red:
+Lo que revisa el correo que recibe
+Si SPF y DKIM no están bien, tu correo puede terminar en spam.
+a tuerca 0,0.5 Tu servidor: inscripción lista
+r sobre 1,0.5 Resend envía
+s lupa 2,0 SPF: ¿puede enviar por ti?
+d candado 2,1 DKIM: ¿la firma es real?
+a>r
+r>s
+r>d
+= Cloudinary
+codigo: Una dirección que transforma la imagen
+La dirección es la instrucción
+Pide el tamaño que vas a mostrar: una foto de 4000 px en un celular es plata perdida.
+https://res.cloudinary.com/mi-cuenta/
+  image/upload/
+  w_600,c_fill/ ## 600 px de ancho, recortada
+  q_auto,f_auto/ ## Calidad y formato según el navegador
+  cursos/portada.jpg ## Identificador público
+= Publicación de proyectos
+documento: ANTES DE COMPARTIR EL ENLACE
+La última revisión
+Pide a alguien que lo abra en su celular mientras miras en silencio.
+ok La tarea principal funciona ## Producto mínimo: una cosa, bien hecha
+ok Lighthouse sin alertas graves ## Rendimiento y accesibilidad
+ok Llegan los avisos de error ## Seguimiento después de publicar
+ok El README explica el problema ## Tu caso de estudio
+no Quedan datos de prueba ## Esto se arregla primero

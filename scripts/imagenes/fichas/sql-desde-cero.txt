@@ -1,0 +1,84 @@
+= Tablas, filas, columnas y claves
+par: clientes | pedidos
+Dos tablas que se conectan
+El número 2 en pedidos no repite los datos de Luis: solo señala su fila.
+kv id (clave primaria)=nombre
+kv 1=Ana
+kv 2=Luis
+kv 3=Marta
+> kv id · cliente_id=total
+> kv 101 · 2=$ 45.000
+> kv 102 · 2=$ 18.000
+> kv 103 · 1=$ 30.000
+= Preparar el entorno y cargar datos de práctica
+codigo: crear.sql
+Las reglas se escriben al crear la tabla
+Una regla en la tabla protege los datos aunque el programa tenga un error.
+CREATE TABLE productos (
+  id INTEGER PRIMARY KEY, ## Identifica cada fila, sin repetir
+  nombre TEXT NOT NULL, ## No acepta vacío
+  precio INTEGER CHECK (precio > 0) ## Rechaza cero y negativos
+);
+INSERT INTO productos (nombre, precio)
+VALUES ('Pan', 1500); ## El id se pone solo
+= SELECT y WHERE
+hoja: SQL | SELECT nombre, precio FROM productos WHERE precio > 3000
+Qué filas y columnas quedan
+WHERE elige filas. SELECT elige columnas. El resto sigue guardado en la tabla.
+id | nombre | precio | ciudad
+1 | *Torta | *12000 | Cartagena
+2 | Pan | 1500 | Turbaco
+3 | *Pizza | *18000 | Cartagena
+4 | Café | 2500 | Arjona
+> Lo dorado es el resultado: dos columnas de las dos filas que cumplen.
+= ORDER BY y LIMIT
+hoja: SQL | SELECT * FROM productos ORDER BY precio DESC, nombre LIMIT 3
+Primero ordena, después corta
+Sin un segundo criterio, dos filas empatadas pueden salir en cualquier orden.
+puesto | nombre | precio | ¿sale?
+1 | *Pizza | 18000 | sí
+2 | *Arepa | 12000 | sí
+3 | *Torta | 12000 | sí
+4 | Pan | 1500 | no
+> DESC pone el mayor arriba.
+> Arepa y Torta empatan en precio: el nombre desempata.
+= Funciones de agregación y GROUP BY
+hoja: SQL | SELECT ciudad, SUM(total) FROM ventas GROUP BY ciudad
+De muchas filas a una por grupo
+WHERE filtra filas antes de agrupar. HAVING filtra grupos después.
+ciudad | total | grupo | suma del grupo
+Cartagena | 100 | A | 
+Cartagena | 50 | A | *150
+Turbaco | 80 | B | 
+Turbaco | 20 | B | *100
+> Cuatro filas entran y dos salen: una por ciudad.
+= JOIN entre tablas
+hoja: SQL | SELECT … FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id
+Quién aparece en cada tipo de unión
+Si te faltan personas en el informe, revisa si hacía falta LEFT JOIN.
+cliente | pedido | INNER JOIN | LEFT JOIN
+Ana | 30000 | sale | sale
+Luis | 45000 | sale | sale
+Marta | NULL | !no sale | *sale con NULL
+> Marta no tiene pedidos. INNER la quita y LEFT la conserva.
+= INSERT, UPDATE y DELETE con cuidado
+red:
+Una transacción te deja arrepentirte
+Antes de un UPDATE, corre un SELECT con el mismo WHERE y mira cuántas filas salen.
+b candado 0,0.5 BEGIN
+u tuerca 1,0.5 UPDATE … WHERE id = 7
+c bd 2,0 COMMIT: queda guardado
+r alerta 2,1 ROLLBACK: como si nada
+b>u
+u>c cambió 1 fila
+u>r cambió 500 filas
+= Buenas prácticas y errores frecuentes
+par: Texto pegado | Con parámetro
+Por qué no se pega lo que escribe la gente
+Con parámetros, lo que escribe la persona siempre es un dato y nunca una orden.
+i Buscar cliente=' OR 1=1 --
+p WHERE nombre = '' OR 1=1 --'
+no Devuelve todos los clientes
+> i Buscar cliente=' OR 1=1 --
+> p WHERE nombre = ?
+> ok Busca a alguien que se llame así: cero filas
