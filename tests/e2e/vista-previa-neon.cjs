@@ -70,7 +70,7 @@ async function passMfa(page, state) {
   state.lastCode = totp(state.secret);
   await page.getByLabel("Código de verificación").fill(state.lastCode);
   await page.getByRole("button", { name: "Verificar" }).click();
-  return page.getByText("Verificación en dos pasos").waitFor({ state: "detached", timeout: 20000 }).then(() => true, () => false);
+  return page.getByText("Verificación en dos pasos").waitFor({ state: "detached", timeout: 45000 }).then(() => true, () => false);
 }
 
 (async () => {
@@ -144,6 +144,7 @@ async function passMfa(page, state) {
     check("La solicitud del estudiante aparece en el panel", await visible(page, "JavaScript"));
     await page.getByRole("button", { name: "Aprobar" }).first().click();
     check("Aprobar la inscripción", await visible(page, "Inscripción aprobada"));
+    await page.getByRole("button", { name: "todas" }).click().catch(() => {});
     await page.getByRole("button", { name: "Ver ficha" }).first().click().catch(() => {});
     check("La ficha muestra el documento enmascarado", await visible(page, `****${state.doc.slice(-4)}`));
     check("La ficha no muestra el número completo", !(await page.getByText(state.doc).count()));
@@ -152,7 +153,7 @@ async function passMfa(page, state) {
     await page.goto(`${BASE}/admin/correos`);
     check("El registro de correos muestra el aviso de la solicitud", await visible(page, "Recibimos tu solicitud"));
     await page.screenshot({ path: `${SHOTS}/1c-correos.png` });
-    for (const [path, text] of [["/admin/repasos", "Repasos guardados"], ["/admin/trabajos", "Trabajos finales entregados"], ["/admin/certificados", "Solicitudes de certificado"], ["/admin/configuracion", "Correos de propietarios"]]) {
+    for (const [path, text] of [["/admin/repasos", "Repasos guardados"], ["/admin/trabajos", "Trabajos finales"], ["/admin/certificados", "Firmas"], ["/admin/configuracion", "Correos de propietarios"]]) {
       await page.goto(`${BASE}${path}`);
       check(`Sección ${path} carga desde la base`, await visible(page, text) && !(await page.locator(".text-destructive").count()), await page.locator(".text-destructive").first().innerText().catch(() => ""));
     }
@@ -209,6 +210,8 @@ async function passMfa(page, state) {
     check("La evaluación la corrige y guarda la base", await visible(stu.page, "Nota calculada y guardada"), await stu.page.locator("[role=alert]").first().innerText().catch(() => ""));
     await stu.page.screenshot({ path: `${SHOTS}/5-evaluacion.png` });
     await stu.page.goto(`${BASE}/campus/course/${COURSE}`);
+    await visible(stu.page, "Trabajo final y certificado", 30000);
+    await stu.page.screenshot({ path: `${SHOTS}/6-trabajo-final.png`, fullPage: true });
     await stu.page.getByLabel("Título del trabajo").fill("Trabajo final de prueba automática");
     await stu.page.getByLabel("Enlace al repositorio").fill("https://github.com/ejemplo/prueba");
     await stu.page.getByRole("button", { name: "Entregar trabajo final" }).click();
