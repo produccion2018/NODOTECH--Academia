@@ -7,6 +7,7 @@ import { courses, programs } from "@/data/catalog";
 import { db as supabase } from "@/integrations/db/client";
 import { describeDbError, useContentOverrides } from "@/lib/admin";
 import { useStaff, type StaffArea } from "@/lib/staff";
+import { hiddenItemKeys, panelOnlyItems } from "@/lib/content-overrides";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({ meta: [{ title: "Panel | NODOTECH" }, { name: "robots", content: "noindex" }] }),
@@ -77,6 +78,22 @@ function OwnerHome() {
     },
   });
   const content = useContentOverrides();
+  const pendingActivities = useQuery({
+    queryKey: ["admin-activities-pending"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("activity_submissions")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "entregada");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  // Publicadas = catálogo menos lo despublicado o archivado en el panel, más lo creado y publicado en el panel.
+  const hidden = hiddenItemKeys(content.data);
+  const extra = panelOnlyItems(content.data);
+  const publishedPrograms = programs.filter((p) => !hidden.has(`program:${p.slug}`)).length + extra.filter((i) => i.type === "program").length;
+  const publishedCourses = courses.filter((c) => !hidden.has(`course:${c.slug}`)).length + extra.filter((i) => i.type === "course").length;
   const d = dashboard.data;
   const v = (n: number | undefined) => (d ? Number(n ?? 0) : null);
   const columns: Column<ProgramRow>[] = [
@@ -100,12 +117,13 @@ function OwnerHome() {
         <Stat label="Clases completadas" value={v(d?.clases_completadas)} />
         <Stat label="Evaluaciones rendidas" value={v(d?.evaluaciones_rendidas)} />
         <Stat label="Repasos rendidos" value={v(d?.repasos_rendidos)} />
+        <Stat label="Actividades por revisar" value={pendingActivities.data ?? null} />
         <Stat label="Trabajos finales por revisar" value={v(d?.trabajos_pendientes)} />
         <Stat label="Certificados solicitados" value={v(d?.certificados_solicitados)} />
         <Stat label="Certificados emitidos" value={v(d?.certificados_emitidos)} />
         <Stat label="Correos sin enviar" value={v(d?.correos_pendientes)} />
-        <Stat label="Carreras publicadas" value={programs.length} />
-        <Stat label="Cursos publicados" value={courses.length} />
+        <Stat label="Carreras publicadas" value={content.isLoading ? null : publishedPrograms} />
+        <Stat label="Cursos publicados" value={content.isLoading ? null : publishedCourses} />
       </div>
       {dashboard.error && (
         <p className="mt-4 text-sm text-destructive">
