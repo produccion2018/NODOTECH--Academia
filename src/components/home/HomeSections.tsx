@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Bot, Check, ChevronRight, CircleDollarSign, FileCheck2, Laptop2, Lightbulb, MapPin, MessageCircle, Rocket, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bot, Check, CircleDollarSign, Laptop2, Lightbulb, MapPin, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { FaqList, ProgramTile, Section, SectionHeader, type Faq } from "@/components/ds";
 import { Button } from "@/components/ui/button";
-import { CourseCard } from "@/components/site/CourseCard";
-import { ProgramCard } from "@/components/site/ProgramCard";
-import { SectionHeading } from "@/components/site/SectionHeading";
 import { courses, programs } from "@/data/catalog";
-import { posts } from "@/data/posts";
 import { virtualTeachers } from "@/data/people";
+import { posts } from "@/data/posts";
+import { courseToTile, programToTile } from "@/lib/catalog-tiles";
 
 export function IntroSection() {
   const benefits = [
@@ -16,93 +15,284 @@ export function IntroSection() {
     { icon: BadgeCheck, title: "Progreso verificable", text: "Completa un recorrido y obtén un certificado de finalización." },
   ];
   return (
-    <section className="py-20 sm:py-24">
-      <div className="container-site">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-          <SectionHeading eyebrow="Qué es NODOTECH" title="Una puerta de entrada al mundo digital" />
-          <p className="max-w-xl text-base leading-8 text-muted-foreground lg:justify-self-end">Somos una plataforma educativa independiente para residentes de Cartagena. Creamos recorridos claros para que empieces desde cero, practiques con propósito y construyas habilidades que puedas demostrar.</p>
-        </div>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {benefits.map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl border bg-card p-6"><Icon className="h-7 w-7 text-teal" /><h3 className="mt-5 text-lg font-bold text-primary">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p></div>)}
-        </div>
+    <Section>
+      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+        <SectionHeader label="Qué es NODOTECH" title="Una puerta de entrada al mundo digital" />
+        <p className="max-w-xl text-base leading-8 text-muted-foreground lg:justify-self-end">
+          Somos una plataforma educativa independiente para residentes de Cartagena. Creamos recorridos claros para que empieces desde cero,
+          practiques con propósito y construyas habilidades que puedas demostrar.
+        </p>
       </div>
-    </section>
+      <ul className="mt-10 grid divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {benefits.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="p-6 sm:[&:nth-child(-n+2)]:border-b sm:[&:nth-child(-n+2)]:border-border lg:[&:nth-child(-n+2)]:border-b-0">
+            <Icon className="h-6 w-6 text-teal" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-bold text-foreground">{title}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
 export function ProgramsSection() {
   return (
-    <section className="bg-mist py-20 sm:py-24">
-      <div className="container-site">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><SectionHeading eyebrow="Programas integrales" title="Elige una ruta. Construye tu futuro." description="Recorridos organizados para pasar de los fundamentos a proyectos cada vez más completos." /><Button asChild variant="outline" className="w-fit"><Link to="/programas">Ver los 7 programas<ArrowRight className="h-4 w-4" /></Link></Button></div>
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">{programs.slice(0, 4).map((program) => <ProgramCard key={program.slug} program={program} />)}</div>
+    <Section tone="dark" id="carreras">
+      <SectionHeader
+        label="Carreras"
+        title="Elige una ruta. Construye tu futuro."
+        lead="Recorridos organizados para pasar de los fundamentos a proyectos cada vez más completos."
+        action={
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/programas">
+              Ver las {programs.length} carreras
+              <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {programs.map((program, index) => (
+          <ProgramTile key={program.slug} item={programToTile(program)} index={index} />
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 export function CoursesSection() {
+  const featured = courses.filter((course) => course.featured);
   return (
-    <section className="py-20 sm:py-24">
-      <div className="container-site">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><SectionHeading eyebrow="Cursos cortos" title="Una habilidad nueva empieza con una clase" description="Cursos enfocados para aprender algo útil sin comprometerte con una ruta larga." /><Button asChild variant="outline" className="w-fit"><Link to="/cursos">Explorar cursos<ArrowRight className="h-4 w-4" /></Link></Button></div>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{courses.filter((course) => course.featured).slice(0, 3).map((course) => <CourseCard key={course.slug} course={course} />)}</div>
+    <Section>
+      <SectionHeader
+        label="Cursos"
+        title="Una habilidad nueva empieza con una clase"
+        lead="Cursos enfocados para aprender algo útil sin comprometerte con una ruta larga."
+        action={
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/cursos">
+              Ver los {courses.length} cursos
+              <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map((course, index) => (
+          <ProgramTile key={course.slug} item={courseToTile(course)} index={index} />
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 export function AiSection() {
+  const items = [
+    { icon: MessageCircle, title: "Mejores preguntas", text: "Contexto, objetivos y formato para conversar con IA." },
+    { icon: ShieldCheck, title: "Uso responsable", text: "Verificación, privacidad y decisiones con criterio humano." },
+    { icon: Bot, title: "Procesos inteligentes", text: "Identifica tareas que puedes simplificar y automatizar." },
+    { icon: Sparkles, title: "Práctica aplicada", text: "Ejercicios conectados con estudio, trabajo y proyectos." },
+  ];
   return (
-    <section className="bg-primary py-20 text-primary-foreground sm:py-24">
-      <div className="container-site grid gap-12 lg:grid-cols-2 lg:items-center">
-        <div><SectionHeading eyebrow="Inteligencia artificial" title="Tecnología que potencia tu criterio, no que lo reemplaza" description="Aprende a usar herramientas de IA con instrucciones claras, verificación y responsabilidad. Nuestros profesores virtuales son personajes educativos, no personas reales." invert /><Button asChild className="mt-7 bg-gold text-primary hover:bg-gold/90"><Link to="/inteligencia-artificial">Explorar IA y automatización<ArrowRight className="h-4 w-4" /></Link></Button></div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {[{ icon: MessageCircle, title: "Mejores preguntas", text: "Contexto, objetivos y formato para conversar con IA." }, { icon: ShieldCheck, title: "Uso responsable", text: "Verificación, privacidad y decisiones con criterio humano." }, { icon: Bot, title: "Procesos inteligentes", text: "Identifica tareas que puedes simplificar y automatizar." }, { icon: Sparkles, title: "Práctica aplicada", text: "Ejercicios conectados con estudio, trabajo y proyectos." }].map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-6"><Icon className="h-6 w-6 text-gold" /><h3 className="mt-4 font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-primary-foreground/60">{text}</p></div>)}
+    <Section tone="muted">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div>
+          <SectionHeader
+            label="Inteligencia artificial"
+            title="Tecnología que potencia tu criterio, no que lo reemplaza"
+            lead="Aprende a usar herramientas de IA con instrucciones claras, verificación y responsabilidad. Nuestros profesores virtuales son personajes educativos, no personas reales."
+          />
+          <Button asChild size="cta" className="mt-7">
+            <Link to="/inteligencia-artificial">
+              Explorar IA y automatización
+              <ArrowRight />
+            </Link>
+          </Button>
         </div>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {items.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="rounded-xl border border-border bg-card p-5">
+              <Icon className="h-5 w-5 text-teal" aria-hidden="true" />
+              <h3 className="mt-3 font-bold text-foreground">{title}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+    </Section>
   );
 }
 
 export function MethodSection() {
   const steps = [
-    { icon: Lightbulb, title: "Explora", text: "Compara rutas y cursos según tus intereses." },
-    { icon: FileCheck2, title: "Inscríbete", text: "Crea tu cuenta y comparte tu soporte de residencia." },
-    { icon: Users, title: "Validamos", text: "El equipo revisa tu solicitud y habilita tu aula." },
-    { icon: Rocket, title: "Aprende y crea", text: "Completa clases, practica y emite tu certificado." },
+    { title: "Explora", text: "Compara rutas y cursos según tus intereses." },
+    { title: "Inscríbete", text: "Crea tu cuenta y comparte tu soporte de residencia." },
+    { title: "Validamos", text: "El equipo revisa tu solicitud y habilita tu aula." },
+    { title: "Aprende y crea", text: "Completa clases, practica y emite tu certificado." },
   ];
   return (
-    <section className="py-20 sm:py-24"><div className="container-site"><SectionHeading eyebrow="Cómo funciona" title="De la curiosidad a tu primer proyecto" align="center" /><div className="relative mt-12 grid gap-5 md:grid-cols-4">{steps.map(({ icon: Icon, title, text }, index) => <div key={title} className="relative rounded-2xl border bg-card p-6 text-center"><span className="absolute right-4 top-3 font-heading text-4xl font-extrabold text-mist">0{index + 1}</span><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-teal/10 text-teal"><Icon className="h-6 w-6" /></span><h3 className="mt-5 text-lg font-bold text-primary">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p></div>)}</div></div></section>
+    <Section>
+      <SectionHeader label="Cómo funciona" title="De la curiosidad a tu primer proyecto" />
+      <ol className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
+        {steps.map(({ title, text }, index) => (
+          <li key={title} className="bg-card p-6">
+            <span className="label-mono text-teal">Paso {String(index + 1).padStart(2, "0")}</span>
+            <h3 className="mt-3 text-lg font-bold text-foreground">{title}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }
 
 export function TeachersSection() {
   return (
-    <section className="bg-mist py-20 sm:py-24"><div className="container-site"><SectionHeading eyebrow="Profesores virtuales" title="Una guía para cada área de conocimiento" description="Personajes educativos creados por NODOTECH para acompañar los contenidos. No son personas reales ni docentes contratados." /><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{virtualTeachers.slice(0, 4).map((teacher) => <div key={teacher.name} className="rounded-2xl border bg-card p-5"><div className="flex items-center gap-4"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary font-heading text-lg font-extrabold text-primary-foreground">{teacher.initials}</span><div><h3 className="font-bold text-primary">{teacher.name}</h3><span className="text-[0.65rem] font-bold uppercase tracking-wider text-teal">Personaje virtual</span></div></div><p className="mt-4 text-sm leading-6 text-muted-foreground">{teacher.specialty}</p></div>)}</div></div></section>
+    <Section tone="muted">
+      <SectionHeader
+        label="Profesores virtuales"
+        title="Una guía para cada área de conocimiento"
+        lead="Personajes educativos creados por NODOTECH para acompañar los contenidos. No son personas reales ni docentes contratados."
+      />
+      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {virtualTeachers.slice(0, 4).map((teacher) => (
+          <li key={teacher.name} className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center gap-4">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy font-heading text-base font-extrabold text-white" aria-hidden="true">
+                {teacher.initials}
+              </span>
+              <div>
+                <h3 className="font-bold text-foreground">{teacher.name}</h3>
+                <span className="label-mono uppercase text-teal">Personaje virtual</span>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">{teacher.specialty}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
-const faqs = [
-  ["¿NODOTECH tiene algún costo?", "No. Los programas, cursos y certificados de finalización son gratuitos en esta etapa."],
-  ["¿Quién puede inscribirse?", "Personas que residen en Cartagena de Indias y puedan presentar un soporte de residencia junto con sus datos de identificación."],
-  ["¿Los certificados son títulos oficiales?", "No. Son certificados de finalización de NODOTECH. No contamos con aval académico externo y no habilitan para el ejercicio profesional."],
-  ["¿Necesito conocimientos previos?", "No para los recorridos marcados como principiantes. Cada curso indica su nivel y las habilidades que practicarás."],
-  ["¿Puedo estudiar desde mi celular?", "Sí. El aula está diseñada para computadores, tabletas y celulares. Algunos proyectos serán más cómodos en un computador."],
+const faqs: Faq[] = [
+  { id: "costo", category: "Inscripción", question: "¿NODOTECH tiene algún costo?", answer: "No. Los programas, cursos y certificados de finalización son gratuitos en esta etapa." },
+  {
+    id: "quien",
+    category: "Inscripción",
+    question: "¿Quién puede inscribirse?",
+    answer: "Personas que residen en Cartagena de Indias y puedan presentar un soporte de residencia junto con sus datos de identificación.",
+  },
+  {
+    id: "titulo",
+    category: "Certificado",
+    question: "¿Los certificados son títulos oficiales?",
+    answer: "No. Son certificados de finalización de NODOTECH. No contamos con aval académico externo y no habilitan para el ejercicio profesional.",
+  },
+  {
+    id: "previos",
+    category: "Cursada",
+    question: "¿Necesito conocimientos previos?",
+    answer: "No para los recorridos marcados como principiantes. Cada curso indica su nivel y las habilidades que practicarás.",
+  },
+  {
+    id: "celular",
+    category: "Cursada",
+    question: "¿Puedo estudiar desde mi celular?",
+    answer: "Sí. El aula está diseñada para computadores, tabletas y celulares. Algunos proyectos serán más cómodos en un computador.",
+  },
+];
+
+const requirements = [
+  "Residir en Cartagena de Indias",
+  "Tener un correo electrónico activo",
+  "Presentar identificación y soporte de residencia",
+  "Contar con acceso a internet y disposición para practicar",
 ];
 
 export function RequirementsFaqSection() {
   return (
-    <section className="py-20 sm:py-24"><div className="container-site grid gap-12 lg:grid-cols-[0.8fr_1.2fr]"><div><SectionHeading eyebrow="Requisitos" title="Lo esencial para empezar" /><ul className="mt-7 space-y-4">{["Residir en Cartagena de Indias", "Tener un correo electrónico activo", "Presentar identificación y soporte de residencia", "Contar con acceso a internet y disposición para practicar"].map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-muted-foreground"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal"><Check className="h-3.5 w-3.5" /></span>{item}</li>)}</ul><p className="mt-7 flex gap-2 rounded-xl bg-mist p-4 text-xs leading-5 text-muted-foreground"><MapPin className="h-5 w-5 shrink-0 text-teal" />La validación de residencia hace parte del proceso y protege el propósito local de la plataforma.</p></div><div><h2 className="text-2xl font-extrabold text-primary">Preguntas frecuentes</h2><div className="mt-5 divide-y rounded-2xl border bg-card px-6">{faqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-primary">{question}<ChevronRight className="h-4 w-4 shrink-0 text-teal transition group-open:rotate-90" /></summary><p className="mt-3 text-sm leading-6 text-muted-foreground">{answer}</p></details>)}</div></div></div></section>
+    <Section id="preguntas">
+      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <SectionHeader label="Requisitos" title="Lo esencial para empezar" />
+          <ul className="mt-7 space-y-4">
+            {requirements.map((item) => (
+              <li key={item} className="flex gap-3 text-sm leading-6 text-muted-foreground">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-7 flex gap-2 rounded-xl border border-border bg-muted p-4 text-xs leading-5 text-muted-foreground">
+            <MapPin className="h-5 w-5 shrink-0 text-teal" aria-hidden="true" />
+            La validación de residencia hace parte del proceso y protege el propósito local de la plataforma.
+          </p>
+        </div>
+        <div>
+          <h2 className="text-2xl font-extrabold text-foreground">Preguntas frecuentes</h2>
+          <FaqList className="mt-5" faqs={faqs} />
+        </div>
+      </div>
+    </Section>
   );
 }
 
 export function BlogSection() {
   return (
-    <section className="bg-mist py-20 sm:py-24"><div className="container-site"><div className="flex items-end justify-between gap-5"><SectionHeading eyebrow="Actualidad y oportunidades" title="Ideas para seguir aprendiendo" /><Button asChild variant="outline" className="hidden w-fit sm:inline-flex"><Link to="/blog">Ver el blog<ArrowRight className="h-4 w-4" /></Link></Button></div><div className="mt-10 grid gap-6 md:grid-cols-3">{posts.slice(0, 3).map((post) => <article key={post.slug} className="group"><Link to="/blog/$slug" params={{ slug: post.slug }} className="block overflow-hidden rounded-2xl"><img src={post.image} alt="" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" /></Link><p className="mt-5 text-xs font-bold uppercase tracking-wider text-teal">{post.category} · {post.readTime}</p><h3 className="mt-2 text-xl font-bold leading-snug text-primary"><Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link></h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{post.excerpt}</p></article>)}</div></div></section>
+    <Section tone="muted">
+      <SectionHeader
+        label="Actualidad y oportunidades"
+        title="Ideas para seguir aprendiendo"
+        action={
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/blog">
+              Ver el blog
+              <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        {posts.slice(0, 3).map((post) => (
+          <article key={post.slug} className="group overflow-hidden rounded-xl border border-border bg-card">
+            <Link to="/blog/$slug" params={{ slug: post.slug }} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
+              <img src={post.image} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+            </Link>
+            <div className="p-5">
+              <p className="label-mono uppercase text-teal">
+                {post.category} · {post.readTime}
+              </p>
+              <h3 className="mt-2 text-lg font-bold leading-snug text-foreground">
+                <Link to="/blog/$slug" params={{ slug: post.slug }} className="hover:text-teal">
+                  {post.title}
+                </Link>
+              </h3>
+              <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{post.excerpt}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </Section>
   );
 }
 
 export function FinalCta() {
-  return <section className="py-20"><div className="container-site relative overflow-hidden rounded-[2rem] bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12"><div className="hero-grid absolute inset-0 opacity-50" /><div className="relative"><span className="eyebrow text-gold">Tu próximo paso</span><h2 className="mx-auto mt-4 max-w-2xl text-balance text-3xl font-extrabold sm:text-4xl">Hoy puede empezar una habilidad que cambie tu camino</h2><p className="mx-auto mt-4 max-w-xl text-primary-foreground/70">Explora el catálogo, crea tu cuenta y solicita tu cupo sin costo.</p><Button asChild size="lg" className="mt-7 bg-teal text-accent-foreground hover:bg-teal/90"><Link to="/inscribirme">Quiero inscribirme<ArrowRight className="h-4 w-4" /></Link></Button></div></div></section>;
+  return (
+    <Section tone="dark" className="relative overflow-hidden">
+      <div className="relative mx-auto max-w-2xl text-center">
+        <p className="label-mono uppercase text-teal">Tu próximo paso</p>
+        <h2 className="mt-4 text-balance text-3xl font-extrabold text-foreground sm:text-4xl">Hoy puede empezar una habilidad que cambie tu camino</h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Explora el catálogo, crea tu cuenta y solicita tu cupo sin costo.</p>
+        <Button asChild size="cta" className="mt-7">
+          <Link to="/inscribirme">
+            Quiero inscribirme
+            <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </Section>
+  );
 }

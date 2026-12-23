@@ -1,0 +1,134 @@
+/**
+ * Estructura académica de NODOTECH.
+ *
+ * Carrera → etapas → módulos → unidades → clases.
+ * Curso → módulos → unidades → clases.
+ *
+ * Cada clase tiene tres momentos: preparación (presentación previa), clase principal (video)
+ * y práctica (actividad y evaluación). Los campos opcionales que todavía no tienen contenido
+ * se dejan vacíos: la interfaz muestra «En preparación» y nunca rellena con texto genérico.
+ */
+
+export type PublishStatus = "borrador" | "en revisión" | "publicado" | "archivado";
+
+/** Diagrama sencillo que el visor dibuja con la identidad del sitio. */
+export type SlideDiagram =
+  | { kind: "flujo"; steps: string[] }
+  | { kind: "comparacion"; columns: { title: string; items: string[] }[] }
+  | { kind: "tabla"; headers: string[]; rows: string[][] }
+  | { kind: "barras"; items: { label: string; value: number }[]; unit?: string };
+
+export type Slide = {
+  id: string;
+  title: string;
+  /** Párrafos o viñetas de la diapositiva. */
+  points?: string[];
+  /** Imagen ilustrativa opcional (URL pública). */
+  image?: string;
+  /** Fragmento de código opcional. */
+  code?: { language: string; source: string };
+  diagram?: SlideDiagram;
+  /** Pie de la diapositiva: aclaración, error frecuente o dato clave. */
+  note?: string;
+};
+
+export type Presentation = {
+  title: string;
+  objectives: string[];
+  slides: Slide[];
+  /** El propietario decide si el PDF se puede descargar. */
+  pdfUrl?: string;
+  pdfDownloadEnabled: boolean;
+};
+
+export type VideoProvider = "youtube" | "vimeo" | "otro";
+
+export type ClassVideo = {
+  url: string;
+  provider: VideoProvider;
+  title: string;
+  description?: string;
+  durationMinutes?: number;
+  posterUrl?: string;
+  status: PublishStatus;
+};
+
+export type Question =
+  | { id: string; kind: "opcion-multiple"; prompt: string; options: string[]; correctIndex: number; points: number; feedback?: string }
+  | { id: string; kind: "verdadero-falso"; prompt: string; correct: boolean; points: number; feedback?: string }
+  | { id: string; kind: "abierta"; prompt: string; points: number; rubric?: string };
+
+export type Evaluation = {
+  title: string;
+  questions: Question[];
+  attemptsAllowed: number;
+  /** Calificación mínima en la escala de NODOTECH (0,0 a 5,0). */
+  passingGrade: number;
+};
+
+export type Activity = {
+  title: string;
+  instructions: string;
+  kind: "ejercicio" | "entrega" | "proyecto";
+};
+
+export type Resource = { title: string; url: string; kind: "pdf" | "imagen" | "enlace" };
+
+/** Término clave de la clase con su definición. */
+export type Concept = { term: string; definition: string };
+
+export type CurriculumClass = {
+  id: string;
+  title: string;
+  /** Temas que el visitante ve en la ficha pública. */
+  topics: string[];
+  /**
+   * De dónde sale el material cuando varias carreras y cursos comparten la clase:
+   * «archivo#Título». Se resuelve al cargar y no se guarda en el temario editado.
+   */
+  contentRef?: string;
+  objectives?: string[];
+  description?: string;
+  /** Duración estimada en minutos. */
+  durationMinutes?: number;
+  concepts?: Concept[];
+  /** Contenido teórico de la clase. Admite «## subtítulo», viñetas con «- » y `código`. */
+  theory?: string;
+  status: PublishStatus;
+  presentation?: Presentation;
+  video?: ClassVideo;
+  example?: string;
+  /** Lenguaje del ejemplo. Sin lenguaje, el ejemplo se muestra como texto. */
+  exampleLanguage?: string;
+  activity?: Activity;
+  evaluation?: Evaluation;
+  resources?: Resource[];
+};
+
+export type CurriculumUnit = { id: string; title: string; classes: CurriculumClass[] };
+
+export type CurriculumModule = { id: string; title: string; units: CurriculumUnit[] };
+
+export type CurriculumStage = { id: string; title: string; modules: CurriculumModule[] };
+
+export type ProgramCurriculum = {
+  programSlug: string;
+  /** Duración propuesta por los propietarios. */
+  proposedDuration: string;
+  /** Los temarios son una propuesta inicial, editable desde el panel. */
+  status: PublishStatus;
+  stages: CurriculumStage[];
+  finalProject: { title: string; steps: string[] };
+};
+
+/** Cuenta clases de un temario de carrera. */
+export function countCurriculumClasses(curriculum: ProgramCurriculum) {
+  return curriculum.stages.reduce(
+    (total, stage) => total + stage.modules.reduce((m, mod) => m + mod.units.reduce((u, unit) => u + unit.classes.length, 0), 0),
+    0,
+  );
+}
+
+export function countCurriculumModules(curriculum: ProgramCurriculum) {
+  return curriculum.stages.reduce((total, stage) => total + stage.modules.length, 0);
+}

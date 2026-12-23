@@ -1,0 +1,107 @@
+import { getCourse, getProgram, type Course } from "@/data/catalog";
+import { cachedClassContent, withClassContent } from "@/data/classes";
+import { getProgramCurriculum } from "@/data/curricula";
+import type { ProgramCurriculum } from "@/data/curriculum-types";
+import type { ContentRow } from "@/lib/admin";
+
+/** Un curso expresado con la misma estructura que una carrera (una sola etapa). */
+export function courseCurriculum(course: Course): ProgramCurriculum {
+  return {
+    programSlug: course.slug,
+    proposedDuration: course.duration,
+    status: "en revisión",
+    finalProject: { title: "Proyecto", steps: course.project ? [course.project] : [] },
+    stages: [
+      {
+        id: `${course.slug}-e1`,
+        title: "Contenido",
+        modules: course.modules.map((mod) => ({
+          id: `${course.slug}-${mod.id}`,
+          title: mod.title,
+          units: [
+            {
+              id: `${course.slug}-${mod.id}-u1`,
+              title: mod.title,
+              classes: mod.lessons.map((lesson) => ({
+                topics: [lesson.title],
+                status: "borrador" as const,
+                durationMinutes: parseInt(lesson.duration, 10),
+                ...cachedClassContent(course.slug, lesson.title),
+                id: lesson.id,
+                title: lesson.title,
+              })),
+            },
+          ],
+        })),
+      },
+    ],
+  };
+}
+
+/** Temario base de un programa o curso, antes de los cambios hechos en el panel. */
+export function baseCurriculum(type: string, slug: string): ProgramCurriculum | undefined {
+  if (type === "program") {
+    const curriculum = getProgramCurriculum(slug);
+    return (
+      curriculum && {
+        ...curriculum,
+        stages: curriculum.stages.map((stage) => ({
+          ...stage,
+          modules: stage.modules.map((mod) => ({
+            ...mod,
+            units: mod.units.map((unit) => ({
+              ...unit,
+              classes: unit.classes.map(withClassContent),
+            })),
+          })),
+        })),
+      }
+    );
+  }
+  const course = getCourse(slug);
+  return course ? courseCurriculum(course) : undefined;
+}
+
+export function findOverride(rows: ContentRow[] | undefined, type: string, slug: string) {
+  return rows?.find((r) => r.item_type === type && r.item_slug === slug);
+}
+
+/** Datos visibles de un programa o curso con los cambios del panel aplicados. */
+export function resolveItem(type: string, slug: string, rows: ContentRow[] | undefined) {
+  const base = type === "program" ? getProgram(slug) : getCourse(slug);
+  const override = findOverride(rows, type, slug);
+  if (!base && !override) return undefined;
+  return {
+    title: override?.data.title ?? base?.title ?? slug,
+    summary: override?.data.summary ?? base?.summary ?? "",
+    duration: override?.data.duration ?? base?.duration ?? "A definir",
+    published: override?.published ?? base?.published ?? false,
+    curriculum: override?.data.curriculum ?? baseCurriculum(type, slug),
+    isNew: !base,
+  };
+}
+
+export type PanelItem = {
+  type: "program" | "course";
+  slug: string;
+  title: string;
+  summary: string;
+  duration: string;
+};
+
+/** Carreras y cursos creados desde el panel (no están en el catálogo base) y publicados. */
+export function panelOnlyItems(rows: ContentRow[] | undefined): PanelItem[] {
+  return (rows ?? [])
+    .filter(
+      (r) =>
+        r.published === true &&
+        !(r.item_type === "program" ? getProgram(r.item_slug) : getCourse(r.item_slug)),
+    )
+    .map((r) => ({
+      type: r.item_type,
+      slug: r.item_slug,
+      title: r.data.title ?? r.item_slug,
+      summary: r.data.summary ?? "",
+      duration: r.data.duration ?? "A definir",
+    }));
+}

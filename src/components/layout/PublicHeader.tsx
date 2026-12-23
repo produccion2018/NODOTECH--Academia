@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { SignOutButton } from "./SignOutButton";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { to: "/programas", label: "Programas" },
+  { to: "/programas", label: "Carreras" },
   { to: "/cursos", label: "Cursos" },
   { to: "/inteligencia-artificial", label: "IA" },
   { to: "/blog", label: "Blog" },
@@ -18,40 +19,97 @@ const links = [
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const { user } = useCurrentUser();
+  const { user: sessionUser } = useCurrentUser();
+  // La sesión solo se conoce en el navegador: hasta montar se muestra lo mismo que en el servidor.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const user = mounted ? sessionUser : null;
+
+  useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur-xl">
+    <header className="dark sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl">
       <div className="container-site flex h-20 items-center justify-between gap-5">
-        <Link to="/" aria-label="NODOTECH, ir al inicio" onClick={() => setOpen(false)}><Logo /></Link>
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Navegación principal">
-          {links.map((link) => (
-            <Link key={link.to} to={link.to} className={cn("text-sm font-semibold text-muted-foreground transition hover:text-teal", pathname.startsWith(link.to) && "text-teal")}>
-              {link.label}
-            </Link>
-          ))}
+        <Link to="/" aria-label="NODOTECH, ir al inicio">
+          <Logo />
+        </Link>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
+          {links.map((link) => {
+            const active = pathname.startsWith(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground",
+                  active && "text-foreground",
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="hidden items-center gap-3 sm:flex">
+        <div className="hidden items-center gap-2 sm:flex">
           {user ? (
-            <Button asChild className="bg-primary text-primary-foreground"><Link to="/aula">Mi aula<ArrowUpRight className="h-4 w-4" /></Link></Button>
+            <>
+              <SignOutButton />
+              <Button asChild className="min-h-11">
+                <Link to="/campus">
+                  Mi aula
+                  <ArrowUpRight />
+                </Link>
+              </Button>
+            </>
           ) : (
             <>
-              <Link to="/auth" className="text-sm font-bold text-primary hover:text-teal">Ingresar</Link>
-              <Button asChild className="bg-primary text-primary-foreground"><Link to="/inscribirme">Inscribirme<ArrowUpRight className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="ghost" className="min-h-11 text-foreground">
+                <Link to="/auth">Ingresar</Link>
+              </Button>
+              <Button asChild className="min-h-11">
+                <Link to="/inscribirme">
+                  Inscribirme
+                  <ArrowUpRight />
+                </Link>
+              </Button>
             </>
           )}
         </div>
-        <button className="rounded-lg border p-2 text-primary sm:hidden" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"}>
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-foreground lg:hidden"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="menu-movil"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+        >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {open && (
-        <div className="border-t bg-background px-5 py-5 sm:hidden">
-          <nav className="container-site flex flex-col gap-1 px-0" aria-label="Navegación móvil">
-            {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm font-semibold text-primary hover:bg-mist">{link.label}</Link>)}
-            <div className="mt-3 border-t pt-4">
-              <Button asChild className="w-full bg-primary text-primary-foreground"><Link to={user ? "/aula" : "/inscribirme"} onClick={() => setOpen(false)}>{user ? "Mi aula" : "Inscribirme"}</Link></Button>
-              {!user && <Button asChild variant="ghost" className="mt-2 w-full"><Link to="/auth" onClick={() => setOpen(false)}>Ya tengo una cuenta</Link></Button>}
+        <div id="menu-movil" className="border-t border-border bg-background lg:hidden">
+          <nav className="container-site flex flex-col gap-1 py-4" aria-label="Navegación móvil">
+            {links.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="flex min-h-12 items-center rounded-lg px-3 text-base font-semibold text-foreground hover:bg-muted"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="mt-3 grid gap-2 border-t border-border pt-4 sm:hidden">
+              <Button asChild className="min-h-12 w-full">
+                <Link to={user ? "/campus" : "/inscribirme"}>{user ? "Mi aula" : "Inscribirme"}</Link>
+              </Button>
+              {user ? (
+                <SignOutButton className="min-h-12 w-full border border-border" label="Cerrar sesión" />
+              ) : (
+                <Button asChild variant="outline" className="min-h-12 w-full">
+                  <Link to="/auth">Ya tengo una cuenta</Link>
+                </Button>
+              )}
             </div>
           </nav>
         </div>

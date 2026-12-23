@@ -49,6 +49,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --shadow-soft: 0 24px 70px -36px oklch(0.35 0.07 248 / 0.28);
   --shadow-lift: 0 18px 40px -22px oklch(0.35 0.07 248 / 0.35);
   --animate-enter: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -90,6 +91,36 @@
   --sidebar-accent-foreground: oklch(0.34 0.085 250);
   --sidebar-border: oklch(0.9 0.018 240);
   --sidebar-ring: oklch(0.58 0.12 185);
+}
+
+/*
+ * Tema oscuro del sistema visual. Se activa con la clase `dark` en una sección o en <html>.
+ * Mantiene la paleta de marca: navy como fondo, teal para acciones y dorado como acento puntual.
+ * `--navy`, `--teal` y `--gold` no cambian, así el logotipo se ve igual en ambos temas.
+ */
+.dark {
+  --background: oklch(0.17 0.03 255);
+  --foreground: oklch(0.96 0.008 240);
+  --card: oklch(0.21 0.035 255);
+  --card-foreground: oklch(0.96 0.008 240);
+  --popover: oklch(0.21 0.035 255);
+  --popover-foreground: oklch(0.96 0.008 240);
+  --primary: oklch(0.74 0.12 185);
+  --primary-foreground: oklch(0.17 0.03 255);
+  --secondary: oklch(0.25 0.035 255);
+  --secondary-foreground: oklch(0.96 0.008 240);
+  --muted: oklch(0.24 0.032 255);
+  --muted-foreground: oklch(0.76 0.025 245);
+  --accent: oklch(0.74 0.12 185);
+  --accent-foreground: oklch(0.17 0.03 255);
+  --border: oklch(0.31 0.035 255);
+  --input: oklch(0.33 0.035 255);
+  --ring: oklch(0.74 0.12 185);
+  --mist: oklch(0.21 0.035 255);
+  --shadow-soft: 0 24px 70px -36px oklch(0 0 0 / 0.6);
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @layer base {
@@ -148,6 +179,23 @@
   background-size: 28px 28px;
 }
 
+/* Rótulo técnico en monoespaciada: categorías, etiquetas de tecnología, códigos. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Fondo de cuadrícula sutil para secciones oscuras. */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
@@ -164,4 +212,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Barra lateral oscura de los portales (campus). No afecta al sitio público. */
+@utility portal-sidebar-dark {
+  --sidebar: oklch(0.2 0.025 250);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.29 0.035 250);
+  --sidebar-accent-foreground: oklch(0.99 0.003 230);
+  --sidebar-border: oklch(0.3 0.03 250);
+  --primary: oklch(0.97 0.006 235);
+  --foreground: oklch(0.92 0.01 240);
+  --muted-foreground: oklch(0.72 0.025 245);
 }
