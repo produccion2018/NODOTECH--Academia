@@ -36,13 +36,18 @@ describe("Temarios de carrera", () => {
 
   it("los identificadores de clase no se repiten", () => {
     for (const c of programCurricula) {
-      const ids = c.stages.flatMap((s) => s.modules.flatMap((m) => m.units.flatMap((u) => u.classes.map((k) => k.id))));
+      const ids = c.stages.flatMap((s) =>
+        s.modules.flatMap((m) => m.units.flatMap((u) => u.classes.map((k) => k.id))),
+      );
       expect(new Set(ids).size).toBe(ids.length);
     }
   });
 
   it("un módulo sin clases dice que está en preparación, no inventa contenido", () => {
-    render(<CurriculumOutline curriculum={getProgramCurriculum("diseno-ux-ui")!} />);
+    const base = getProgramCurriculum("diseno-ux-ui")!;
+    const vacio = structuredClone(base);
+    for (const stage of vacio.stages) for (const mod of stage.modules) mod.units = [];
+    render(<CurriculumOutline curriculum={vacio} />);
     expect(screen.getAllByText(/está definiendo las unidades y clases/).length).toBeGreaterThan(0);
   });
 });

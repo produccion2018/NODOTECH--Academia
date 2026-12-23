@@ -897,23 +897,97 @@ const uxui = buildCurriculum({
   proposedDuration: "9 meses",
   stageCount: 2,
   modules: [
-    "Fundamentos de diseño",
-    "Experiencia de usuario",
-    "Interfaz de usuario",
-    "Investigación",
-    "Personas",
-    "User journeys",
-    "Arquitectura de información",
-    "Wireframes",
-    "Prototipos",
-    "Diseño responsive",
-    "Tipografía",
-    "Color",
-    "Accesibilidad",
-    "Sistemas de diseño",
-    "Figma",
-    "Pruebas de usabilidad",
-  ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de diseño",
+      topics: [
+        ["Jerarquía, alineación y contraste", "carrera-ux#Jerarquía, alineación y contraste"],
+      ],
+    },
+    {
+      title: "Experiencia de usuario",
+      topics: [["Qué es UX y qué es UI", "introduccion-ux-ui#Qué es UX y qué es UI"]],
+    },
+    {
+      title: "Interfaz de usuario",
+      topics: [
+        ["Tipografía, color y espaciado", "introduccion-ux-ui#Tipografía, color y espaciado"],
+        [
+          "Componentes y estados de una interfaz",
+          "carrera-ux#Componentes y estados de una interfaz",
+        ],
+      ],
+    },
+    {
+      title: "Investigación",
+      topics: [
+        ["Entrevistas y observación", "introduccion-ux-ui#Entrevistas y observación"],
+        ["Problema y objetivo del diseño", "introduccion-ux-ui#Problema y objetivo del diseño"],
+      ],
+    },
+    {
+      title: "Personas",
+      topics: [["Personas basadas en evidencia", "carrera-ux#Personas basadas en evidencia"]],
+    },
+    {
+      title: "User journeys",
+      topics: [["Mapa del recorrido del usuario", "carrera-ux#Mapa del recorrido del usuario"]],
+    },
+    {
+      title: "Arquitectura de información",
+      topics: [
+        [
+          "Flujos y arquitectura de información",
+          "introduccion-ux-ui#Flujos y arquitectura de información",
+        ],
+      ],
+    },
+    {
+      title: "Wireframes",
+      topics: [
+        ["Wireframes en papel y en Figma", "introduccion-ux-ui#Wireframes en papel y en Figma"],
+      ],
+    },
+    {
+      title: "Prototipos",
+      topics: [["Prototipo navegable", "introduccion-ux-ui#Prototipo navegable"]],
+    },
+    {
+      title: "Diseño responsive",
+      topics: [["Diseñar para varias pantallas", "carrera-ux#Diseñar para varias pantallas"]],
+    },
+    {
+      title: "Tipografía",
+      topics: [["Tipografía para pantallas", "carrera-ux#Tipografía para pantallas"]],
+    },
+    { title: "Color", topics: [["Color en interfaces", "carrera-ux#Color en interfaces"]] },
+    {
+      title: "Accesibilidad",
+      topics: [["Accesibilidad básica", "introduccion-ux-ui#Accesibilidad básica"]],
+    },
+    {
+      title: "Sistemas de diseño",
+      topics: [["Sistemas de diseño", "carrera-ux#Sistemas de diseño"]],
+    },
+    {
+      title: "Figma",
+      topics: [
+        [
+          "Figma: auto layout, componentes y entrega",
+          "carrera-ux#Figma: auto layout, componentes y entrega",
+        ],
+      ],
+    },
+    {
+      title: "Pruebas de usabilidad",
+      topics: [
+        [
+          "Prueba de usabilidad con cinco personas",
+          "introduccion-ux-ui#Prueba de usabilidad con cinco personas",
+        ],
+        ["Contar tu caso de diseño", "carrera-ux#Contar tu caso de diseño"],
+      ],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 

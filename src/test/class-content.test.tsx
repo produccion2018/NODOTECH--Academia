@@ -55,7 +55,13 @@ describe.each(coursesWithContent)("Material de %s", (slug) => {
   });
 });
 
-const programsWithContent = programs.filter((p) => p.published && programHasContent(p.slug));
+const programsWithContent = programs.filter((p) => p.published);
+
+it("todas las carreras publicadas tienen material de clases", () => {
+  expect(programsWithContent.filter((p) => !programHasContent(p.slug)).map((p) => p.slug)).toEqual(
+    [],
+  );
+});
 
 describe.each(programsWithContent.map((p) => p.slug))("Material de la carrera %s", (slug) => {
   it("cada clase tiene su propio material completo", async () => {

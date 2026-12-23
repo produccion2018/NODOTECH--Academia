@@ -39,6 +39,7 @@ const libraryLoaders: Record<string, () => Promise<{ default: CourseContent }>> 
   "carrera-redes-sociales": () => import("./carrera-redes-sociales"),
   "carrera-datos": () => import("./carrera-datos"),
   "carrera-ciberseguridad": () => import("./carrera-ciberseguridad"),
+  "carrera-ux": () => import("./carrera-ux"),
 };
 
 const cache = new Map<string, CourseContent>();
