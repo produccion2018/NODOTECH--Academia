@@ -14,4 +14,5 @@ for m in ../migraciones/*.sql; do
   psql -q -d nodotech_neon -v ON_ERROR_STOP=1 -f "$m"   # idempotente
 done
 psql -q -At -d nodotech_neon -f pruebas-002.sql 2>&1 | grep -E "OK|FALLA|ERROR"
+psql -q -At -d nodotech_neon -f pruebas-004.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 ./concurrencia.sh
