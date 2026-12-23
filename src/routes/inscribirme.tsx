@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { db as supabase } from "@/integrations/db/client";
+import { db as supabase, rpcWithRetry } from "@/integrations/db/client";
 import { uploadFile } from "@/lib/files";
 import { processEmailOutbox } from "@/lib/email.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -167,7 +167,7 @@ function EnrollPage() {
 
       // Una sola vía: la base normaliza el documento, verifica que nunca se haya usado (en ningún estado)
       // y guarda la solicitud y la huella del documento en la misma transacción.
-      const { data, error: enrollError } = await supabase.rpc("submit_enrollment", {
+      const { data, error: enrollError } = await rpcWithRetry("submit_enrollment", {
         _item_type: item.type,
         _item_slug: item.slug,
         _item_title: item.title,
