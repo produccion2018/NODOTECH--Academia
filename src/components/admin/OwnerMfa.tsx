@@ -173,7 +173,8 @@ function NeonOwnerMfa({ children }: { children: ReactNode }) {
       return;
     }
     setCode("");
-    await queryClient.invalidateQueries();
+    // Las consultas del panel que fallaron antes del código (403) se reinician para que carguen ya.
+    await queryClient.resetQueries();
   }
 
   if (status.isLoading)

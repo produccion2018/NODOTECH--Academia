@@ -46,6 +46,12 @@ async function newPage(browser) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  // Registro de las respuestas del doble factor, para diagnosticar sin exponer la clave.
+  page.on("response", async (r) => {
+    if (!/rpc\/owner_mfa/.test(r.url())) return;
+    const body = await r.text().catch(() => "");
+    console.log(`  · ${r.url().replace(/.*rpc\//, "")} ${r.status()} ${body.replace(/"secret":"[A-Z2-7]+"/, '"secret":"…"').replace(/otpauth[^"]*/, "…").slice(0, 120)}`);
+  });
   // El enlace de acceso de Vercel deja una cookie que permite abrir la vista previa protegida.
   await page.goto(`${BASE}/?_vercel_share=${SHARE}`, { waitUntil: "domcontentloaded" });
   return { context, page, errors };
