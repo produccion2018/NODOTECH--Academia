@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Circle, Lock } from "lucide-react";
 import { CampusShell } from "@/components/academic/CampusShell";
+import { FinalStage } from "@/components/academic/FinalStage";
 import { EmptyState, Stat } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -135,6 +136,7 @@ function CampusItem() {
               </section>
             ))}
           </div>
+          <FinalStage itemSlug={slug} completed={completed} total={total} />
         </>
       )}
     </CampusShell>

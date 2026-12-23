@@ -16,8 +16,10 @@ function toBase64(file: File): Promise<string> {
  * Sube un archivo. En Neon va a la base con la función upload_file (la base decide quién puede);
  * devuelve "neon:<id>". En Supabase usa el bucket de Storage como antes y devuelve la ruta.
  */
+export type Bucket = "residence-documents" | "academic-resources" | "final-projects" | "signatures";
+
 export async function uploadFile(
-  bucket: "residence-documents" | "academic-resources",
+  bucket: Bucket,
   path: string,
   file: File,
 ): Promise<string> {
@@ -46,7 +48,7 @@ export function publicFileUrl(bucket: "academic-resources", stored: string): str
 
 /** Abre un archivo guardado (soporte de residencia o material), respetando los permisos de la base. */
 export async function openStoredFile(
-  bucket: "residence-documents" | "academic-resources",
+  bucket: Bucket,
   stored: string,
 ) {
   if (!stored.startsWith("neon:")) {

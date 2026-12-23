@@ -14,6 +14,11 @@ const nav = [
   { to: "/admin/academico", label: "Gestión académica" },
   { to: "/admin/inscripciones", label: "Inscripciones" },
   { to: "/admin/estudiantes", label: "Estudiantes y progreso" },
+  { to: "/admin/repasos", label: "Repasos" },
+  { to: "/admin/trabajos", label: "Trabajos finales" },
+  { to: "/admin/certificados", label: "Certificados" },
+  { to: "/admin/correos", label: "Correos" },
+  { to: "/admin/configuracion", label: "Configuración" },
 ] as const;
 
 /** Panel de propietarios. La ruta solo se muestra a quien tiene rol admin; la base valida cada escritura con RLS. */

@@ -25,8 +25,13 @@ import { Route as RevisarMaterialRouteImport } from './routes/revisar-material'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCertificadosRouteImport } from './routes/admin.certificados'
+import { Route as AdminConfiguracionRouteImport } from './routes/admin.configuracion'
+import { Route as AdminCorreosRouteImport } from './routes/admin.correos'
 import { Route as AdminEstudiantesRouteImport } from './routes/admin.estudiantes'
 import { Route as AdminInscripcionesRouteImport } from './routes/admin.inscripciones'
+import { Route as AdminRepasosRouteImport } from './routes/admin.repasos'
+import { Route as AdminTrabajosRouteImport } from './routes/admin.trabajos'
 import { Route as ArchivoIdRouteImport } from './routes/archivo.$id'
 import { Route as AulaIndexRouteImport } from './routes/aula.index'
 import { Route as AulaAgendaRouteImport } from './routes/aula.agenda'
@@ -156,6 +161,21 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCertificadosRoute = AdminCertificadosRouteImport.update({
+  id: '/admin/certificados',
+  path: '/admin/certificados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConfiguracionRoute = AdminConfiguracionRouteImport.update({
+  id: '/admin/configuracion',
+  path: '/admin/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCorreosRoute = AdminCorreosRouteImport.update({
+  id: '/admin/correos',
+  path: '/admin/correos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminEstudiantesRoute = AdminEstudiantesRouteImport.update({
   id: '/admin/estudiantes',
   path: '/admin/estudiantes',
@@ -164,6 +184,16 @@ const AdminEstudiantesRoute = AdminEstudiantesRouteImport.update({
 const AdminInscripcionesRoute = AdminInscripcionesRouteImport.update({
   id: '/admin/inscripciones',
   path: '/admin/inscripciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRepasosRoute = AdminRepasosRouteImport.update({
+  id: '/admin/repasos',
+  path: '/admin/repasos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTrabajosRoute = AdminTrabajosRouteImport.update({
+  id: '/admin/trabajos',
+  path: '/admin/trabajos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArchivoIdRoute = ArchivoIdRouteImport.update({
@@ -436,8 +466,13 @@ export interface FileRoutesByFullPath {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/certificados': typeof AdminCertificadosRoute
+  '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/correos': typeof AdminCorreosRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/repasos': typeof AdminRepasosRoute
+  '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -501,8 +536,13 @@ export interface FileRoutesByTo {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/certificados': typeof AdminCertificadosRoute
+  '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/correos': typeof AdminCorreosRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/repasos': typeof AdminRepasosRoute
+  '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -570,8 +610,13 @@ export interface FileRoutesById {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/certificados': typeof AdminCertificadosRoute
+  '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/correos': typeof AdminCorreosRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/repasos': typeof AdminRepasosRoute
+  '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
   '/aula/agenda': typeof AulaAgendaRoute
   '/aula/avisos': typeof AulaAvisosRoute
@@ -640,8 +685,13 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/certificados'
+    | '/admin/configuracion'
+    | '/admin/correos'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/repasos'
+    | '/admin/trabajos'
     | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -705,8 +755,13 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/certificados'
+    | '/admin/configuracion'
+    | '/admin/correos'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/repasos'
+    | '/admin/trabajos'
     | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -773,8 +828,13 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/certificados'
+    | '/admin/configuracion'
+    | '/admin/correos'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/repasos'
+    | '/admin/trabajos'
     | '/archivo/$id'
     | '/aula/agenda'
     | '/aula/avisos'
@@ -842,8 +902,13 @@ export interface RootRouteChildren {
   RevisarMaterialRoute: typeof RevisarMaterialRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
+  AdminCertificadosRoute: typeof AdminCertificadosRoute
+  AdminConfiguracionRoute: typeof AdminConfiguracionRoute
+  AdminCorreosRoute: typeof AdminCorreosRoute
   AdminEstudiantesRoute: typeof AdminEstudiantesRoute
   AdminInscripcionesRoute: typeof AdminInscripcionesRoute
+  AdminRepasosRoute: typeof AdminRepasosRoute
+  AdminTrabajosRoute: typeof AdminTrabajosRoute
   ArchivoIdRoute: typeof ArchivoIdRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
@@ -973,6 +1038,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/certificados': {
+      id: '/admin/certificados'
+      path: '/admin/certificados'
+      fullPath: '/admin/certificados'
+      preLoaderRoute: typeof AdminCertificadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/configuracion': {
+      id: '/admin/configuracion'
+      path: '/admin/configuracion'
+      fullPath: '/admin/configuracion'
+      preLoaderRoute: typeof AdminConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/correos': {
+      id: '/admin/correos'
+      path: '/admin/correos'
+      fullPath: '/admin/correos'
+      preLoaderRoute: typeof AdminCorreosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/estudiantes': {
       id: '/admin/estudiantes'
       path: '/admin/estudiantes'
@@ -985,6 +1071,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/inscripciones'
       fullPath: '/admin/inscripciones'
       preLoaderRoute: typeof AdminInscripcionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/repasos': {
+      id: '/admin/repasos'
+      path: '/admin/repasos'
+      fullPath: '/admin/repasos'
+      preLoaderRoute: typeof AdminRepasosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/trabajos': {
+      id: '/admin/trabajos'
+      path: '/admin/trabajos'
+      fullPath: '/admin/trabajos'
+      preLoaderRoute: typeof AdminTrabajosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/archivo/$id': {
@@ -1441,8 +1541,13 @@ const rootRouteChildren: RootRouteChildren = {
   RevisarMaterialRoute: RevisarMaterialRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,
+  AdminCertificadosRoute: AdminCertificadosRoute,
+  AdminConfiguracionRoute: AdminConfiguracionRoute,
+  AdminCorreosRoute: AdminCorreosRoute,
   AdminEstudiantesRoute: AdminEstudiantesRoute,
   AdminInscripcionesRoute: AdminInscripcionesRoute,
+  AdminRepasosRoute: AdminRepasosRoute,
+  AdminTrabajosRoute: AdminTrabajosRoute,
   ArchivoIdRoute: ArchivoIdRoute,
   BlogSlugRoute: BlogSlugRoute,
   CursosSlugRoute: CursosSlugRoute,

@@ -12,7 +12,8 @@ import { createServerFn } from "@tanstack/react-start";
  */
 export const processEmailOutbox = createServerFn({ method: "POST" }).handler(async () => {
   const databaseUrl = process.env["DATABASE_URL"];
-  if (!databaseUrl) return { processed: 0, configured: false, reason: "Falta DATABASE_URL en el servidor" };
+  if (!databaseUrl)
+    return { processed: 0, configured: false, reason: "Falta DATABASE_URL en el servidor" };
   const apiKey = process.env["RESEND_API_KEY"];
   const from = process.env["RESEND_FROM"];
   const { neon } = await import("@neondatabase/serverless");
@@ -36,12 +37,17 @@ export const processEmailOutbox = createServerFn({ method: "POST" }).handler(asy
 
   let admins: string[] = [];
   if (rows.some((r) => r.to_admins)) {
-    const setting = (await sql`select value from public.institution_settings where key = 'correos_admin'`) as {
-      value: unknown;
-    }[];
-    const fromDb = Array.isArray(setting[0]?.value) ? (setting[0]!.value as unknown[]).map(String) : [];
+    const setting =
+      (await sql`select value from public.institution_settings where key = 'correos_admin'`) as {
+        value: unknown;
+      }[];
+    const fromDb = Array.isArray(setting[0]?.value)
+      ? (setting[0]!.value as unknown[]).map(String)
+      : [];
     const fromEnv = (process.env["NODOTECH_ADMIN_EMAILS"] ?? "").split(",");
-    admins = [...fromDb, ...fromEnv].map((e) => e.trim()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+    admins = [...fromDb, ...fromEnv]
+      .map((e) => e.trim())
+      .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
   }
 
   let sent = 0;
@@ -61,7 +67,12 @@ export const processEmailOutbox = createServerFn({ method: "POST" }).handler(asy
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to, subject: row.subject, text: `${row.body}\n\nNODOTECH Academia` }),
+        body: JSON.stringify({
+          from,
+          to,
+          subject: row.subject,
+          text: `${row.body}\n\nNODOTECH Academia`,
+        }),
       });
       const result = (await response.json().catch(() => ({}))) as { id?: string; message?: string };
       if (!response.ok) throw new Error(result.message ?? `Resend respondió ${response.status}`);

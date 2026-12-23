@@ -54,7 +54,12 @@ type Row = {
   data_consent_at: string | null;
 };
 
-type AuditRow = { id: string; action: string; detail: Record<string, unknown> | null; created_at: string };
+type AuditRow = {
+  id: string;
+  action: string;
+  detail: Record<string, unknown> | null;
+  created_at: string;
+};
 
 type Filter = "pendiente" | "en revisión" | "aprobado" | "rechazado" | "todas";
 
@@ -113,7 +118,11 @@ function EnrollmentsAdmin() {
     await queryClient.invalidateQueries({ queryKey: ["enrollment-history"] });
   }
 
-  async function decide(row: Row, status: "approved" | "rejected" | "documentation" | "pending", reason = "") {
+  async function decide(
+    row: Row,
+    status: "approved" | "rejected" | "documentation" | "pending",
+    reason = "",
+  ) {
     setMessage("");
     const { error } = await supabase.rpc("owner_decide_enrollment", {
       _id: row.id,
@@ -147,29 +156,59 @@ function EnrollmentsAdmin() {
   const rows = (enrollments.data ?? []).filter((r) => {
     if (filter !== "todas" && badge(r.status) !== filter) return false;
     if (!term) return true;
-    return [r.reference_code, r.full_name, r.email, r.phone, r.item_title, r.neighborhood, r.document_last4]
+    return [
+      r.reference_code,
+      r.full_name,
+      r.email,
+      r.phone,
+      r.item_title,
+      r.neighborhood,
+      r.document_last4,
+    ]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(term));
   });
   const classesDone = (r: Row) =>
-    (progress.data ?? []).filter((p) => p.user_id === r.user_id && p.course_slug === r.item_slug).length;
+    (progress.data ?? []).filter((p) => p.user_id === r.user_id && p.course_slug === r.item_slug)
+      .length;
 
   // Exportación con los mismos datos que ve el panel (documento enmascarado). No sale el número completo.
   function exportCsv() {
     const header = [
-      "Código", "Fecha", "Nombre", "Documento", "Correo", "Teléfono", "Ciudad", "Barrio",
-      "Programa", "Tipo", "Estado", "Motivo de la decisión",
+      "Código",
+      "Fecha",
+      "Nombre",
+      "Documento",
+      "Correo",
+      "Teléfono",
+      "Ciudad",
+      "Barrio",
+      "Programa",
+      "Tipo",
+      "Estado",
+      "Motivo de la decisión",
     ];
     const lines = rows.map((r) =>
       [
-        r.reference_code, new Date(r.created_at).toISOString(), r.full_name, documentLabel(r), r.email, r.phone,
-        r.city, r.neighborhood, r.item_title, r.item_type === "program" ? "carrera" : "curso",
-        statusLabel[r.status] ?? r.status, r.decision_reason,
+        r.reference_code,
+        new Date(r.created_at).toISOString(),
+        r.full_name,
+        documentLabel(r),
+        r.email,
+        r.phone,
+        r.city,
+        r.neighborhood,
+        r.item_title,
+        r.item_type === "program" ? "carrera" : "curso",
+        statusLabel[r.status] ?? r.status,
+        r.decision_reason,
       ]
         .map(csvCell)
         .join(";"),
     );
-    const blob = new Blob([`\uFEFF${[header.join(";"), ...lines].join("\n")}`], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([`\uFEFF${[header.join(";"), ...lines].join("\n")}`], {
+      type: "text/csv;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -185,10 +224,22 @@ function EnrollmentsAdmin() {
       primary: true,
       cell: (r) => `${r.item_title} (${r.item_type === "program" ? "carrera" : "curso"})`,
     },
-    { key: "persona", header: "Persona", cell: (r) => r.full_name ?? "Solicitud anterior sin nombre" },
+    {
+      key: "persona",
+      header: "Persona",
+      cell: (r) => r.full_name ?? "Solicitud anterior sin nombre",
+    },
     { key: "codigo", header: "Código", cell: (r) => r.reference_code ?? "" },
-    { key: "fecha", header: "Solicitud", cell: (r) => new Date(r.created_at).toLocaleDateString("es-CO") },
-    { key: "avance", header: "Clases completadas", cell: (r) => (progress.data ? classesDone(r) : "…") },
+    {
+      key: "fecha",
+      header: "Solicitud",
+      cell: (r) => new Date(r.created_at).toLocaleDateString("es-CO"),
+    },
+    {
+      key: "avance",
+      header: "Clases completadas",
+      cell: (r) => (progress.data ? classesDone(r) : "…"),
+    },
     { key: "estado", header: "Estado", cell: (r) => <StatusBadge status={badge(r.status)} /> },
     {
       key: "acciones",
@@ -260,7 +311,12 @@ function EnrollmentsAdmin() {
               className="min-h-11 sm:w-72"
             />
           </div>
-          <Button variant="outline" className="min-h-11" onClick={exportCsv} disabled={!rows.length}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            onClick={exportCsv}
+            disabled={!rows.length}
+          >
             Exportar CSV
           </Button>
         </div>
@@ -278,7 +334,12 @@ function EnrollmentsAdmin() {
         <p className="mt-6 text-sm text-muted-foreground">Cargando…</p>
       ) : (
         <div className="mt-6">
-          <ResponsiveTable caption="Solicitudes de inscripción" rows={rows} columns={columns} rowKey={(r) => r.id} />
+          <ResponsiveTable
+            caption="Solicitudes de inscripción"
+            rows={rows}
+            columns={columns}
+            rowKey={(r) => r.id}
+          />
         </div>
       )}
       {open && (
@@ -314,7 +375,11 @@ function EnrollmentDetail({
   onSaved,
 }: {
   row: Row;
-  onDecide: (row: Row, status: "approved" | "rejected" | "documentation" | "pending", reason?: string) => Promise<void>;
+  onDecide: (
+    row: Row,
+    status: "approved" | "rejected" | "documentation" | "pending",
+    reason?: string,
+  ) => Promise<void>;
   onOpenDocument: (path: string) => Promise<void>;
   onSaved: (message: string) => Promise<void>;
 }) {
@@ -357,7 +422,9 @@ function EnrollmentDetail({
     if (e) return setError(describeDbError(e));
     setValue("");
     setWhy("");
-    await onSaved("Corrección guardada y registrada en el historial. No habilita otra inscripción.");
+    await onSaved(
+      "Corrección guardada y registrada en el historial. No habilita otra inscripción.",
+    );
   }
 
   const facts: [string, string][] = [
@@ -372,48 +439,86 @@ function EnrollmentDetail({
     ["Nacimiento", row.birth_date ?? ""],
     ["Nivel y turno", `${row.knowledge_level} · ${row.availability}`],
     ["Motivación", row.motivation ?? ""],
-    ["Autorización de datos", row.data_consent_at ? new Date(row.data_consent_at).toLocaleString("es-CO") : "Sin registro"],
+    [
+      "Autorización de datos",
+      row.data_consent_at ? new Date(row.data_consent_at).toLocaleString("es-CO") : "Sin registro",
+    ],
     ["Cuenta", row.user_id ? "Activa" : "Cuenta eliminada (la solicitud se conserva)"],
   ];
 
   return (
-    <section aria-label="Ficha de la solicitud" className="mt-8 rounded-2xl border bg-card p-5 sm:p-6">
+    <section
+      aria-label="Ficha de la solicitud"
+      className="mt-8 rounded-2xl border bg-card p-5 sm:p-6"
+    >
       <h2 className="text-lg font-bold text-foreground">
         {row.full_name ?? "Solicitud"} · {row.item_title}
       </h2>
       <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         {facts.map(([k, v]) => (
           <div key={k} className="min-w-0">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{k}</dt>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {k}
+            </dt>
             <dd className="break-words text-foreground">{v || "—"}</dd>
           </div>
         ))}
       </dl>
       {row.residence_document_path && (
-        <Button variant="outline" className="mt-4 min-h-11" onClick={() => onOpenDocument(row.residence_document_path!)}>
+        <Button
+          variant="outline"
+          className="mt-4 min-h-11"
+          onClick={() => onOpenDocument(row.residence_document_path!)}
+        >
           Ver soporte de residencia
         </Button>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="motivo-decision">Motivo o detalle para la persona (se envía en el correo)</Label>
-          <Textarea id="motivo-decision" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
+          <Label htmlFor="motivo-decision">
+            Motivo o detalle para la persona (se envía en el correo)
+          </Label>
+          <Textarea
+            id="motivo-decision"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+          />
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" className="min-h-11" onClick={() => onDecide(row, "approved", reason)}>
+            <Button
+              size="sm"
+              className="min-h-11"
+              onClick={() => onDecide(row, "approved", reason)}
+            >
               Aprobar
             </Button>
-            <Button size="sm" variant="outline" className="min-h-11" onClick={() => onDecide(row, "documentation", reason)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onDecide(row, "documentation", reason)}
+            >
               Pedir documentación
             </Button>
-            <Button size="sm" variant="outline" className="min-h-11" onClick={() => onDecide(row, "rejected", reason)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onDecide(row, "rejected", reason)}
+            >
               Rechazar con motivo
             </Button>
           </div>
         </div>
         <div className="space-y-2">
           <Label htmlFor="nota-interna">Observaciones internas (no las ve la persona)</Label>
-          <Textarea id="nota-interna" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+          <Textarea
+            id="nota-interna"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+          />
           <Button size="sm" variant="outline" className="min-h-11" onClick={saveNote}>
             Guardar observación
           </Button>
@@ -423,8 +528,8 @@ function EnrollmentDetail({
       <div className="mt-6 space-y-2 border-t pt-6">
         <h3 className="font-semibold text-foreground">Corregir un error en los datos</h3>
         <p className="text-sm text-muted-foreground">
-          Solo para errores materiales. Queda en el historial con el motivo. Si se corrige el documento,
-          el número anterior sigue registrado: no se libera ni habilita otra inscripción.
+          Solo para errores materiales. Queda en el historial con el motivo. Si se corrige el
+          documento, el número anterior sigue registrado: no se libera ni habilita otra inscripción.
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1">
@@ -444,14 +549,31 @@ function EnrollmentDetail({
           </div>
           <div className="space-y-1">
             <Label htmlFor="valor-correccion">Valor correcto</Label>
-            <Input id="valor-correccion" value={value} onChange={(e) => setValue(e.target.value)} className="min-h-11" autoComplete="off" />
+            <Input
+              id="valor-correccion"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="min-h-11"
+              autoComplete="off"
+            />
           </div>
           <div className="space-y-1">
             <Label htmlFor="motivo-correccion">Motivo</Label>
-            <Input id="motivo-correccion" value={why} onChange={(e) => setWhy(e.target.value)} className="min-h-11" />
+            <Input
+              id="motivo-correccion"
+              value={why}
+              onChange={(e) => setWhy(e.target.value)}
+              className="min-h-11"
+            />
           </div>
         </div>
-        <Button size="sm" variant="outline" className="min-h-11" onClick={correct} disabled={!value.trim() || why.trim().length < 5}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="min-h-11"
+          onClick={correct}
+          disabled={!value.trim() || why.trim().length < 5}
+        >
           Guardar corrección
         </Button>
       </div>
@@ -467,9 +589,12 @@ function EnrollmentDetail({
           <li>{new Date(row.created_at).toLocaleString("es-CO")} · Solicitud recibida</li>
           {(history.data ?? []).map((h) => (
             <li key={h.id}>
-              {new Date(h.created_at).toLocaleString("es-CO")} · {h.action.replace("enrollment.", "")}
+              {new Date(h.created_at).toLocaleString("es-CO")} ·{" "}
+              {h.action.replace("enrollment.", "")}
               {h.detail && typeof h.detail["motivo"] === "string" ? ` · ${h.detail["motivo"]}` : ""}
-              {h.detail && typeof h.detail["reason"] === "string" && h.detail["reason"] ? ` · ${h.detail["reason"]}` : ""}
+              {h.detail && typeof h.detail["reason"] === "string" && h.detail["reason"]
+                ? ` · ${h.detail["reason"]}`
+                : ""}
             </li>
           ))}
         </ol>
