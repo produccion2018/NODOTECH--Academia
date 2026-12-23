@@ -201,6 +201,11 @@ const guides: CourseGuides = {
     realCase:
       "Compras un marco de cincuenta centímetros y no cabe en el hueco de cincuenta, porque la medida era de la foto y no del marco. CSS hace exactamente lo mismo por defecto.",
     closing: "Contenido, relleno, borde y margen. Antes de mover algo, mira la caja.",
+    summary: [
+      "Toda caja suma contenido, relleno, borde y margen.",
+      "El relleno separa por dentro; el margen separa de los vecinos.",
+      "Con box-sizing: border-box, el ancho que escribes es el que ves.",
+    ],
     mistakes: [
       ["Usar margen para agrandar un botón", "El margen no se puede tocar; usa padding"],
       ["Fijar height en cajas con texto", "Usa min-height"],

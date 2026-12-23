@@ -338,11 +338,14 @@ Qué hacer: no abrir. Entrar a la app del banco y revisar allí.`,
     ],
     activity: {
       title: "Analiza sin hacer clic",
-      instructions: `Reúne tres mensajes sospechosos que tengas en correo, SMS o WhatsApp. Si no tienes, escribe ejemplos inventados con dominios terminados en \`.example\`.
+      instructions: `Analiza mensajes sospechosos sin abrir ningún enlace.
 
-Sin abrir ningún enlace, haz una tabla con remitente, pedido, señales, dominio real y forma segura de verificar. Tapa los datos personales en las capturas.
+- Reúne tres que tengas en correo, SMS o WhatsApp. Si no tienes, escribe ejemplos inventados con dominios terminados en \`.example\`.
+- Haz una tabla con remitente, pedido, señales, dominio real y forma segura de verificar.
+- Tapa los datos personales en las capturas.
+- Escribe un mensaje de cuatro líneas para enseñarle a un familiar a reconocer estos engaños.
 
-Escribe un mensaje de cuatro líneas para enseñarle a un familiar a reconocer estos engaños. No envíes mensajes falsos a otras personas para "probarlas".`,
+No envíes mensajes falsos a otras personas para "probarlas".`,
     },
     questions: [
       opcion(
@@ -1394,7 +1397,7 @@ Escribe una guía de una página con tres situaciones: café, aeropuerto y hotel
     ],
     topics: ["Regla 3-2-1", "Sincronizar no es respaldar", "Automatizar", "Restaurar"],
     concepts: [
-      ["Copia de seguridad", "Duplicado separado del original que permite recuperarlo."],
+      ["Copia de seguridad (backup)", "Duplicado separado del original que permite recuperarlo."],
       ["Sincronización", "Mantener iguales varios lugares. Si borras en uno, se borra en todos."],
       ["Restaurar", "Recuperar archivos desde una copia."],
       ["Regla 3-2-1", "Tres copias, en dos medios distintos, una fuera de casa."],

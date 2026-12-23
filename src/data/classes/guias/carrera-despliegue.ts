@@ -397,6 +397,11 @@ const guides: CourseGuides = {
       "En una feria de emprendimiento, quien deja probar el producto conversa con todos. Quien muestra el plano de la máquina se queda solo.",
     closing:
       "Menos funciones y mejor terminadas. Muestra el problema, una decisión y un error que resolviste. Y prepárate para explicar cada línea.",
+    summary: [
+      "Se publica lo que está terminado, aunque sean menos funciones.",
+      "Antes de salir se comprueba que funcione en un celular, se entienda y sea accesible, segura y honesta.",
+      "Un proyecto se presenta con el problema, una decisión y un error resuelto.",
+    ],
     mistakes: [
       ["Agregar funciones la última semana", "Congela y termina lo que ya existe"],
       ["Presentar una cuenta con datos reales", "Usa una cuenta de prueba con datos ficticios"],

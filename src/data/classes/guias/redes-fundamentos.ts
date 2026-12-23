@@ -571,6 +571,11 @@ const guides: CourseGuides = {
       "Mandas un regalo: tarjeta, caja, guía de envío y camión. Si no llega, revisas la guía antes de pintar otra tarjeta. Cada capa tiene su propio reclamo.",
     closing:
       "Siete capas para ubicar y conversar. No es un programa instalado, es un mapa. Empieza abajo o parte por la tercera y decide hacia dónde seguir.",
+    summary: [
+      "Siete capas: física, enlace, red, transporte, sesión, presentación y aplicación.",
+      "Es un mapa para ubicar fallas, no un programa instalado.",
+      "Si nada funciona, se revisa desde el cable hacia arriba; si falla una sola aplicación, desde arriba.",
+    ],
     mistakes: [
       [
         "Memorizar el orden sin poder dar un ejemplo",
@@ -636,6 +641,12 @@ const guides: CourseGuides = {
       "Un parqueadero pinta zonas para motos, carros y carga. Si las zonas se hacen sin contar los vehículos, sobran motos y faltan carros. Primero se cuenta.",
     closing:
       "Cuenta equipos más crecimiento, escoge el bloque, salta y reserva las dos direcciones de los extremos. Y luego pon reglas entre ellas.",
+    summary: [
+      "La barra dice cuántos bits identifican la red.",
+      "Cada subred reserva dos direcciones: la de red y la de difusión.",
+      "Cuenta los equipos y el crecimiento antes de escoger el bloque.",
+      "Dividir sin reglas entre grupos no protege.",
+    ],
     mistakes: [
       ["Olvidar restar red y difusión", "Un /26 tiene 64 direcciones y 62 equipos"],
       ["Empezar un bloque donde quieras", "Debe caer en un múltiplo de su tamaño"],

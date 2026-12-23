@@ -1053,11 +1053,14 @@ Hace un mes: 52 %   →  subió 6 puntos; faltan 2 para la meta`,
     ],
     activity: {
       title: "Los tres indicadores de tu tablero",
-      instructions: `Escribe el objetivo de tu proyecto en una frase. Propón al menos ocho métricas y elige tres con esta pregunta: si cambia, ¿quién hace qué?
+      instructions: `Define los indicadores de tu proyecto y comprueba que otra persona los entienda.
 
-Para cada una completa la ficha: nombre, fórmula, qué cuenta y qué no, fuente, frecuencia, meta y punto de comparación. Agrega un indicador de equilibrio para el más importante.
-
-Entrega la ficha y diez registros a otra persona. Pídele que calcule un indicador. Si no obtiene lo mismo que tú, corrige la definición y explica qué faltaba.`,
+- Escribe el objetivo en una frase.
+- Propón al menos ocho métricas y elige tres con esta pregunta: si cambia, ¿quién hace qué?
+- Completa la ficha de cada una: nombre, fórmula, qué cuenta y qué no, fuente, frecuencia, meta y punto de comparación.
+- Agrega un indicador de equilibrio para el más importante.
+- Entrega la ficha y diez registros a otra persona y pídele que calcule un indicador.
+- Si no obtiene lo mismo que tú, corrige la definición y explica qué faltaba.`,
     },
     questions: [
       opcion(

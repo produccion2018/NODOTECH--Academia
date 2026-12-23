@@ -127,11 +127,18 @@ describe("Guía docente de las clases", () => {
         ).toBe(true);
         expect(words(cls.script!.map((part) => part.text).join(" ")), at).toBeGreaterThan(280);
         expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(13);
+        expect(
+          cls.presentation!.slides.some((x) =>
+            /^(Resumen de la clase|Lo que te llevas)/.test(x.title),
+          ),
+          `${at}: diapositiva de resumen`,
+        ).toBe(true);
         expect(cls.commonMistakes!.length, at).toBeGreaterThanOrEqual(2);
         expect(cls.goodPractices!.length, at).toBeGreaterThanOrEqual(2);
         const activity = cls.activity!;
         expect(activity.objective && activity.deliverable && activity.feedback, at).toBeTruthy();
         expect(activity.durationMinutes, at).toBeGreaterThanOrEqual(15);
+        expect(activity.instructions, `${at}: pasos de la actividad`).toMatch(/^(- |\d+\. )/m);
         expect(activity.criteria!.length, at).toBeGreaterThanOrEqual(3);
         expect(activity.resources!.length, at).toBeGreaterThanOrEqual(1);
         expect(cls.review!.length, at).toBeGreaterThanOrEqual(3);

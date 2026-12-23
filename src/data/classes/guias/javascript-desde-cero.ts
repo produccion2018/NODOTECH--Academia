@@ -216,6 +216,11 @@ const guides: CourseGuides = {
       "Una aplicación de mensajería guardaba identificadores de dieciocho dígitos como números. Dos conversaciones distintas terminaron con el mismo identificador. Por eso muchos servicios los envían como texto.",
     closing:
       "undefined aparece, null se decide. BigInt para enteros gigantes. Y todo lo que viene de un formulario se convierte y se revisa.",
+    summary: [
+      'undefined es "nadie puso un valor"; null es "vacío a propósito".',
+      "BigInt sirve para enteros que Number ya no guarda exactos.",
+      'typeof dice el tipo, con una excepción famosa: null responde "object".',
+    ],
     mistakes: [
       ["Usar typeof para detectar null", 'Devuelve "object"; compara con === null'],
       ["Mezclar BigInt con Number en una suma", "Convierte uno de los dos antes"],
@@ -277,6 +282,11 @@ const guides: CourseGuides = {
       'Una tienda en línea mostraba "quedan 10" de un producto agotado. La causa: usaron barra barra diez como valor por defecto, y cero cuenta como falso.',
     closing:
       "Atajos para actualizar, lógicos para unir reglas y ternario para escoger un valor. Si necesitas leerlo dos veces, vuelve al if.",
+    summary: [
+      "+= y sus parientes actualizan una variable a partir de su valor.",
+      "&& exige todo, || acepta cualquiera y ! invierte.",
+      "El ternario escoge entre dos valores; ?? cubre solo null y undefined.",
+    ],
     mistakes: [
       ["Anidar ternarios", "Usa if y else cuando hay más de dos caminos"],
       ["Usar || con valores que pueden ser cero", "Usa ??"],
@@ -464,6 +474,11 @@ const guides: CourseGuides = {
       "Un vigilante revisa cada piso de un edificio y, en cada piso, cada puerta. Si encuentra humo, no sigue contando puertas: sale. Ciclo anidado y break en una sola ronda.",
     closing:
       "Elige el ciclo por su orden, cuenta las vueltas antes de anidar y usa break o continue con moderación.",
+    summary: [
+      "do...while siempre da al menos una vuelta.",
+      "break termina el ciclo; continue salta a la vuelta siguiente.",
+      "En ciclos anidados, las vueltas se multiplican.",
+    ],
     mistakes: [
       ["Pensar que continue termina el ciclo", "Solo salta esa vuelta; break termina"],
       ["Creer que break sale de los dos ciclos", "Solo sale del más cercano"],
@@ -591,6 +606,11 @@ const guides: CourseGuides = {
       "En un edificio, la llave del cuarto de máquinas no se deja en la recepción. Una variable global es esa llave: cualquiera la toma y después nadie sabe quién movió algo.",
     closing:
       "Declara cerca del uso, evita lo global y escoge una forma de escribir funciones para todo el proyecto.",
+    summary: [
+      "Una variable solo existe en la zona donde se declaró.",
+      "Las funciones declaradas se pueden llamar antes de su línea; las guardadas en const, no.",
+      "Declaración, expresión y flecha son tres formas de escribir una función.",
+    ],
     mistakes: [
       ["Usar una variable fuera de su bloque", "Declárala en el nivel donde la necesitas"],
       ["Abrir llaves en una flecha y olvidar return", "O quitas las llaves o escribes return"],
@@ -719,6 +739,11 @@ const guides: CourseGuides = {
       "Un domiciliario que suma en la cabeza lo que va cobrando está haciendo un reduce: empieza en cero y va acumulando pedido por pedido.",
     closing:
       "Escoge el método por lo que necesitas recibir: una lista, un elemento, un sí o un número.",
+    summary: [
+      "push y pop trabajan al final; unshift y shift, al comienzo.",
+      "find devuelve un elemento; filter, una lista.",
+      "map y filter crean un array nuevo y no tocan el original.",
+    ],
     mistakes: [
       ["Olvidar el valor inicial de reduce", "Escribe el 0 al final"],
       ["Esperar algo de forEach", "No devuelve nada; usa map"],
@@ -773,6 +798,11 @@ const guides: CourseGuides = {
     realCase:
       "Prestas tu cuaderno en vez de sacarle fotocopia. Lo que tu amigo tache queda tachado en el tuyo. Asignar un objeto a otra variable es prestar el cuaderno.",
     closing: "Punto para leer, this para referirte a ti mismo y mucho cuidado al copiar.",
+    summary: [
+      "El punto lee una propiedad con nombre conocido; los corchetes, una con espacios o guardada en una variable.",
+      "Desestructurar saca varias propiedades en una línea.",
+      "El operador ... copia solo el primer nivel.",
+    ],
     mistakes: [
       ["Usar flecha para un método con this", "Escribe metodo() { }"],
       ["Creer que = copia el objeto", "Usa { ...obj } o structuredClone"],
@@ -838,6 +868,11 @@ const guides: CourseGuides = {
     realCase:
       'Un sistema de votación de barrio contó "Ana", "ANA" y "ana " como tres candidatas. Una línea de limpieza habría cambiado el resultado.',
     closing: "Limpia, convierte, calcula y al final dale formato. En ese orden.",
+    summary: [
+      "Los métodos de texto devuelven uno nuevo; el original no cambia.",
+      "Un formulario entrega texto: hay que convertirlo antes de sumar.",
+      "toFixed devuelve texto, por eso se usa al mostrar.",
+    ],
     mistakes: [
       ["Llamar toUpperCase sin guardar", "ciudad = ciudad.toUpperCase()"],
       ["Sumar lo que devuelve toFixed", "Es texto; formatea al final"],
@@ -893,6 +928,11 @@ const guides: CourseGuides = {
       "Una mecánica no cambia piezas hasta que el carro prenda. Escucha, mide, supone una causa y la comprueba. Depurar es exactamente ese oficio.",
     closing:
       "Lee el mensaje completo, reduce el caso y comprueba tu hipótesis. Y nunca escondas un error en un catch vacío.",
+    summary: [
+      "JSON.stringify convierte a texto y JSON.parse lo devuelve a datos.",
+      "try/catch atiende lo que puede fallar sin detener la página.",
+      "Depurar es leer el mensaje, reducir el caso y comprobar una hipótesis.",
+    ],
     mistakes: [
       ["Dejar catch vacío", "Muestra un mensaje y registra el error"],
       ["Escribir JSON con comillas simples", "Solo valen las dobles"],
@@ -1026,6 +1066,11 @@ const guides: CourseGuides = {
     realCase:
       "El tablero de turnos de un banco no se repinta a mano. Hay una lista de turnos; cuando atienden uno, la lista cambia y el tablero se dibuja de nuevo.",
     closing: "Los datos mandan. Cambia la lista, llama a dibujar y deja que la pantalla obedezca.",
+    summary: [
+      "createElement crea, append agrega y remove quita.",
+      "innerHTML con texto ajeno puede ejecutar código: usa textContent.",
+      "Se cambian los datos y luego se vuelve a dibujar la pantalla.",
+    ],
     mistakes: [
       ["Contar elementos en pantalla para saber el total", "Usa la longitud de la lista"],
       ["Repetir elementos al dibujar de nuevo", "Vacía primero con replaceChildren"],
@@ -1278,6 +1323,11 @@ const guides: CourseGuides = {
       "En un parqueadero, cada tiquete tiene placa, hora de entrada y la misma manera de calcular el cobro. El formato del tiquete es la clase; el papel en tu mano es la instancia.",
     closing:
       "Clases cuando hay muchas instancias con reglas. Para un par de datos, un objeto simple alcanza.",
+    summary: [
+      "Una clase describe; cada new crea una instancia.",
+      "Los campos con # solo se tocan desde adentro.",
+      "extends hereda y super llama a la clase de la que se parte.",
+    ],
     mistakes: [
       ["Olvidar new", "Cuenta() falla; escribe new Cuenta()"],
       ["Usar this antes de super en una hija", "Llama primero a super"],
@@ -1338,6 +1388,11 @@ const guides: CourseGuides = {
     realCase:
       "En una cocina de restaurante, quien hace postres no necesita saber dónde guardan el pescado. Cada estación tiene lo suyo y entrega un plato terminado: eso es exportar.",
     closing: "Un archivo, una responsabilidad. Exporta lo mínimo y sabrás siempre dónde buscar.",
+    summary: [
+      "export comparte e import trae.",
+      'En el navegador hacen falta type="module" y un servidor local.',
+      "Cada archivo se encarga de una sola cosa.",
+    ],
     mistakes: [
       ["Olvidar ./ o la extensión", 'import { x } from "./precios.js"'],
       [
@@ -1405,6 +1460,11 @@ const guides: CourseGuides = {
       'Cuando abres el clima con mala señal y ves "Cargando" y luego "Reintentar", alguien pensó en los tres finales: llega, no llega o llega vacío.',
     closing:
       "async y await para leerlo en orden, ok para comprobar y mensajes para cada final. Con esto ya puedes conversar con cualquier API.",
+    summary: [
+      "Una promesa está pendiente, cumplida o rechazada.",
+      "await espera el resultado sin congelar la página.",
+      "fetch no falla por un 404: por eso se revisa respuesta.ok.",
+    ],
     mistakes: [
       ["Olvidar await", "Verás Promise { pending } en lugar de los datos"],
       ["Creer que un 404 entra en catch", "Comprueba respuesta.ok"],

@@ -394,6 +394,11 @@ const guides: CourseGuides = {
       'Un mecánico serio no dice "hay que cambiar el motor". Dice "creo que es la bomba; cambiémosla y si en una semana sigue, abrimos".',
     closing:
       "Empieza por el final, separa hechos de lecturas, di qué tan seguro estás y propón una prueba. Aquí termina la carrera, con algo que se puede repetir.",
+    summary: [
+      "La recomendación va primero; la evidencia la sostiene.",
+      "Hallazgo, interpretación y recomendación se escriben por separado.",
+      "Un informe completo dice de dónde salen los datos y qué no se sabe.",
+    ],
     mistakes: [
       ["Esconder lo que no sabes", "Di el nivel de confianza y de qué depende"],
       ["Entregar solo el tablero", "Agrega la página para decidir"],
@@ -457,6 +462,11 @@ const guides: CourseGuides = {
       "El número de la camiseta de un jugador no dice que el 10 sea el doble de bueno que el 5. Es su nombre, en cifras.",
     closing:
       "Categorías con o sin orden, cantidades que se cuentan o se miden. El tipo decide el cálculo y el gráfico, así que se decide primero.",
+    summary: [
+      "Hay categorías, con o sin orden, y cantidades, contadas o medidas.",
+      "Un número que no se puede sumar con sentido es una etiqueta.",
+      "El tipo decide qué cálculo y qué gráfico sirven.",
+    ],
     mistakes: [
       ["Guardar el código 007 como número", "Se vuelve 7; guárdalo como texto"],
       ["Promediar niveles de satisfacción sin más", "Muestra también cuántos hay en cada nivel"],
@@ -520,6 +530,11 @@ const guides: CourseGuides = {
       "Una carta en un idioma que no entiendes no está dañada. Te falta decirle al traductor cuál es. La codificación es ese idioma.",
     closing:
       "Es texto con separadores. Se importa, no se abre a ciegas, y se comprueba con cuatro miradas antes de trabajar.",
+    summary: [
+      "Un CSV es texto: filas en líneas y columnas con un separador.",
+      "Separador, codificación y tipo de columna se deciden al importar.",
+      "Los códigos con ceros a la izquierda se importan como texto.",
+    ],
     mistakes: [
       ["Guardar encima al cerrar", "Excel guarda el daño; conserva el original"],
       ["Suponer que siempre se separa con coma", "En español suele ser punto y coma; míralo"],
@@ -583,6 +598,11 @@ const guides: CourseGuides = {
       "Clasificar monedas en frascos: tomas una, miras cuál es, la echas en su frasco. Si el frasco no existe, sacas uno nuevo. Acabas de describir un diccionario.",
     closing:
       "Lista, ciclo, diccionario y función. Y al final, siempre cuántas filas quedaron por fuera.",
+    summary: [
+      "Una lista guarda valores en orden; un diccionario, datos con nombre.",
+      "Un ciclo repite la misma operación con cada fila.",
+      "Una función pone nombre a un cálculo para usarlo de nuevo.",
+    ],
     mistakes: [
       ["Contar posiciones desde 1", "La primera es la 0"],
       ["Mezclar texto y número al sumar", "Convierte y maneja lo que no se pueda"],
@@ -640,6 +660,11 @@ const guides: CourseGuides = {
       "Un libro de contabilidad con todas las sumas a la vista deja que cualquiera te revise. Una cifra suelta en una servilleta, no. Este cuaderno es el libro.",
     closing:
       "Carga, mira, limpia contando, resume con conteo y ejecuta desde cero. Si no corre completo, no está terminado.",
+    summary: [
+      "Primero se carga y se mira; después se toca.",
+      "Cada limpieza se cuenta: cuántas filas había y cuántas quedan.",
+      "Filtrar, crear columnas y agrupar responden la mayoría de preguntas.",
+    ],
     mistakes: [
       ["Usar and entre dos condiciones", "Usa & y pon cada una entre paréntesis"],
       ["Llenar todos los vacíos con cero", "Decide columna por columna"],

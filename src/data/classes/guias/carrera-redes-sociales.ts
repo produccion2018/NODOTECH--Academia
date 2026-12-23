@@ -519,6 +519,11 @@ const guides: CourseGuides = {
       "Los pilotos tienen la lista de emergencia pegada en la cabina. No porque sea difícil, sino porque con miedo se olvida lo fácil.",
     closing:
       "Distinguir, pausar, decir la verdad que tienes, cuidar a las personas y aprender. El plan se escribe cuando todo está en calma.",
+    summary: [
+      "No toda queja es una crisis: mira el daño y la velocidad.",
+      "En la primera hora se pausa lo programado y se reúnen los hechos.",
+      "Se responde con lo que se sabe, lo que falta y cuándo habrá noticias.",
+    ],
     mistakes: [
       ["Borrar comentarios para que no crezca", "Lo hace crecer"],
       ["Especular para llenar el silencio", "Di qué sabes, qué no y cuándo volverás"],
@@ -582,6 +587,11 @@ const guides: CourseGuides = {
       "Un buen informe se parece a la conversación con el mecánico: qué encontró, qué arregló y qué toca vigilar. No te lee el manual del carro.",
     closing:
       "Objetivo primero, comparación justa, comentarios leídos y tres propuestas ya redactadas para el mes que viene.",
+    summary: [
+      "Los datos se recogen siempre igual y el mismo día.",
+      "Se comparan periodos y formatos parecidos.",
+      "Los comentarios explican lo que los números no dicen.",
+    ],
     mistakes: [
       ["Sumar vistas de dos redes", "Cada una cuenta distinto; preséntalas aparte"],
       ["Mostrar solo las mejores piezas", "Compara también las peores"],
@@ -645,6 +655,11 @@ const guides: CourseGuides = {
       "Dejar el arroz en bajo y salir a la tienda está bien. Salir de viaje, no. Programar es dejar el arroz en bajo: alguien tiene que volver.",
     closing:
       "Una pieza, un estado, una lista de revisión, alguien que responda y dos personas que sepan pausar. Lo programado también se cuida.",
+    summary: [
+      "Cada pieza pasa por borrador, revisión, aprobación y programación.",
+      "Antes de programar se revisan cuenta, fecha, enlace y texto.",
+      "Ante una emergencia, alguien debe saber cómo pausar todo.",
+    ],
     mistakes: [
       ["Programar un mes entero y olvidarlo", "Revisa la cola cada semana"],
       ["Confiar en la hora del computador", "Comprueba la zona horaria de la cuenta"],
@@ -708,6 +723,11 @@ const guides: CourseGuides = {
       "En un pueblo todos saben quién arregla bien los zapatos. Nadie leyó un anuncio. Escucharon a la tía. Las reseñas son la tía de todo el mundo.",
     closing:
       "Búscate como desconocido, agrupa lo que se repite, arregla la operación, contesta para el que viene detrás y nunca compres estrellas.",
+    summary: [
+      "Tu reputación es lo que otros encuentran y cuentan de ti.",
+      "Las menciones se agrupan por tema para ver qué se repite.",
+      "Las reseñas se responden con respeto y jamás se compran.",
+    ],
     mistakes: [
       ["Responder solo las reseñas malas", "Agradece también las buenas, con detalle"],
       ["Tratar cinco quejas iguales como cinco casos sueltos", "Busca la causa"],

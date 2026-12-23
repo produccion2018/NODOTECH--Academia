@@ -584,6 +584,11 @@ const guides: CourseGuides = {
       "Cuando un amigo te cuenta cómo se perdió en la carretera, lo bueno no es que llegó. Es la parte del desvío.",
     closing:
       "Problema, decisión, desvío, evidencia y límites. Treinta segundos primero, diez minutos después. Con esto terminas la carrera.",
+    summary: [
+      "Un caso cuenta problema, decisiones, evidencia y resultado.",
+      "El proceso con sus desvíos convence más que la pantalla final.",
+      "Se dice qué hiciste tú, qué hizo el equipo y qué no se pudo medir.",
+    ],
     mistakes: [
       ["Contar el proceso como receta perfecta", "Muestra dónde cambió de rumbo"],
       ['Decir "aumentó las ventas 40 %" sin medir', "Cuenta solo lo que comprobaste"],
@@ -646,6 +651,11 @@ const guides: CourseGuides = {
       'Nadie necesita manual para usar un balde. Si a tu balde hay que pegarle un letrero que diga "agarre aquí", revisa el balde.',
     closing:
       "Principios para mirar, hallazgos con evidencia, gravedad para ordenar y personas reales para confirmar.",
+    summary: [
+      "La interfaz muestra qué pasa, habla claro y deja deshacer.",
+      "Una revisión usa principios, no gustos.",
+      "La gravedad ordena qué se corrige primero.",
+    ],
     mistakes: [
       ["Escribir opiniones como hallazgos", "Di pantalla, hecho y consecuencia"],
       ["Mandar datos falsos en un trámite real", "Detente antes de enviar"],
@@ -709,6 +719,11 @@ const guides: CourseGuides = {
       "Una abuela que cose no corta la tela en la fecha programada. Mide, prueba con alfileres, vuelve a medir. Y luego corta.",
     closing:
       "Entender el contexto, definir lo necesario, crear y evaluar, volviendo cuantas veces haga falta. Con las personas, no solo para ellas.",
+    summary: [
+      "Son cuatro actividades: entender, definir, crear y evaluar.",
+      "Toda idea empieza como un supuesto que se comprueba.",
+      "También importa quién quedó por fuera de la investigación.",
+    ],
     mistakes: [
       ["Hacer todo lo que piden", "Busca la necesidad detrás del pedido"],
       ["Consultar cuando ya está todo decidido", "Invita al comienzo"],
@@ -772,6 +787,11 @@ const guides: CourseGuides = {
       "En un parqueadero sin rayas caben los mismos carros. Solo que cada uno decide, y al mediodía nadie sale.",
     closing:
       "Columnas para alinear, espacio para agrupar, pocas medidas y densidad según el uso. Primero mueve, después dibuja líneas.",
+    summary: [
+      "Las columnas alinean; el espacio agrupa.",
+      "Lo relacionado va cerca y lo distinto va lejos.",
+      "Una escala corta de medidas mantiene el orden.",
+    ],
     mistakes: [
       ["Meter cajas para separar", "Prueba primero con espacio"],
       ["Dejar un párrafo de lado a lado", "Limita su ancho"],
@@ -834,6 +854,11 @@ const guides: CourseGuides = {
       'Cuando dejas a tu perro con un vecino, no dices "es un perro". Dices a qué hora come, qué le asusta y qué hacer si no come.',
     closing:
       "Invita temprano a quien construye, entrega comportamientos, cubre los extremos y revisa juntos hasta verlo funcionando.",
+    summary: [
+      "La entrega empieza cuando se invita a quien va a construir.",
+      "El archivo muestra estados, medidas, textos reales y reglas.",
+      "Se termina al revisar juntos la versión que ya funciona.",
+    ],
     mistakes: [
       ["Mostrar el diseño cuando ya es definitivo", "Conversa desde los bocetos"],
       ["Entregar solo medidas", "Explica qué pasa cuando cambia el contenido"],

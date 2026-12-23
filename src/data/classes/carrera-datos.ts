@@ -1076,11 +1076,11 @@ Entrega los titulares corregidos y la crítica que más te hizo cambiar.`,
       "Conviertes hallazgos en una recomendación con evidencia, incertidumbre y próximos pasos, y cierras la carrera con tu proyecto.",
     durationMinutes: 45,
     objectives: [
-      "Escribir una conclusión principal",
+      "Escribir un informe que empiece por la conclusión",
       "Comunicar límites sin perder claridad",
       "Presentar el proyecto final",
     ],
-    topics: ["Estructura", "Incertidumbre", "Objeciones", "Proyecto final"],
+    topics: ["Informe de análisis", "Incertidumbre", "Objeciones", "Proyecto final"],
     concepts: [
       ["Hallazgo", "Lo que muestran los datos, sin interpretar de más."],
       ["Recomendación", "Acción concreta que propones a partir de los hallazgos."],
@@ -1092,6 +1092,20 @@ Entrega los titulares corregidos y la crítica que más te hizo cambiar.`,
 ## Empieza por el final
 
 Quien decide quiere saber: ¿qué pasa?, ¿por qué crees eso?, ¿qué hago? Pon la **recomendación** primero y la evidencia después. El recorrido de tu análisis, con sus callejones sin salida, va en un anexo.
+
+## El informe, sección por sección
+
+Un informe de análisis cabe en pocas páginas si cada parte responde una sola pregunta:
+
+- **Título y fecha**: ¿de qué trata y hasta qué día llegan los datos? "Clientes perdidos en Soacha, agosto a enero".
+- **Resumen**: ¿qué debo saber si leo solo cinco líneas?
+- **Pregunta y datos**: ¿qué se quería averiguar, con qué fuente, cuántos registros y qué se excluyó?
+- **Hallazgos**: ¿qué se encontró? Uno por párrafo, con un gráfico o una tabla que lo muestre.
+- **Límites**: ¿qué no se puede afirmar?
+- **Recomendación y siguiente paso**: ¿quién hace qué y cuándo se revisa?
+- **Anexo**: consultas, limpieza y tablas completas.
+
+Escribe el resumen al final, aunque vaya al comienzo. Pon a cada gráfico un título que diga la conclusión, no "Gráfico 3". Si el informe se repite cada mes, conserva el mismo orden: quien lo lee encontrará el cambio y no tendrá que buscarlo.
 
 ## Separa
 
@@ -1156,6 +1170,22 @@ ANEXO          datos, limpieza, consultas SQL y medidas · actualizado 12/02/202
           kind: "flujo",
           steps: ["Qué propongo", "Por qué", "Qué tan seguro", "Cómo lo probamos"],
         },
+      },
+      {
+        title: "Las partes del informe",
+        diagram: {
+          kind: "tabla",
+          headers: ["Parte", "Pregunta que responde"],
+          rows: [
+            ["Resumen", "¿Qué debo saber en cinco líneas?"],
+            ["Pregunta y datos", "¿Qué se buscaba y con qué fuente?"],
+            ["Hallazgos", "¿Qué se encontró?"],
+            ["Límites", "¿Qué no se puede afirmar?"],
+            ["Recomendación", "¿Quién hace qué y cuándo?"],
+            ["Anexo", "¿Cómo se puede repetir?"],
+          ],
+        },
+        note: "El resumen se lee primero y se escribe al final.",
       },
       {
         title: "No los mezcles",

@@ -871,11 +871,13 @@ Medida de la semana: conversaciones iniciadas por WhatsApp`,
     ],
     activity: {
       title: "Una semana con propósito",
-      instructions: `Elige una red para tu negocio y justifica la decisión con las tres preguntas. Descarta otra y explica por qué.
+      instructions: `Trabaja con el negocio que vienes usando en el curso.
 
-Planea cuatro piezas para una semana: etapa, idea, formato, texto principal y acción. Para dos de ellas escribe el texto completo.
-
-Prepara además cinco respuestas para WhatsApp: precio, horario, envío, reclamo y "lo voy a pensar". Deben sonar como una persona, no como un contestador. Indica cuánto tiempo semanal exige tu plan y quién lo hará.`,
+- Elige una red y justifica la decisión con las tres preguntas. Descarta otra y explica por qué.
+- Planea cuatro piezas para una semana: etapa, idea, formato, texto principal y acción.
+- Escribe el texto completo de dos de ellas.
+- Prepara cinco respuestas para WhatsApp: precio, horario, envío, reclamo y "lo voy a pensar". Deben sonar como una persona, no como un contestador.
+- Indica cuánto tiempo semanal exige tu plan y quién lo hará.`,
     },
     questions: [
       opcion(

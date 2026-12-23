@@ -614,6 +614,11 @@ const guides: CourseGuides = {
       'El formulario de una aerolínea no te deja escribir "mañana" en la fecha: te ofrece un calendario. Un tipo hace eso con tu código, limita lo que puede entrar.',
     closing:
       "Empieza por tus datos y parámetros, usa uniones para los estados y valida aparte lo que llega de fuera.",
+    summary: [
+      "TypeScript revisa los tipos antes de ejecutar el programa.",
+      "Una unión limita los valores que se aceptan.",
+      "Los tipos desaparecen al ejecutar: lo que llega de fuera se valida aparte.",
+    ],
     mistakes: [
       ["Poner any para que se calle", "Usa unknown y comprueba el tipo"],
       ["Confiar en los tipos para validar una API", "Valida al recibir, por ejemplo con Zod"],

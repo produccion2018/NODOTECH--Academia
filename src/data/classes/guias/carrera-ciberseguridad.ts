@@ -575,6 +575,11 @@ const guides: CourseGuides = {
       "Los bomberos no se conocen en el incendio. Entrenan juntos, saben quién lleva la manguera y luego se reúnen a hablar de lo que salió mal.",
     closing:
       "Prepararse, contener, eliminar la causa, recuperar y aprender. Sin buscar culpables, porque quien teme no avisa.",
+    summary: [
+      "Un incidente se atiende con un plan escrito de antemano.",
+      "El orden es contener, eliminar la causa, recuperar y aprender.",
+      "La evidencia se conserva y se avisa a quien corresponde.",
+    ],
     mistakes: [
       ["Reinstalar antes de guardar evidencia", "Documenta y conserva primero"],
       ["Volver a producción sin cambiar la clave robada", "Elimina la causa, no solo el síntoma"],
@@ -638,6 +643,11 @@ const guides: CourseGuides = {
       "En una obra, el ingeniero de seguridad no tumba el andamio para demostrar que está flojo. Lo revisa, lo marca y pide el tornillo. Defender es eso.",
     closing:
       "Desconfía de lo que llega, comprueba permisos en el servidor, separa datos de instrucciones y muestra texto como texto. Solo en lo tuyo.",
+    summary: [
+      "Todo lo que llega del navegador se valida en el servidor.",
+      "El permiso se comprueba en cada registro, no solo al entrar.",
+      "Solo se prueba en sistemas propios o con permiso escrito.",
+    ],
     mistakes: [
       ["Confiar en controles que viven en el navegador", "Repítelos en el servidor"],
       ['Probar en un sitio ajeno "para ver"', "Usa tu copia local o una de práctica"],
@@ -702,6 +712,11 @@ const guides: CourseGuides = {
       "Cuando prestas la casa en vacaciones entregas una llave, no el llavero entero con la del carro y la de la oficina. Y al volver, la pides.",
     closing:
       "Una cuenta por persona, permisos por función, lo mínimo que alcance, fecha para lo temporal y salida el mismo día.",
+    summary: [
+      "Identificar, autenticar y autorizar son tres preguntas distintas.",
+      "Cada persona tiene su cuenta y su permiso sale de su función.",
+      "Lo temporal vence y quien se va pierde el acceso el mismo día.",
+    ],
     mistakes: [
       ["Compartir una cuenta entre varios", "Crea una para cada persona"],
       ["Trabajar todo el día como administrador", "Usa una cuenta estándar"],

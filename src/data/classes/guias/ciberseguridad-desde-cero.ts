@@ -535,6 +535,11 @@ const guides: CourseGuides = {
       "En un incendio, nadie lee el manual del extintor. Las rutas se ensayan cuando no hay humo.",
     closing:
       "Primero el correo, después el resto. Guarda evidencia, avisa pronto y desconfía de quien te ofrece recuperarlo por dinero.",
+    summary: [
+      "Primero se contiene: cambiar la clave, cerrar sesiones y llamar al banco si hay dinero en riesgo.",
+      "Se recupera el correo antes que lo demás y se revisa qué puerta dejó abierta el atacante.",
+      "Se guarda evidencia, se avisa a los contactos y se denuncia.",
+    ],
     mistakes: [
       ["Borrar los mensajes por rabia", "Guarda capturas con fecha y número antes"],
       ["Cambiar la clave desde el equipo afectado", "Hazlo desde uno limpio"],
@@ -596,6 +601,11 @@ const guides: CourseGuides = {
       'Un caballo de madera a la entrada de Troya. Un juego "gratis" en un enlace. Los dos entran porque alguien les abrió la puerta contento.',
     closing:
       "Aísla, documenta, avisa y recupera desde una copia. Pagar no garantiza nada, y la vergüenza de no avisar cuesta más que el virus.",
+    summary: [
+      "Los tipos se distinguen por lo que hacen: espiar, secuestrar, propagarse.",
+      "Una señal extraña no es una prueba, pero sí un motivo para revisar.",
+      "Lo primero es aislar el equipo; lo último, restaurar desde una copia.",
+    ],
     mistakes: [
       ['Seguir trabajando para "terminar esto"', "Desconecta la red de inmediato"],
       ["Conectar el disco de copias al equipo infectado", "Primero limpia o reinstala"],

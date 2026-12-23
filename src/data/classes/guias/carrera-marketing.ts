@@ -576,6 +576,11 @@ const guides: CourseGuides = {
       "En una comparsa, cada quien baila distinto, pero nadie duda de que van juntos. Mismo ritmo, mismos colores, una sola historia.",
     closing:
       "Brief, idea, fases, dinero, medición y cierre. Con esto terminas la carrera y puedes empezar a trabajar.",
+    summary: [
+      "El brief fija objetivo, público, dinero y plazo.",
+      "Una sola idea guía todas las piezas.",
+      "La medición se prepara antes de salir y el cierre deja aprendizajes escritos.",
+    ],
     mistakes: [
       ["Diseñar piezas antes del brief", "Primero acuerda objetivo, público y límites"],
       ['Decir "últimos cupos" cuando sobran', "Di la verdad; se nota y se paga"],
@@ -639,6 +644,11 @@ const guides: CourseGuides = {
       "Un amigo que siempre llega tarde puede comprarse la camisa más elegante. Sigue siendo el que llega tarde.",
     closing:
       "Primero la promesa, luego cómo se ve y cómo habla, y todos los días cumplirla. El logotipo es la firma, no la carta.",
+    summary: [
+      "La marca es lo que la gente espera de ti, no el logotipo.",
+      "Primero se define la promesa y luego cómo se ve y cómo habla.",
+      "Se gana o se pierde en cada contacto con el cliente.",
+    ],
     mistakes: [
       ["Empezar por el logotipo", "Empieza por la promesa"],
       ['Decir que eres "joven, cercano e innovador"', "Pon límites y ejemplos de sí y de no"],
@@ -701,6 +711,11 @@ const guides: CourseGuides = {
       "Un balde con tres huecos. Puedes abrir más la llave o tapar el hueco grande. La cuenta del agua te dirá qué tan buena fue tu idea.",
     closing:
       "Etapas que se cuenten, paso a paso, y arregla donde se pierden más personas que sí puedes recuperar.",
+    summary: [
+      "Un embudo son etapas que se pueden contar.",
+      "La tasa de paso compara cada etapa con la anterior.",
+      "Se arregla primero la fuga que más personas recuperables pierde.",
+    ],
     mistakes: [
       ['Etapas vagas como "interesado"', "Usa acciones: escribió, pidió precio, pagó"],
       [
@@ -767,6 +782,11 @@ const guides: CourseGuides = {
       "Quien va al casino con cincuenta mil en el bolsillo y la tarjeta en casa pierde, máximo, cincuenta mil. La regla se pone antes de entrar.",
     closing:
       "Todo cuenta, también tu tiempo. Margen, tope, reparto con reserva y reglas para parar.",
+    summary: [
+      "El costo incluye anuncios, piezas, herramientas y tiempo.",
+      "El margen por venta marca cuánto se puede pagar por un cliente.",
+      "Se guarda una reserva y se escribe cuándo parar.",
+    ],
     mistakes: [
       ["Olvidar tus horas", "Ponles un valor"],
       ["Repartir 200.000 en cinco canales", "Concentra en uno o dos"],
@@ -832,6 +852,11 @@ const guides: CourseGuides = {
       "Cuando el médico entra con los exámenes, nadie quiere oír primero cómo funciona el laboratorio.",
     closing:
       "La respuesta primero, cinco números con comparación, lo que falló y tres acciones con dueño y fecha.",
+    summary: [
+      "La respuesta va en la primera línea.",
+      "Pocos números, cada uno con su comparación.",
+      "Lo que falló también se cuenta, y se cierra con acciones con responsable y fecha.",
+    ],
     mistakes: [
       ['Decir "creció 100 %" cuando pasó de 3 a 6', "Da también las cantidades"],
       ["Esconder lo que falló", "Cuéntalo con lo que aprendiste"],
@@ -895,6 +920,11 @@ const guides: CourseGuides = {
       "En todo grupo de amigos hay uno al que llamas si te varas y otro si quieres bailar. Ninguno puso un aviso. Se ganaron el puesto a punta de repetirlo.",
     closing:
       "Pregunta qué lugar ocupas, dibuja el mapa, elige un espacio que alguien quiera, renuncia a algo y demuéstralo antes de anunciarlo.",
+    summary: [
+      "El posicionamiento está en la cabeza del cliente, no en tu folleto.",
+      "El mapa compara opciones con dos criterios que al cliente le importan.",
+      "Elegir un lugar obliga a renunciar a otros y a demostrarlo.",
+    ],
     mistakes: [
       ['Poner "calidad" como eje del mapa', "Usa criterios donde las opciones se separen"],
       ["Ubicar a los competidores a ojo", "Pregunta a quienes les compran"],
@@ -958,6 +988,11 @@ const guides: CourseGuides = {
       'Un puesto en la feria cuesta y dura tres días. La tienda de la esquina tardó cinco años en ser "la de siempre". Muchos negocios necesitan las dos cosas.',
     closing:
       "SEM para aparecer hoy, SEO para seguir apareciendo mañana, calidad para no pagar de más y una cuenta escrita para saber cuándo parar.",
+    summary: [
+      "SEM es pagar por aparecer; SEO es ganarse el lugar con el tiempo.",
+      "Un anuncio útil y relacionado con la búsqueda puede costar menos.",
+      "El costo por cliente se compara con el margen antes de invertir más.",
+    ],
     mistakes: [
       ["Creer que gana quien más paga", "Mejora anuncio y página"],
       ["Pagar por búsquedas donde nadie quiere comprar", "Revisa la intención"],

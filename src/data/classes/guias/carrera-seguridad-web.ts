@@ -341,6 +341,11 @@ const guides: CourseGuides = {
       "Una casa segura no depende de una cerradura. Hay puerta, reja, vecino atento y nada valioso junto a la ventana. Si algo falla, lo demás sigue ahí.",
     closing:
       "Entrega lo mínimo, limita todo, actualiza lo que instalas y revisa con evidencia. La seguridad es una costumbre, no un sello.",
+    summary: [
+      "La respuesta lleva solo los campos que hacen falta.",
+      "Cantidad, tamaño y frecuencia de los pedidos tienen límite.",
+      "Las dependencias también se actualizan y se revisan.",
+    ],
     mistakes: [
       ["Devolver el registro completo de la base", "Elige los campos de cada respuesta"],
       ["Correr npm audit fix sin leer", "Mira si te afecta, actualiza y prueba"],

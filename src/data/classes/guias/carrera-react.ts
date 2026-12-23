@@ -156,6 +156,11 @@ const guides: CourseGuides = {
       "En una cocina ordenada los platos están cerca del comedor y las ollas cerca de la estufa. Nadie guarda todo lo metálico junto solo porque es metal.",
     closing:
       "Cada dato en un solo lugar, lo más cerca posible de quien lo usa, y los archivos que cambian juntos, juntos.",
+    summary: [
+      "El estado vive en el componente más cercano a quienes lo usan.",
+      "Un componente se separa cuando hace dos trabajos distintos.",
+      "Las carpetas agrupan lo que cambia junto.",
+    ],
     mistakes: [
       ["Subir todo el estado a App", "Déjalo en el ancestro común más cercano"],
       ["Guardar copias del mismo dato", "Una fuente y lo demás calculado"],

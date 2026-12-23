@@ -870,7 +870,7 @@ Entrega dibujo, tabla y casos. No examines equipos de otras personas.`,
     objectives: ["Leer y ordenar reglas", "Diseñar segmentos por riesgo", "Comprobar y documentar"],
     topics: ["Cortafuegos", "Reglas", "Segmentos", "Acceso remoto"],
     concepts: [
-      ["Cortafuegos", "Control que permite o bloquea comunicaciones según reglas."],
+      ["Cortafuegos (firewall)", "Control que permite o bloquea comunicaciones según reglas."],
       ["Denegar por defecto", "Bloquear todo salvo lo que se permite de forma expresa."],
       ["Segmentación", "División de una red en zonas con comunicación limitada."],
       ["VLAN", "Red separada de forma lógica sobre los mismos equipos."],

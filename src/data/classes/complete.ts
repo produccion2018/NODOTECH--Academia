@@ -19,6 +19,8 @@ export type ClassGuide = {
   /** Caso real o cotidiano que cuenta el docente. */
   realCase: string;
   closing: string;
+  /** Resumen de la clase, si la última diapositiva propia es una lista de control o un ejercicio. */
+  summary?: string[];
   mistakes: [mistake: string, fix: string][];
   practices: string[];
   activity: {
@@ -165,6 +167,9 @@ function buildSlides(
       },
     },
     { id: "practicas", title: "Buenas prácticas", points: guide.practices },
+    ...(guide.summary
+      ? [{ id: "resumen", title: "Resumen de la clase", points: guide.summary }]
+      : []),
     ...own.slice(-1),
     {
       id: "repaso",

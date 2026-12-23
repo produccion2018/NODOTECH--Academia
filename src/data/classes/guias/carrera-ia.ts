@@ -1077,6 +1077,11 @@ const guides: CourseGuides = {
       "Para saber si un detector de humo sirve, le acercas humo. Uno que nunca suena y uno dañado se ven exactamente iguales.",
     closing:
       "Primero lo esperado, luego los casos raros, después rompe y mira si avisan. Lo que aceptas, lo firmas.",
+    summary: [
+      "Lo esperado se escribe antes de mirar el resultado.",
+      "Se prueban el caso normal, los límites y los datos equivocados.",
+      "Código que no puedes explicar, no se acepta.",
+    ],
     mistakes: [
       ["Pedirle a la misma IA que confirme", "Compruébalo tú con casos propios"],
       ["Probar solo el camino feliz", "Agrega vacío, cero, límites y tipos equivocados"],
@@ -1457,6 +1462,11 @@ const guides: CourseGuides = {
       "En un examen a libro abierto respondes mejor que de memoria. Pero si el libro tiene mil páginas y no hay índice, igual te puedes saltar la importante.",
     closing:
       "El texto se mide en tokens, la mesa tiene tamaño y lo que no sabe lo rellena. Documento, cita textual y comprobación afuera.",
+    summary: [
+      "El modelo mide el texto en tokens, no en palabras.",
+      "La ventana de contexto limita cuánto puede tener en cuenta a la vez.",
+      "Una alucinación suena segura y es falsa: se comprueba con una fuente externa.",
+    ],
     mistakes: [
       ["Seguir horas en el mismo chat", "Resume y empieza limpio"],
       ['Pedir "fuentes" y no abrirlas', "Compruébalas fuera del chat"],
@@ -1520,6 +1530,11 @@ const guides: CourseGuides = {
       "Las cajas de una mudanza bien marcadas dicen cocina, adentro ollas, adentro tapas. Si alguien pide la tapa grande, sabes qué abrir y en qué orden.",
     closing:
       "Llaves para objetos, corchetes para listas, se cuenta desde cero y siempre se pregunta: ¿y si no viene?",
+    summary: [
+      "Las llaves guardan objetos y los corchetes guardan listas.",
+      "Las listas se cuentan desde cero.",
+      "La ruta lleva hasta el dato; si puede faltar, se decide qué hacer.",
+    ],
     mistakes: [
       ["Contar desde uno", "La primera posición es la 0"],
       ['Tratar "27000" y 27000 como iguales', "Uno es texto; conviértelo antes de sumar"],
@@ -1583,6 +1598,11 @@ const guides: CourseGuides = {
       "En los hoteles la tarjeta abre tu cuarto, por tres noches. Se pierde, la anulan y te dan otra. Nadie cambia la chapa del edificio.",
     closing:
       "Identidad y permiso son dos cosas. Cada flujo con su clave, con lo mínimo, guardada donde va y con fecha de revisión.",
+    summary: [
+      "Autenticar dice quién eres; autorizar, qué puedes hacer.",
+      "Las claves van en el gestor de credenciales, nunca escritas en el nodo.",
+      "Permiso mínimo, y si se filtra, se revoca de inmediato.",
+    ],
     mistakes: [
       ["Escribir la clave dentro de un nodo", "Usa la sección de credenciales"],
       ["Confundir 401 y 403", "El primero es quién eres; el segundo, qué puedes"],
@@ -1646,6 +1666,11 @@ const guides: CourseGuides = {
       "En una feria, puedes limpiar la vitrina y poner buena luz. Lo que no puedes es exhibir una pieza y entregar otra.",
     closing:
       "Cambia una cosa, protege el producto, compara con el original y di que editaste. Bonito no puede significar falso.",
+    summary: [
+      "Se pide un cambio a la vez y se dice qué debe quedar igual.",
+      "Cada resultado se compara con el original.",
+      "Una edición no puede prometer un producto que no existe.",
+    ],
     mistakes: [
       ['Pedir "mejórala"', "Di exactamente qué cambia y qué no"],
       ["Arreglar diez cosas en un mensaje", "Una edición por turno"],
