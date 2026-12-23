@@ -4,7 +4,7 @@ import { FaqList, ProgramTile, Section, SectionHeader, type Faq } from "@/compon
 import { Button } from "@/components/ui/button";
 import { courses, programs } from "@/data/catalog";
 import { virtualTeachers } from "@/data/people";
-import { posts } from "@/data/posts";
+import { usePublishedPosts } from "@/lib/blog";
 import { courseToTile, programToTile } from "@/lib/catalog-tiles";
 
 export function IntroSection() {
@@ -241,6 +241,7 @@ export function RequirementsFaqSection() {
 }
 
 export function BlogSection() {
+  const posts = usePublishedPosts().data ?? [];
   return (
     <Section tone="muted">
       <SectionHeader
@@ -259,7 +260,7 @@ export function BlogSection() {
         {posts.slice(0, 3).map((post) => (
           <article key={post.slug} className="group overflow-hidden rounded-xl border border-border bg-card">
             <Link to="/blog/$slug" params={{ slug: post.slug }} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
-              <img src={post.image} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+              <img src={post.image} alt={post.imageAlt} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
             </Link>
             <div className="p-5">
               <p className="label-mono uppercase text-teal">

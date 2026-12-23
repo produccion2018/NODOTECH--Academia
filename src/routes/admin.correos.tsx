@@ -31,6 +31,7 @@ const statusText: Record<string, string> = {
   enviado: "Enviado",
   error: "Error",
   sin_configurar: "Sin configurar",
+  desactivado: "Desactivado en Configuración",
 };
 
 /** Registro de avisos. La solicitud o el cambio de estado existen aunque el correo falle. */

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
+import { checkResetCode, resetPassword, sendResetCode } from "@/lib/password-reset";
 
 export const Route = createFileRoute("/recuperar")({
   head: () => ({
@@ -25,7 +26,7 @@ const steps: Array<{ id: Step; label: string }> = [
 
 /**
  * Recuperación con código de un solo uso enviado al correo registrado: 6 dígitos, vence a los
- * 15 minutos y admite 5 intentos. En la demostración no se envía ningún correo.
+ * pocos minutos. El envío y la verificación los hace Neon Auth; si el correo no existe no se revela.
  */
 function RecoverPage() {
   const [step, setStep] = useState<Step>("correo");
@@ -35,6 +36,17 @@ function RecoverPage() {
   const mismatch = password.second !== "" && password.first !== password.second;
   const weak = password.first !== "" && password.first.length < 8;
   const currentIndex = steps.findIndex((item) => item.id === step);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function run(action: () => Promise<{ ok: true } | { ok: false; message: string }>, next: Step) {
+    setBusy(true);
+    setError("");
+    const result = await action();
+    setBusy(false);
+    if (result.ok) setStep(next);
+    else setError(result.message);
+  }
 
   return (
     <PublicLayout>
@@ -72,7 +84,7 @@ function RecoverPage() {
                 className="mt-6 space-y-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setStep("codigo");
+                  void run(() => sendResetCode(email.trim()), "codigo");
                 }}
               >
                 <p className="text-sm leading-6 text-muted-foreground">
@@ -91,8 +103,8 @@ function RecoverPage() {
                     onChange={(event) => setEmail(event.target.value)}
                   />
                 </div>
-                <Button type="submit" className="w-full bg-primary text-primary-foreground">
-                  Enviar código
+                <Button type="submit" className="w-full bg-primary text-primary-foreground" disabled={busy}>
+                  {busy ? "Enviando…" : "Enviar código"}
                 </Button>
               </form>
             )}
@@ -102,15 +114,14 @@ function RecoverPage() {
                 className="mt-6 space-y-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (code.length === 6) setStep("clave");
+                  if (code.length === 6) void run(() => checkResetCode(email.trim(), code), "clave");
                 }}
               >
                 <div className="flex gap-3 rounded-xl border border-teal/30 bg-teal/5 px-4 py-3 text-sm">
                   <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal" />
                   <p className="leading-6 text-primary">
-                    Si {email} tiene una cuenta, le llegará un código que vence en 15 minutos.
-                    Revisa también el spam. En esta versión de demostración no se envían correos:
-                    escribe cualquier número de 6 dígitos.
+                    Si {email} tiene una cuenta, le llegará un código de 6 números en unos minutos.
+                    Revisa también el correo no deseado (spam).
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -126,9 +137,9 @@ function RecoverPage() {
                 <Button
                   type="submit"
                   className="w-full bg-primary text-primary-foreground"
-                  disabled={code.length !== 6}
+                  disabled={code.length !== 6 || busy}
                 >
-                  Verificar código
+                  {busy ? "Verificando…" : "Verificar código"}
                 </Button>
                 <button
                   type="button"
@@ -148,7 +159,7 @@ function RecoverPage() {
                 className="mt-6 space-y-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (!mismatch && !weak) setStep("listo");
+                  if (!mismatch && !weak) void run(() => resetPassword(email.trim(), code, password.first), "listo");
                 }}
               >
                 <div className="space-y-2">
@@ -179,9 +190,9 @@ function RecoverPage() {
                 <Button
                   type="submit"
                   className="w-full bg-primary text-primary-foreground"
-                  disabled={mismatch || weak}
+                  disabled={mismatch || weak || busy}
                 >
-                  Guardar contraseña
+                  {busy ? "Guardando…" : "Guardar contraseña"}
                 </Button>
               </form>
             )}
@@ -190,12 +201,18 @@ function RecoverPage() {
               <div className="mt-6 space-y-4">
                 <p className="flex gap-3 rounded-xl border border-teal/30 bg-teal/5 px-4 py-3 text-sm text-primary">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-teal" />
-                  Tu contraseña quedaría actualizada. En esta versión de demostración no se guarda.
+                  Listo, tu contraseña quedó cambiada. Ya puedes ingresar con la nueva.
                 </p>
                 <Button asChild className="w-full bg-primary text-primary-foreground">
                   <Link to="/auth">Ingresar</Link>
                 </Button>
               </div>
+            )}
+
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-destructive">
+                {error}
+              </p>
             )}
 
             <p className="mt-6 border-t pt-5 text-sm text-muted-foreground">

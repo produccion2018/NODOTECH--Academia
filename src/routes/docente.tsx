@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { teacherNav } from "@/components/portal/nav";
 import { ActiveAdminContext } from "@/components/portal/teacher-context";
@@ -13,6 +13,10 @@ import {
 import { admins, avatarsForAdmin, demoAdminId, getAdmin } from "@/data/academic-demo";
 
 export const Route = createFileRoute("/docente")({
+  // Portal de demostración con datos ficticios: retirado. Se redirige al espacio real.
+  beforeLoad: () => {
+    throw redirect({ to: "/admin" });
+  },
   head: () => ({
     meta: [{ title: "Mi espacio académico | NODOTECH" }, { name: "robots", content: "noindex" }],
   }),

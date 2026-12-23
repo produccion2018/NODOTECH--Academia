@@ -16,7 +16,12 @@ function toBase64(file: File): Promise<string> {
  * Sube un archivo. En Neon va a la base con la función upload_file (la base decide quién puede);
  * devuelve "neon:<id>". En Supabase usa el bucket de Storage como antes y devuelve la ruta.
  */
-export type Bucket = "residence-documents" | "academic-resources" | "final-projects" | "signatures";
+export type Bucket =
+  | "residence-documents"
+  | "academic-resources"
+  | "final-projects"
+  | "signatures"
+  | "activity-submissions";
 
 export async function uploadFile(
   bucket: Bucket,
