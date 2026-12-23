@@ -56,3 +56,14 @@ describe("Carreras y cursos creados en el panel", () => {
     expect(items.map((i) => i.slug)).toEqual(["nueva-carrera"]);
   });
 });
+
+describe("Recorrido de muestra", () => {
+  it("solo se habilita en vistas previas de rama y en el equipo local", async () => {
+    const { isPreviewHost } = await import("@/lib/preview-host");
+    expect(isPreviewHost("nodotech-academia-git-fase-0-pr-c1cc7c-produccion2018s-projects.vercel.app")).toBe(true);
+    expect(isPreviewHost("localhost")).toBe(true);
+    expect(isPreviewHost("nodotech-academia.vercel.app")).toBe(false);
+    expect(isPreviewHost("nodotech.edu.co")).toBe(false);
+    expect(isPreviewHost("nodotech.lovable.app")).toBe(false);
+  });
+});

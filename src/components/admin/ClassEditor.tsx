@@ -81,10 +81,13 @@ export function ClassEditor({
   value,
   onChange,
   storagePrefix,
+  demo = false,
 }: {
   value: CurriculumClass;
   onChange: (next: CurriculumClass) => void;
   storagePrefix: string;
+  /** Recorrido de muestra: no sube archivos. */
+  demo?: boolean;
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Datos");
   const [preview, setPreview] = useState(false);
@@ -128,6 +131,10 @@ export function ClassEditor({
   const resources = value.resources ?? [];
 
   async function upload(file: File, onDone: (url: string) => void) {
+    if (demo) {
+      setUploadMessage("En el recorrido de muestra no se suben archivos.");
+      return;
+    }
     setUploadMessage("Subiendo…");
     const path = `${storagePrefix}/${value.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`;
     const { error } = await db.storage.from("academic-resources").upload(path, file);
@@ -151,7 +158,7 @@ export function ClassEditor({
             onClick={() => setTab(t)}
             className={cn(
               "min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold",
-              tab === t ? "bg-ink text-white" : "text-muted-foreground hover:bg-muted",
+              tab === t ? "bg-navy text-white" : "text-muted-foreground hover:bg-muted",
             )}
           >
             {t}
@@ -409,7 +416,7 @@ export function ClassEditor({
               />
             </FormField>
             {video.url && embedUrl(video.url) && (
-              <div className="aspect-video overflow-hidden rounded-lg border border-border bg-ink">
+              <div className="aspect-video overflow-hidden rounded-lg border border-border bg-navy">
                 <iframe
                   title="Vista previa del video"
                   src={embedUrl(video.url)!}

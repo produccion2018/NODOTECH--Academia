@@ -19,6 +19,7 @@ import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as InteligenciaArtificialRouteImport } from './routes/inteligencia-artificial'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as RecorridoRouteImport } from './routes/recorrido'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
@@ -120,6 +121,11 @@ const NosotrosRoute = NosotrosRouteImport.update({
 const PrivacidadRoute = PrivacidadRouteImport.update({
   id: '/privacidad',
   path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecorridoRoute = RecorridoRouteImport.update({
+  id: '/recorrido',
+  path: '/recorrido',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecuperarRoute = RecuperarRouteImport.update({
@@ -407,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
@@ -468,6 +475,7 @@ export interface FileRoutesByTo {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/inteligencia-artificial': typeof InteligenciaArtificialRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recorrido': typeof RecorridoRoute
   '/recuperar': typeof RecuperarRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
@@ -599,6 +608,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recorrido'
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
@@ -660,6 +670,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recorrido'
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
@@ -724,6 +735,7 @@ export interface FileRouteTypes {
     | '/inteligencia-artificial'
     | '/nosotros'
     | '/privacidad'
+    | '/recorrido'
     | '/recuperar'
     | '/sistema-visual'
     | '/verificar'
@@ -789,6 +801,7 @@ export interface RootRouteChildren {
   InteligenciaArtificialRoute: typeof InteligenciaArtificialRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  RecorridoRoute: typeof RecorridoRoute
   RecuperarRoute: typeof RecuperarRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
@@ -877,6 +890,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidad'
       fullPath: '/privacidad'
       preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recorrido': {
+      id: '/recorrido'
+      path: '/recorrido'
+      fullPath: '/recorrido'
+      preLoaderRoute: typeof RecorridoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recuperar': {
@@ -1356,6 +1376,7 @@ const rootRouteChildren: RootRouteChildren = {
   InteligenciaArtificialRoute: InteligenciaArtificialRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
+  RecorridoRoute: RecorridoRoute,
   RecuperarRoute: RecuperarRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,

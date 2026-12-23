@@ -357,7 +357,7 @@ function ItemEditor() {
                                   aria-current={selected === cls.id}
                                   className={cn(
                                     "min-h-11 flex-1 truncate rounded-md px-3 text-left text-sm",
-                                    selected === cls.id ? "bg-ink text-white" : "hover:bg-muted",
+                                    selected === cls.id ? "bg-navy text-white" : "hover:bg-muted",
                                   )}
                                 >
                                   {cls.title}
