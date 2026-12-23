@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { db as supabase } from "@/integrations/db/client";
 import { uploadFile } from "@/lib/files";
+import { processEmailOutbox } from "@/lib/email.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Ban,
@@ -189,6 +190,8 @@ function EnrollPage() {
       if (enrollError) throw enrollError;
       const created = Array.isArray(data) ? data[0] : data;
       setReference((created as { reference_code?: string } | null)?.reference_code ?? "");
+      // Los avisos ya quedaron registrados en la base; el envío se intenta aparte y no bloquea la solicitud.
+      void processEmailOutbox().catch(() => undefined);
 
       setReady(true);
       window.scrollTo({ top: 0, behavior: "smooth" });

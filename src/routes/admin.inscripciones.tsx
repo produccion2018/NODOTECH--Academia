@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { db as supabase } from "@/integrations/db/client";
 import { openStoredFile } from "@/lib/files";
 import { describeDbError } from "@/lib/admin";
+import { processEmailOutbox } from "@/lib/email.functions";
 import { isApproved } from "@/lib/learning-path";
 
 export const Route = createFileRoute("/admin/inscripciones")({
@@ -123,6 +124,7 @@ function EnrollmentsAdmin() {
       setMessage(`No se pudo guardar: ${describeDbError(error)}`);
       return;
     }
+    void processEmailOutbox().catch(() => undefined);
     setMessage(
       status === "approved"
         ? `Inscripción aprobada: ${row.item_title}.`
