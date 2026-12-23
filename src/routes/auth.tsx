@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { db as supabase, ensureAccount } from "@/integrations/db/client";
+import { db as supabase, ensureAccount, readWithSessionRetry } from "@/integrations/db/client";
 import { ArrowRight, BookOpen, Building2, Presentation } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Ingresa a tu aula de NODOTECH o activa la invitación que recibiste al ser admitido.",
+          "Ingreso a NODOTECH para estudiantes, docentes y propietarios.",
       },
       { property: "og:title", content: "Ingresar | NODOTECH" },
       { property: "og:description", content: "Accede a tu aula virtual de NODOTECH." },
@@ -72,7 +72,16 @@ function AuthPage() {
     }
     await ensureAccount();
     await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
-    navigate({ to: "/campus" });
+    // Propietarios y docentes van directo al panel; estudiantes, a su aula.
+    const staff = await readWithSessionRetry(
+      async () => {
+        const { data } = await supabase.rpc("staff_role");
+        const row = (Array.isArray(data) ? data[0] : data) as { is_owner?: boolean; is_teacher?: boolean } | undefined;
+        return Boolean(row?.is_owner || row?.is_teacher);
+      },
+      (isStaff) => !isStaff,
+    ).catch(() => false);
+    navigate({ to: staff ? "/admin" : "/campus" });
   }
 
   async function signup(event: React.FormEvent<HTMLFormElement>) {
@@ -102,9 +111,11 @@ function AuthPage() {
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div className="rounded-2xl border bg-card p-6 shadow-soft sm:p-8">
             <span className="eyebrow">Acceso a la plataforma</span>
-            <h1 className="mt-4 text-3xl font-extrabold text-primary">Ingresa a tu aula</h1>
+            <h1 className="mt-4 text-3xl font-extrabold text-primary">Ingresa a NODOTECH</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Crea tu cuenta para solicitar tu cupo. El acceso a las clases se habilita cuando tu inscripción es aprobada.
+              Aquí entran estudiantes, docentes y propietarios, cada uno con su correo y su contraseña. Propietarios y
+              docentes pasan directo al panel. Si eres estudiante, crea tu cuenta para solicitar tu cupo: las clases
+              se habilitan cuando tu inscripción es aprobada.
             </p>
             <Tabs defaultValue="ingresar" className="mt-6" onValueChange={() => setNotice("")}>
               <TabsList className="grid w-full grid-cols-2 bg-mist">
