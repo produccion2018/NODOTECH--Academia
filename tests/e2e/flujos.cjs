@@ -223,7 +223,16 @@ const visible = (page, text, timeout = 10000) =>
         await page.goto(`${BASE}${u}`, { waitUntil: "networkidle" }).catch(() => {});
         await page.waitForTimeout(300);
         const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        if (wide > 1) overflow.push(`${w}px ${u} (+${wide}px)`);
+        if (wide > 1) {
+          // Señala el elemento más interno que se sale de la pantalla, para poder corregirlo.
+          const culprit = await page.evaluate(() => {
+            const scrolls = (el) => { for (let a = el.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; };
+            const over = [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1 && !scrolls(el));
+            const leaf = over.find((el) => ![...el.children].some((c) => over.includes(c)));
+            return leaf ? `${leaf.tagName.toLowerCase()}.${String(leaf.className).split(" ").slice(0, 4).join(".")}` : "";
+          });
+          overflow.push(`${w}px ${u} (+${wide}px) ${culprit}`);
+        }
         if (SHOTS && (w === 360 || w === 1366)) {
           fs.mkdirSync(SHOTS, { recursive: true });
           await page.screenshot({ path: path.join(SHOTS, `${area}-${w}-${u.replace(/\W+/g, "_") || "inicio"}.png`) });

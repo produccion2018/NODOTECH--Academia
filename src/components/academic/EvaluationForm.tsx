@@ -78,7 +78,9 @@ export function EvaluationForm({
         _answers: answers,
       });
       setSending(false);
-      const row = Array.isArray(data) ? (data[0] as { grade: number; passed: boolean; attempts_used: number } | undefined) : undefined;
+      const row = Array.isArray(data)
+        ? (data[0] as { grade: number; passed: boolean; attempts_used: number } | undefined)
+        : undefined;
       if (!error && row) {
         const value = Number(row.grade);
         setAttempts(row.attempts_used);
@@ -94,7 +96,9 @@ export function EvaluationForm({
         setSaveNote(message);
         return;
       }
-      setSaveNote(`La nota no quedó guardada: ${/habilitada/i.test(message) ? "esta evaluación todavía no está habilitada en la base." : describeDbError(error)} Te mostramos la corrección en pantalla.`);
+      setSaveNote(
+        `La nota no quedó guardada: ${/habilitada/i.test(message) ? "esta evaluación todavía no está habilitada en la base." : describeDbError(error)} Te mostramos la corrección en pantalla.`,
+      );
     }
     const value = localGrade();
     const passed = value >= evaluation.passingGrade;

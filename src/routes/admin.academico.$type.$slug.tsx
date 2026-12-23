@@ -344,7 +344,7 @@ function ItemEditor() {
         </section>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section aria-label="Temario" className="space-y-4">
           <h2 className="text-lg font-bold">
             {itemType === "program"

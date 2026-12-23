@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -20,6 +20,9 @@ const nav = [
 export function AdminShell({ title, children }: { title: string; children: ReactNode }) {
   const { user, loading, isAdmin } = useIsAdmin();
   const { pathname } = useLocation();
+  // La sesión solo se conoce en el navegador: el botón de salir aparece después de montar.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <div className="min-h-screen bg-mist">
       <header className="dark border-b border-border bg-background">
@@ -29,7 +32,7 @@ export function AdminShell({ title, children }: { title: string; children: React
           </Link>
           <div className="flex items-center gap-2">
             <span className="label-mono hidden uppercase text-muted-foreground sm:inline">Panel de propietarios</span>
-            {user && <SignOutButton />}
+            {mounted && user && <SignOutButton />}
           </div>
         </div>
         <nav
