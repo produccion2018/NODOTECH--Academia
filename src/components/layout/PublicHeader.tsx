@@ -4,6 +4,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { SignOutButton } from "./SignOutButton";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -52,12 +53,15 @@ export function PublicHeader() {
         </nav>
         <div className="hidden items-center gap-2 sm:flex">
           {user ? (
-            <Button asChild className="min-h-11">
-              <Link to="/campus">
-                Mi aula
-                <ArrowUpRight />
-              </Link>
-            </Button>
+            <>
+              <SignOutButton />
+              <Button asChild className="min-h-11">
+                <Link to="/campus">
+                  Mi aula
+                  <ArrowUpRight />
+                </Link>
+              </Button>
+            </>
           ) : (
             <>
               <Button asChild variant="ghost" className="min-h-11 text-foreground">
@@ -99,7 +103,9 @@ export function PublicHeader() {
               <Button asChild className="min-h-12 w-full">
                 <Link to={user ? "/campus" : "/inscribirme"}>{user ? "Mi aula" : "Inscribirme"}</Link>
               </Button>
-              {!user && (
+              {user ? (
+                <SignOutButton className="min-h-12 w-full border border-border" label="Cerrar sesión" />
+              ) : (
                 <Button asChild variant="outline" className="min-h-12 w-full">
                   <Link to="/auth">Ya tengo una cuenta</Link>
                 </Button>

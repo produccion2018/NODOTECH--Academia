@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { db as supabase, ensureAccount } from "@/integrations/db/client";
 import { ArrowRight, BookOpen, Building2, Presentation } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Ingreso real con Supabase Auth: la contraseña nunca pasa por nuestro código ni se guarda en texto plano.
+  // Ingreso real (Neon Auth en la vista previa, Supabase Auth en el resto): la contraseña nunca pasa por nuestro código ni se guarda en texto plano.
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -69,6 +69,7 @@ function AuthPage() {
       setNotice("El correo o la contraseña no coinciden. Revisa los datos e inténtalo de nuevo.");
       return;
     }
+    await ensureAccount();
     await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
     navigate({ to: "/campus" });
   }
@@ -88,6 +89,7 @@ function AuthPage() {
       setNotice(`No pudimos crear la cuenta: ${error.message}`);
       return;
     }
+    if (data.session) await ensureAccount(String(form.get("full_name") ?? "").trim());
     await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
     if (data.session) navigate({ to: "/inscribirme" });
     else setNotice("Te enviamos un correo para confirmar tu cuenta. Después de confirmarla, completa la solicitud de inscripción.");

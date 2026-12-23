@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { supabase } from "@/integrations/supabase/client";
+import { db as supabase } from "@/integrations/db/client";
+import { uploadFile } from "@/lib/files";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Ban,
@@ -158,8 +159,7 @@ function EnrollPage() {
       if (file instanceof File && file.size > 0) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         residencePath = `${user.id}/${Date.now()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("residence-documents").upload(residencePath, file);
-        if (uploadError) throw uploadError;
+        residencePath = await uploadFile("residence-documents", residencePath, file);
       }
 
       const { error: enrollError } = await supabase.from("enrollments").insert({
@@ -438,7 +438,7 @@ function EnrollPage() {
                       className="cursor-pointer file:mr-3 file:font-semibold file:text-primary"
                     />
                     <p className="text-xs text-muted-foreground">
-                      PDF o imagen, a tu nombre y con dirección en la ciudad. Es obligatorio: con él
+                      PDF o imagen (máximo 4 MB), a tu nombre y con dirección en la ciudad. Es obligatorio: con él
                       verificamos que vives en una ciudad habilitada.
                     </p>
                   </div>

@@ -5,7 +5,8 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { ConfirmAction, ResponsiveTable, StatusBadge, type Column } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { supabase } from "@/integrations/supabase/client";
+import { db as supabase } from "@/integrations/db/client";
+import { openStoredFile } from "@/lib/files";
 import { db, describeDbError } from "@/lib/admin";
 import { isApproved } from "@/lib/learning-path";
 
@@ -90,11 +91,11 @@ function EnrollmentsAdmin() {
   }
 
   async function openDocument(path: string) {
-    const { data, error } = await supabase.storage
-      .from("residence-documents")
-      .createSignedUrl(path, 120);
-    if (error || !data) setMessage(`No se pudo abrir el soporte: ${error?.message ?? ""}`);
-    else window.open(data.signedUrl, "_blank", "noopener");
+    try {
+      await openStoredFile("residence-documents", path);
+    } catch (error) {
+      setMessage(`No se pudo abrir el soporte: ${error instanceof Error ? error.message : ""}`);
+    }
   }
 
   const rows = (enrollments.data ?? []).filter(

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { useIsAdmin } from "@/lib/admin";
 import { OwnerMfa } from "./OwnerMfa";
+import { SignOutButton } from "@/components/layout/SignOutButton";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -26,7 +27,10 @@ export function AdminShell({ title, children }: { title: string; children: React
           <Link to="/" aria-label="NODOTECH, ir al sitio">
             <Logo />
           </Link>
-          <span className="label-mono uppercase text-muted-foreground">Panel de propietarios</span>
+          <div className="flex items-center gap-2">
+            <span className="label-mono hidden uppercase text-muted-foreground sm:inline">Panel de propietarios</span>
+            {user && <SignOutButton />}
+          </div>
         </div>
         <nav
           className="container-site flex gap-1 overflow-x-auto pb-2"
