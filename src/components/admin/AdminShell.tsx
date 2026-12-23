@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/admin", label: "Resumen", teacher: true },
   { to: "/admin/academico", label: "Gestión académica", teacher: false },
+  { to: "/admin/biblioteca", label: "Biblioteca", teacher: false },
   { to: "/admin/inscripciones", label: "Inscripciones", teacher: false },
   { to: "/admin/estudiantes", label: "Estudiantes y progreso", teacher: true },
   { to: "/admin/repasos", label: "Repasos", teacher: true },
@@ -34,7 +35,9 @@ export function AdminShell({ title, children }: { title: string; children: React
   const { pathname } = useLocation();
   const visibleNav = nav.filter((item) => isOwner || item.teacher);
   const current = nav.find((item) =>
-    item.to === "/admin" ? pathname === "/admin" || pathname === "/admin/" : pathname.startsWith(item.to),
+    item.to === "/admin"
+      ? pathname === "/admin" || pathname === "/admin/"
+      : pathname.startsWith(item.to),
   );
   const ownerOnlyHere = !isOwner && current !== undefined && !current.teacher;
   // La sesión solo se conoce en el navegador: el botón de salir aparece después de montar.

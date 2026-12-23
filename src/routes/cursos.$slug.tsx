@@ -144,7 +144,7 @@ function CourseDetailPageContent({ baseCourse }: { baseCourse: Course }) {
         </div>
       </Section>
 
-      <CourseFicha slug={course.slug} />
+      <CourseFicha slug={course.slug} override={override?.data.ficha} />
 
       <Section id="temario" tone="muted">
         <SectionHeader label="Contenido del curso" title="Módulos, clases y duración" />

@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { CurriculumClass, PublishStatus, Question, Slide } from "@/data/curriculum-types";
 import { errorMessage } from "@/lib/admin";
 import { publicFileUrl, uploadFile } from "@/lib/files";
+import { OFFICE_TYPES, fileKind, libraryUrl, useLibrary, type LibraryFile } from "@/lib/library";
+
 import { embedUrl } from "@/lib/campus";
 import {
   conceptsToText,
@@ -920,6 +922,7 @@ export function ClassEditor({
                     >
                       <option value="pdf">PDF</option>
                       <option value="imagen">Imagen</option>
+                      <option value="documento">Documento</option>
                       <option value="enlace">Enlace</option>
                     </select>
                   </FormField>
@@ -950,7 +953,7 @@ export function ClassEditor({
                 Subir PDF o imagen
                 <input
                   type="file"
-                  accept="application/pdf,image/*"
+                  accept={UPLOAD_ACCEPT}
                   className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -962,7 +965,7 @@ export function ClassEditor({
                             {
                               title: file.name,
                               url,
-                              kind: file.type === "application/pdf" ? "pdf" : "imagen",
+                              kind: fileKind(file.type),
                             },
                           ],
                         }),
@@ -972,6 +975,18 @@ export function ClassEditor({
                 />
               </label>
             </div>
+            {!demo && (
+              <LibraryPicker
+                onPick={(f) =>
+                  set({
+                    resources: [
+                      ...resources,
+                      { title: f.file_name, url: libraryUrl(f.id), kind: fileKind(f.mime_type) },
+                    ],
+                  })
+                }
+              />
+            )}
             {uploadMessage && (
               <p role="status" className="text-sm text-muted-foreground">
                 {uploadMessage}
@@ -980,6 +995,55 @@ export function ClassEditor({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+const UPLOAD_ACCEPT = ["application/pdf", "image/*", ...OFFICE_TYPES].join(",");
+
+/** Elegir un archivo ya subido a la biblioteca y asociarlo a la clase. */
+function LibraryPicker({ onPick }: { onPick: (file: LibraryFile) => void }) {
+  const [open, setOpen] = useState(false);
+  const library = useLibrary(open);
+  if (!open)
+    return (
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)}>
+        Elegir de la biblioteca
+      </Button>
+    );
+  return (
+    <div className="grid gap-2 rounded-lg border border-border p-3">
+      <label className="text-sm font-semibold" htmlFor="library-pick">
+        Archivo de la biblioteca
+      </label>
+      <select
+        id="library-pick"
+        className="h-11 rounded-md border border-input bg-background px-3 text-sm"
+        defaultValue=""
+        onChange={(e) => {
+          const file = library.data?.find((f) => f.id === e.target.value);
+          if (file) {
+            onPick(file);
+            setOpen(false);
+          }
+        }}
+      >
+        <option value="" disabled>
+          {library.isLoading
+            ? "Cargando…"
+            : library.error
+              ? "No se pudo cargar la biblioteca"
+              : library.data?.length
+                ? "Elige un archivo"
+                : "La biblioteca está vacía"}
+        </option>
+        {(library.data ?? []).map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.folder} / {f.file_name}
+            {f.private ? " (solo estudiantes)" : ""}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

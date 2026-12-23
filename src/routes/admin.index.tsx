@@ -35,7 +35,8 @@ type ProgramRow = Dashboard["por_programa"][number];
 /** Todos los indicadores salen de la base (owner_dashboard). Si la base no responde se muestra "Sin datos". */
 function AdminHome() {
   const staff = useStaff();
-  if (!staff.loading && !staff.isOwner && staff.isTeacher) return <TeacherHome areas={staff.areas} />;
+  if (!staff.loading && !staff.isOwner && staff.isTeacher)
+    return <TeacherHome areas={staff.areas} />;
   return <OwnerHome />;
 }
 
@@ -68,6 +69,37 @@ function TeacherHome({ areas }: { areas: StaffArea[] }) {
   );
 }
 
+type AuditRow = { id: string; action: string; target: string; created_at: string };
+
+const actionNames: Record<string, string> = {
+  "editar temario": "Temario editado",
+  "enrollment.approved": "Inscripción aprobada",
+  "enrollment.rejected": "Inscripción rechazada",
+  "enrollment.documentation": "Documentación solicitada",
+  "enrollment.pending": "Inscripción vuelta a pendiente",
+  "aprobar inscripción": "Inscripción aprobada",
+  "blog.insert": "Artículo del blog creado",
+  "blog.update": "Artículo del blog editado",
+  "blog.eliminar": "Artículo del blog eliminado",
+  "docente.asignar": "Docente asignado",
+  "docente.quitar": "Docente quitado",
+  "actividad.aprobada": "Actividad aprobada",
+  "actividad.devuelta": "Actividad devuelta",
+  archivar: "Archivado",
+  desarchivar: "Sacado del archivo",
+  publicar: "Publicado",
+  despublicar: "Despublicado",
+  crear: "Creado",
+  eliminar: "Eliminado",
+  "editar archivo de biblioteca": "Archivo de la biblioteca editado",
+};
+const actionLabel = (a: string) => actionNames[a] ?? a.charAt(0).toUpperCase() + a.slice(1);
+/** Muestra el programa o el código de inscripción; oculta identificadores internos. */
+function targetLabel(t: string) {
+  if (/^[0-9a-f-]{36}$/i.test(t)) return "";
+  return t.replace(/^program:/, "Carrera: ").replace(/^course:/, "Curso: ");
+}
+
 function OwnerHome() {
   const dashboard = useQuery({
     queryKey: ["owner-dashboard"],
@@ -89,11 +121,27 @@ function OwnerHome() {
       return count ?? 0;
     },
   });
+  const recent = useQuery({
+    queryKey: ["admin-recent-activity"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("admin_audit_log")
+        .select("id,action,target,created_at")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return (data ?? []) as AuditRow[];
+    },
+  });
   // Publicadas = catálogo menos lo despublicado o archivado en el panel, más lo creado y publicado en el panel.
   const hidden = hiddenItemKeys(content.data);
   const extra = panelOnlyItems(content.data);
-  const publishedPrograms = programs.filter((p) => !hidden.has(`program:${p.slug}`)).length + extra.filter((i) => i.type === "program").length;
-  const publishedCourses = courses.filter((c) => !hidden.has(`course:${c.slug}`)).length + extra.filter((i) => i.type === "course").length;
+  const publishedPrograms =
+    programs.filter((p) => !hidden.has(`program:${p.slug}`)).length +
+    extra.filter((i) => i.type === "program").length;
+  const publishedCourses =
+    courses.filter((c) => !hidden.has(`course:${c.slug}`)).length +
+    extra.filter((i) => i.type === "course").length;
   const d = dashboard.data;
   const v = (n: number | undefined) => (d ? Number(n ?? 0) : null);
   const columns: Column<ProgramRow>[] = [
@@ -146,6 +194,38 @@ function OwnerHome() {
           />
         </div>
       )}
+      <section className="mt-8" aria-label="Actividad reciente">
+        <h2 className="mb-3 text-lg font-bold text-foreground">Actividad reciente</h2>
+        {recent.error ? (
+          <p className="text-sm text-destructive">
+            No se pudo leer la actividad: {describeDbError(recent.error)}
+          </p>
+        ) : recent.isLoading ? (
+          <p className="text-sm text-muted-foreground">Cargando…</p>
+        ) : (recent.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">Todavía no hay cambios registrados.</p>
+        ) : (
+          <ol className="divide-y divide-border rounded-xl border border-border bg-card">
+            {(recent.data ?? []).map((r) => (
+              <li
+                key={r.id}
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 text-sm"
+              >
+                <span className="font-semibold text-foreground">{actionLabel(r.action)}</span>
+                {targetLabel(r.target) && (
+                  <span className="break-all text-muted-foreground">{targetLabel(r.target)}</span>
+                )}
+                <time className="ml-auto text-xs text-muted-foreground" dateTime={r.created_at}>
+                  {new Date(r.created_at).toLocaleString("es-CO", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </time>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
       <div className="mt-8 flex flex-wrap gap-3">
         <Button asChild className="min-h-11">
           <Link to="/admin/academico">Gestión académica</Link>

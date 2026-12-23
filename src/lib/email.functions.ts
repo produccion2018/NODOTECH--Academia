@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { renderEmail } from "@/lib/email-template";
 
 /**
  * Envía los correos pendientes de la cola (public.email_outbox) con Resend.
  * Corre solo en el servidor. Necesita estas variables de entorno (nunca en el repositorio):
  *  - DATABASE_URL: conexión de servidor a Neon.
  *  - RESEND_API_KEY y RESEND_FROM (remitente verificado en Resend, por ejemplo "NODOTECH <avisos@dominio>").
+ *  - NODOTECH_SITE_URL (opcional): dirección pública del sitio para el botón "Entrar a NODOTECH" de los correos.
  *  - NODOTECH_ADMIN_EMAILS (opcional): direcciones de propietarios separadas por coma, si no se cargaron
  *    en Configuración del panel.
  * Si falta la clave o el remitente, no se simula el envío: el correo queda "sin_configurar".
@@ -71,7 +73,7 @@ export const processEmailOutbox = createServerFn({ method: "POST" }).handler(asy
           from,
           to,
           subject: row.subject,
-          text: `${row.body}\n\nNODOTECH Academia`,
+          ...renderEmail(row.subject, row.body, process.env["NODOTECH_SITE_URL"]),
         }),
       });
       const result = (await response.json().catch(() => ({}))) as { id?: string; message?: string };

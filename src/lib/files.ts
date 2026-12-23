@@ -1,4 +1,5 @@
 import { db, usesNeon } from "@/integrations/db/client";
+import { OFFICE_TYPES } from "@/lib/library";
 
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const ALLOWED = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
@@ -23,17 +24,19 @@ export type Bucket =
   | "signatures"
   | "activity-submissions";
 
-export async function uploadFile(
-  bucket: Bucket,
-  path: string,
-  file: File,
-): Promise<string> {
+export async function uploadFile(bucket: Bucket, path: string, file: File): Promise<string> {
   if (!usesNeon) {
     const { error } = await db.storage.from(bucket).upload(path, file);
     if (error) throw error;
     return path;
   }
-  if (!ALLOWED.includes(file.type)) throw new Error("Solo se aceptan PDF, JPG, PNG o WEBP");
+  const allowed = bucket === "academic-resources" ? [...ALLOWED, ...OFFICE_TYPES] : ALLOWED;
+  if (!allowed.includes(file.type))
+    throw new Error(
+      bucket === "academic-resources"
+        ? "Solo se aceptan PDF, imágenes (JPG, PNG, WEBP) o documentos Word, Excel y PowerPoint"
+        : "Solo se aceptan PDF, JPG, PNG o WEBP",
+    );
   if (file.size > MAX_FILE_BYTES) throw new Error("El archivo supera 4 MB");
   const { data, error } = await db.rpc("upload_file", {
     _bucket: bucket,
@@ -52,10 +55,7 @@ export function publicFileUrl(bucket: "academic-resources", stored: string): str
 }
 
 /** Abre un archivo guardado (soporte de residencia o material), respetando los permisos de la base. */
-export async function openStoredFile(
-  bucket: Bucket,
-  stored: string,
-) {
+export async function openStoredFile(bucket: Bucket, stored: string) {
   if (!stored.startsWith("neon:")) {
     const { data, error } = await db.storage.from(bucket).createSignedUrl(stored, 120);
     if (error || !data) throw error ?? new Error("Sin enlace");

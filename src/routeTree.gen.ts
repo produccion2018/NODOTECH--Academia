@@ -25,6 +25,7 @@ import { Route as RevisarMaterialRouteImport } from './routes/revisar-material'
 import { Route as SistemaVisualRouteImport } from './routes/sistema-visual'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBibliotecaRouteImport } from './routes/admin.biblioteca'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminCertificadosRouteImport } from './routes/admin.certificados'
 import { Route as AdminConfiguracionRouteImport } from './routes/admin.configuracion'
@@ -162,6 +163,11 @@ const VerificarRoute = VerificarRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBibliotecaRoute = AdminBibliotecaRouteImport.update({
+  id: '/admin/biblioteca',
+  path: '/admin/biblioteca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBlogRoute = AdminBlogRouteImport.update({
@@ -484,6 +490,7 @@ export interface FileRoutesByFullPath {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/biblioteca': typeof AdminBibliotecaRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
@@ -557,6 +564,7 @@ export interface FileRoutesByTo {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/biblioteca': typeof AdminBibliotecaRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
@@ -634,6 +642,7 @@ export interface FileRoutesById {
   '/revisar-material': typeof RevisarMaterialRoute
   '/sistema-visual': typeof SistemaVisualRoute
   '/verificar': typeof VerificarRoute
+  '/admin/biblioteca': typeof AdminBibliotecaRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
@@ -712,6 +721,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/biblioteca'
     | '/admin/blog'
     | '/admin/certificados'
     | '/admin/configuracion'
@@ -785,6 +795,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/biblioteca'
     | '/admin/blog'
     | '/admin/certificados'
     | '/admin/configuracion'
@@ -861,6 +872,7 @@ export interface FileRouteTypes {
     | '/revisar-material'
     | '/sistema-visual'
     | '/verificar'
+    | '/admin/biblioteca'
     | '/admin/blog'
     | '/admin/certificados'
     | '/admin/configuracion'
@@ -938,6 +950,7 @@ export interface RootRouteChildren {
   RevisarMaterialRoute: typeof RevisarMaterialRoute
   SistemaVisualRoute: typeof SistemaVisualRoute
   VerificarRoute: typeof VerificarRoute
+  AdminBibliotecaRoute: typeof AdminBibliotecaRoute
   AdminBlogRoute: typeof AdminBlogRoute
   AdminCertificadosRoute: typeof AdminCertificadosRoute
   AdminConfiguracionRoute: typeof AdminConfiguracionRoute
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/biblioteca': {
+      id: '/admin/biblioteca'
+      path: '/admin/biblioteca'
+      fullPath: '/admin/biblioteca'
+      preLoaderRoute: typeof AdminBibliotecaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/blog': {
@@ -1601,6 +1621,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevisarMaterialRoute: RevisarMaterialRoute,
   SistemaVisualRoute: SistemaVisualRoute,
   VerificarRoute: VerificarRoute,
+  AdminBibliotecaRoute: AdminBibliotecaRoute,
   AdminBlogRoute: AdminBlogRoute,
   AdminCertificadosRoute: AdminCertificadosRoute,
   AdminConfiguracionRoute: AdminConfiguracionRoute,

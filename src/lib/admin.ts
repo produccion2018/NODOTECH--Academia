@@ -23,6 +23,22 @@ export type ContentData = {
   curriculum?: ProgramCurriculum;
   /** Archivado: no se publica ni se muestra en la lista principal del panel. No borra nada. */
   archived?: boolean;
+  /** Ficha académica editada en el panel. Lo que no se edite se sigue tomando de src/data/fichas.ts. */
+  ficha?: FichaOverride;
+};
+
+export type FichaOverride = {
+  /** Objetivos (carreras: competencias; cursos: lo que podrá hacer al terminar). */
+  objectives?: string[];
+  entryProfile?: string;
+  /** Solo carreras. */
+  graduateProfile?: string;
+  /** Solo carreras. */
+  requirements?: string[];
+  /** Solo carreras: descripción del proyecto integrador. */
+  finalProject?: string;
+  /** Criterios propios de aprobación; se suman a las reglas comunes. */
+  approval?: string[];
 };
 
 export type ContentRow = {
@@ -75,7 +91,10 @@ export function useContentOverrides() {
  * Copia la clave de respuestas de cada evaluación a la tabla privada evaluation_keys.
  * La nota la calcula la base con esa clave (función submit_evaluation_attempt).
  */
-export async function syncEvaluationKeys(itemSlug: string, classes: { id: string; evaluation?: Evaluation | undefined }[]) {
+export async function syncEvaluationKeys(
+  itemSlug: string,
+  classes: { id: string; evaluation?: Evaluation | undefined }[],
+) {
   const rows = classes
     .filter((c) => c.evaluation && c.evaluation.questions.length > 0)
     .map((c) => ({
@@ -93,7 +112,9 @@ export async function syncEvaluationKeys(itemSlug: string, classes: { id: string
 }
 
 export function curriculumClasses(curriculum: ProgramCurriculum | undefined) {
-  return (curriculum?.stages ?? []).flatMap((s) => s.modules.flatMap((m) => m.units.flatMap((u) => u.classes)));
+  return (curriculum?.stages ?? []).flatMap((s) =>
+    s.modules.flatMap((m) => m.units.flatMap((u) => u.classes)),
+  );
 }
 
 export function useSaveContent() {
@@ -150,14 +171,19 @@ export function useDeleteContent() {
 /** Texto del error, venga como Error o como objeto de Supabase ({ message, code }). */
 export function errorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
-  if (error && typeof error === "object" && "message" in error) return String((error as { message: unknown }).message);
+  if (error && typeof error === "object" && "message" in error)
+    return String((error as { message: unknown }).message);
   return String(error ?? "");
 }
 
 /** Mensaje claro cuando la base todavía no tiene las tablas del panel. */
 export function describeDbError(error: unknown) {
   const message = errorMessage(error);
-  if (/academic_content|admin_audit_log|evaluation_keys|evaluation_attempts|submit_evaluation_attempt|relation|schema cache|does not exist|42P01|PGRST2/i.test(message))
+  if (
+    /academic_content|admin_audit_log|evaluation_keys|evaluation_attempts|submit_evaluation_attempt|relation|schema cache|does not exist|42P01|PGRST2/i.test(
+      message,
+    )
+  )
     return "La base de datos todavía no tiene activadas las tablas del panel (migración docs/neon/esquema-nodotech.sql).";
   if (/row-level security|permission denied|42501/i.test(message))
     return "La base rechazó la operación por permisos. Revisa que tu cuenta sea de propietario y que hayas verificado el doble factor.";
@@ -165,7 +191,11 @@ export function describeDbError(error: unknown) {
 }
 
 /** Registra una acción del propietario en la auditoría (la base exige que sea él mismo y con doble factor). */
-export async function logAudit(action: string, target: string, detail: Record<string, unknown> = {}) {
+export async function logAudit(
+  action: string,
+  target: string,
+  detail: Record<string, unknown> = {},
+) {
   const { data } = await db.auth.getSession();
   const actor = data.session?.user?.id;
   if (!actor) return;

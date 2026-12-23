@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { allCourses, getProgram } from "@/data/catalog";
+import { courseDetails, programDetails, programEstimatedHours } from "@/data/fichas";
 import type { CurriculumClass, ProgramCurriculum } from "@/data/curriculum-types";
+import type { FichaOverride } from "@/lib/admin";
 import {
   describeDbError,
   useContentOverrides,
@@ -83,6 +85,94 @@ function Tools({
   );
 }
 
+type FichaKey = keyof FichaOverride;
+const listKeys: FichaKey[] = ["objectives", "requirements", "approval"];
+
+/** Ficha académica de la carrera o del curso. Lo que se deja como está sigue la propuesta del código. */
+function FichaEditor({
+  itemType,
+  slug,
+  value,
+  onChange,
+}: {
+  itemType: "program" | "course";
+  slug: string;
+  value: FichaOverride;
+  onChange: (next: FichaOverride) => void;
+}) {
+  const p = programDetails[slug];
+  const c = courseDetails[slug];
+  const defaults: FichaOverride =
+    itemType === "program"
+      ? p
+        ? {
+            objectives: p.competencies,
+            entryProfile: p.entryProfile,
+            graduateProfile: p.graduateProfile,
+            requirements: p.requirements,
+            finalProject: p.finalProject,
+            approval: p.completion,
+          }
+        : {}
+      : c
+        ? { objectives: c.outcomes, entryProfile: c.entryProfile, approval: c.approval }
+        : {};
+  const fields: { key: FichaKey; label: string }[] =
+    itemType === "program"
+      ? [
+          { key: "objectives", label: "Objetivos y competencias" },
+          { key: "entryProfile", label: "Perfil de ingreso" },
+          { key: "graduateProfile", label: "Perfil de egreso" },
+          { key: "requirements", label: "Requisitos" },
+          { key: "finalProject", label: "Proyecto integrador (descripción)" },
+          { key: "approval", label: "Criterios de aprobación propios" },
+        ]
+      : [
+          { key: "objectives", label: "Objetivos (al terminar podrás)" },
+          { key: "entryProfile", label: "Perfil de ingreso" },
+          { key: "approval", label: "Criterios de aprobación propios" },
+        ];
+  const shown = (key: FichaKey) => {
+    const v = value[key] ?? defaults[key];
+    return Array.isArray(v) ? v.join("\n") : (v ?? "");
+  };
+  function set(key: FichaKey, text: string) {
+    const next = { ...value };
+    if (listKeys.includes(key)) {
+      (next as Record<string, unknown>)[key] = text.split("\n").filter((l) => l.trim());
+    } else {
+      (next as Record<string, unknown>)[key] = text;
+    }
+    onChange(next);
+  }
+  return (
+    <section
+      aria-label="Ficha académica"
+      className="mt-6 grid gap-4 rounded-xl border border-border bg-card p-5 md:grid-cols-2"
+    >
+      <div className="md:col-span-2">
+        <h2 className="text-lg font-bold">Ficha académica</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Se muestra en la página pública. Las reglas comunes (repaso, evaluaciones con 3,0 y
+          trabajo final aprobado) se agregan solas.
+        </p>
+      </div>
+      {fields.map((f) => (
+        <FormField
+          key={f.key}
+          label={f.label}
+          {...(listKeys.includes(f.key) ? { hint: "Uno por línea." } : {})}
+          {...(f.key === "objectives" || f.key === "finalProject"
+            ? { className: "md:col-span-2" }
+            : {})}
+        >
+          <Textarea value={shown(f.key)} onChange={(e) => set(f.key, e.target.value)} />
+        </FormField>
+      ))}
+    </section>
+  );
+}
+
 function ItemEditor() {
   const { type, slug } = Route.useParams();
   const overrides = useContentOverrides();
@@ -106,7 +196,10 @@ function ItemEditor() {
       summary: resolved.summary,
       duration: resolved.duration,
       ...(override?.data.hours !== undefined ? { hours: override.data.hours } : {}),
-      ...(itemType === "program" ? { courseSlugs: override?.data.courseSlugs ?? getProgram(slug)?.courseSlugs ?? [] } : {}),
+      ...(override?.data.ficha ? { ficha: structuredClone(override.data.ficha) } : {}),
+      ...(itemType === "program"
+        ? { courseSlugs: override?.data.courseSlugs ?? getProgram(slug)?.courseSlugs ?? [] }
+        : {}),
       curriculum: structuredClone(resolved.curriculum) ?? {
         programSlug: slug,
         proposedDuration: resolved.duration,
@@ -263,8 +356,15 @@ function ItemEditor() {
             onChange={(e) => setField({ summary: e.target.value })}
           />
         </FormField>
-        {itemType === "course" && (
-          <FormField label="Horas">
+        {
+          <FormField
+            label="Horas de formación"
+            {...(itemType === "program" && programEstimatedHours[slug]
+              ? {
+                  hint: `Vacío = se muestra el cálculo estimado (${programEstimatedHours[slug]} h), rotulado como no aprobado.`,
+                }
+              : {})}
+          >
             <Input
               className="h-11"
               type="number"
@@ -275,7 +375,7 @@ function ItemEditor() {
               }
             />
           </FormField>
-        )}
+        }
         <FormField label="Proyecto final: título">
           <Input
             className="h-11"
@@ -295,10 +395,22 @@ function ItemEditor() {
         </FormField>
       </section>
 
+      <FichaEditor
+        itemType={itemType}
+        slug={slug}
+        value={draft.ficha ?? {}}
+        onChange={(ficha) => setField({ ficha })}
+      />
+
       {itemType === "program" && (
-        <section aria-label="Cursos de la carrera" className="mt-6 rounded-xl border border-border bg-card p-5">
+        <section
+          aria-label="Cursos de la carrera"
+          className="mt-6 rounded-xl border border-border bg-card p-5"
+        >
           <h2 className="text-lg font-bold">Cursos que forman esta carrera</h2>
-          <p className="mt-1 text-sm text-muted-foreground">La carrera agrupa cursos. Marca los que la componen; el orden se ajusta con las flechas.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            La carrera agrupa cursos. Marca los que la componen; el orden se ajusta con las flechas.
+          </p>
           <ol className="mt-4 space-y-1">
             {(draft.courseSlugs ?? []).map((cs, i, list) => (
               <li key={cs} className="flex items-center gap-2 rounded-lg border border-border px-3">
@@ -329,7 +441,10 @@ function ItemEditor() {
             id="add-course"
             className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             value=""
-            onChange={(e) => e.target.value && setField({ courseSlugs: [...(draft.courseSlugs ?? []), e.target.value] })}
+            onChange={(e) =>
+              e.target.value &&
+              setField({ courseSlugs: [...(draft.courseSlugs ?? []), e.target.value] })
+            }
           >
             <option value="">Elige un curso…</option>
             {allCourses
@@ -374,7 +489,9 @@ function ItemEditor() {
               />
               {itemType === "program" && (
                 <div className="mt-2 rounded-lg border border-dashed border-border p-2">
-                  <p className="text-xs font-semibold text-muted-foreground">Cursos de esta etapa</p>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Cursos de esta etapa
+                  </p>
                   <ul className="mt-1 space-y-1">
                     {(stage.courses ?? []).map((course, ci) => (
                       <li key={course.id} className="flex items-center gap-1">
@@ -382,7 +499,11 @@ function ItemEditor() {
                           aria-label="Nombre del curso de la etapa"
                           className="h-11 text-sm"
                           value={course.title}
-                          onChange={(e) => update((c) => { c.stages[s]!.courses![ci]!.title = e.target.value; })}
+                          onChange={(e) =>
+                            update((c) => {
+                              c.stages[s]!.courses![ci]!.title = e.target.value;
+                            })
+                          }
                         />
                         <Button
                           type="button"
@@ -391,11 +512,18 @@ function ItemEditor() {
                           className="size-11 shrink-0"
                           aria-label={`Quitar el curso ${course.title}`}
                           onClick={() => {
-                            if (!window.confirm(`¿Quitar el curso «${course.title}»? Sus módulos quedan en la etapa sin curso.`)) return;
+                            if (
+                              !window.confirm(
+                                `¿Quitar el curso «${course.title}»? Sus módulos quedan en la etapa sin curso.`,
+                              )
+                            )
+                              return;
                             update((c) => {
                               const st = c.stages[s]!;
                               st.courses = (st.courses ?? []).filter((x) => x.id !== course.id);
-                              st.modules.forEach((mm) => { if (mm.course === course.id) delete mm.course; });
+                              st.modules.forEach((mm) => {
+                                if (mm.course === course.id) delete mm.course;
+                              });
                             });
                           }}
                         >
@@ -412,7 +540,10 @@ function ItemEditor() {
                     onClick={() =>
                       update((c) => {
                         const st = c.stages[s]!;
-                        st.courses = [...(st.courses ?? []), { id: uid(), title: `Curso ${(st.courses?.length ?? 0) + 1}` }];
+                        st.courses = [
+                          ...(st.courses ?? []),
+                          { id: uid(), title: `Curso ${(st.courses?.length ?? 0) + 1}` },
+                        ];
                       })
                     }
                   >
@@ -489,7 +620,9 @@ function ItemEditor() {
                           <DescriptionField
                             label="Descripción de la unidad"
                             value={unit.description ?? ""}
-                            onChange={(v) => update((c) => setDescription(c.stages[s]!.modules[m]!.units[u]!, v))}
+                            onChange={(v) =>
+                              update((c) => setDescription(c.stages[s]!.modules[m]!.units[u]!, v))
+                            }
                           />
                           <ul className="mt-1 space-y-1 pl-3">
                             {unit.classes.map((cls, k) => (
@@ -624,13 +757,27 @@ function ItemEditor() {
 }
 
 /** Descripción opcional de una etapa, módulo o unidad; plegada para no alargar el árbol. */
-function DescriptionField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function DescriptionField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <details className="mt-1 text-xs">
       <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">
         {value ? `${label} ✓` : `${label} (opcional)`}
       </summary>
-      <Textarea aria-label={label} rows={2} value={value} onChange={(e) => onChange(e.target.value)} className="text-sm" />
+      <Textarea
+        aria-label={label}
+        rows={2}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="text-sm"
+      />
     </details>
   );
 }

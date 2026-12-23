@@ -8,6 +8,7 @@ import {
   programDetails,
   programEstimatedHours,
 } from "@/data/fichas";
+import type { FichaOverride } from "@/lib/admin";
 
 function Checklist({ items }: { items: string[] }) {
   return (
@@ -30,9 +31,29 @@ const reviewNote =
     : undefined;
 
 /** Perfil de ingreso y egreso, metas por etapa, proyecto integrador y criterios de finalización de una carrera. */
-export function ProgramFicha({ slug, stageTitles }: { slug: string; stageTitles: string[] }) {
-  const d = programDetails[slug];
-  if (!d) return null;
+export function ProgramFicha({
+  slug,
+  stageTitles,
+  override,
+  approvedHours,
+}: {
+  slug: string;
+  stageTitles: string[];
+  override?: FichaOverride | undefined;
+  /** Horas definidas por los propietarios en el panel. */
+  approvedHours?: number | undefined;
+}) {
+  const base = programDetails[slug];
+  if (!base) return null;
+  const d = {
+    ...base,
+    entryProfile: override?.entryProfile ?? base.entryProfile,
+    graduateProfile: override?.graduateProfile ?? base.graduateProfile,
+    requirements: override?.requirements ?? base.requirements,
+    competencies: override?.objectives ?? base.competencies,
+    finalProject: override?.finalProject ?? base.finalProject,
+    completion: override?.approval ?? base.completion,
+  };
   const hours = programEstimatedHours[slug];
   return (
     <>
@@ -48,11 +69,13 @@ export function ProgramFicha({ slug, stageTitles }: { slug: string; stageTitles:
           <div>
             <h3 className="text-lg font-bold text-foreground">Perfil de egreso</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{d.graduateProfile}</p>
-            <h3 className="mt-8 text-lg font-bold text-foreground">Competencias</h3>
+            <h3 className="mt-8 text-lg font-bold text-foreground">Objetivos y competencias</h3>
             <Checklist items={d.competencies} />
           </div>
         </div>
-        {hours ? (
+        {approvedHours ? (
+          <p className="mt-8 text-sm text-muted-foreground">Horas de formación: {approvedHours}.</p>
+        ) : hours ? (
           <p className="mt-8 text-sm text-muted-foreground">
             Horas estimadas: {hours} (cálculo de planificación según las actividades y clases del
             temario; no es una duración aprobada).
@@ -93,9 +116,20 @@ export function ProgramFicha({ slug, stageTitles }: { slug: string; stageTitles:
 }
 
 /** Perfil de ingreso, resultados y criterios de aprobación de un curso. */
-export function CourseFicha({ slug }: { slug: string }) {
-  const d = courseDetails[slug];
-  if (!d) return null;
+export function CourseFicha({
+  slug,
+  override,
+}: {
+  slug: string;
+  override?: FichaOverride | undefined;
+}) {
+  const base = courseDetails[slug];
+  if (!base) return null;
+  const d = {
+    entryProfile: override?.entryProfile ?? base.entryProfile,
+    outcomes: override?.objectives ?? base.outcomes,
+    approval: override?.approval ?? base.approval,
+  };
   return (
     <Section id="perfil">
       <SectionHeader label="Perfil" title="Para quién es y qué lograrás" lead={reviewNote} />

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { db as supabase } from "@/integrations/db/client";
+import { db as supabase, usesNeon } from "@/integrations/db/client";
 import { openStoredFile } from "@/lib/files";
 import { describeDbError } from "@/lib/admin";
 import { processEmailOutbox } from "@/lib/email.functions";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/admin/inscripciones")({
 const COLUMNS =
   "id,user_id,item_type,item_slug,item_title,status,availability,knowledge_level,residence_document_path,created_at," +
   "reference_code,full_name,email,phone,city,neighborhood,birth_date,document_type,document_last4,issue_place," +
-  "motivation,decision_reason,decided_at,admin_notes,data_consent_at";
+  "motivation,decision_reason,decided_at,data_consent_at";
 
 type Row = {
   id: string;
@@ -96,12 +96,24 @@ function EnrollmentsAdmin() {
   const enrollments = useQuery({
     queryKey: ["admin-enrollments"],
     queryFn: async () => {
+      // Las observaciones internas no se leen con la tabla (la persona inscrita no debe verlas):
+      // en Neon llegan por una función solo para propietarios con doble factor.
       const { data, error } = await supabase
         .from("enrollments")
-        .select(COLUMNS)
+        .select(usesNeon ? COLUMNS : `${COLUMNS},admin_notes`)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as unknown as Row[];
+      const rows = data as unknown as Row[];
+      if (!usesNeon) return rows;
+      const notes = await supabase.rpc("enrollment_admin_notes");
+      if (notes.error) throw notes.error;
+      const byId = new Map(
+        ((notes.data ?? []) as { id: string; admin_notes: string | null }[]).map((n) => [
+          n.id,
+          n.admin_notes,
+        ]),
+      );
+      return rows.map((r) => ({ ...r, admin_notes: byId.get(r.id) ?? null }));
     },
   });
   const progress = useQuery({
@@ -485,6 +497,10 @@ function EnrollmentDetail({
             onChange={(e) => setReason(e.target.value)}
             rows={3}
           />
+          <p className="text-xs text-muted-foreground">
+            Para pedir documentación, escribe qué documento falta: la persona lo recibe por correo y
+            en su cuenta.
+          </p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -497,10 +513,22 @@ function EnrollmentDetail({
               size="sm"
               variant="outline"
               className="min-h-11"
+              disabled={!reason.trim()}
+              title={reason.trim() ? undefined : "Escribe arriba qué documento falta"}
               onClick={() => onDecide(row, "documentation", reason)}
             >
               Pedir documentación
             </Button>
+            {row.status === "documentation" && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => onDecide(row, "pending", reason)}
+              >
+                Marcar en revisión
+              </Button>
+            )}
             <Button
               size="sm"
               variant="outline"

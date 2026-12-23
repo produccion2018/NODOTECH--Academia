@@ -108,7 +108,7 @@ export type ReviewQuestion = {
 
 export type ReviewMode = "sin-ia" | "con-ia" | "practica";
 
-export type Resource = { title: string; url: string; kind: "pdf" | "imagen" | "enlace" };
+export type Resource = { title: string; url: string; kind: "pdf" | "imagen" | "documento" | "enlace" };
 
 /** Término clave de la clase con su definición. */
 export type Concept = { term: string; definition: string };

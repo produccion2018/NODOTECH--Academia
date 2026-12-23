@@ -152,7 +152,7 @@ function ProgramDetailPageContent({ baseProgram }: { baseProgram: Program }) {
         </div>
       </Section>
 
-      <ProgramFicha slug={program.slug} stageTitles={curriculum?.stages.map((stage) => stage.title) ?? []} />
+      <ProgramFicha slug={program.slug} override={override?.data.ficha} approvedHours={override?.data.hours} stageTitles={curriculum?.stages.map((stage) => stage.title) ?? []} />
 
       <Section id="temario" tone="muted">
         <SectionHeader
