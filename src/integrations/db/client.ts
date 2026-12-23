@@ -42,6 +42,13 @@ export const db: SupabaseClient<any> = usesNeon
 /** Crea el perfil y el rol de estudiante si faltan (en Neon no hay disparadores sobre las cuentas). */
 export async function ensureAccount(fullName?: string) {
   if (!usesNeon) return;
-  const { error } = await db.rpc("ensure_my_account", { _full_name: fullName ?? null });
+  const call = () => db.rpc("ensure_my_account", { _full_name: fullName ?? null });
+  let { error } = await call();
+  if (error) {
+    // Justo después de ingresar, el primer pedido puede salir antes de que el cliente tenga el token nuevo.
+    await db.auth.getSession();
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    ({ error } = await call());
+  }
   if (error) console.warn("[NODOTECH] No se pudo preparar la cuenta:", error.message);
 }

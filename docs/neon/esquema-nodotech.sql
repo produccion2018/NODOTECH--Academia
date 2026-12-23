@@ -14,9 +14,13 @@ create extension if not exists pgcrypto;
 
 -- Usuario del pedido actual. El esquema auth de Neon no es accesible para los roles authenticated y
 -- anonymous, así que las políticas leen el usuario con esta función (dueño de la base, solo lectura del JWT).
+-- Primero lee las claims que la Data API fija en CADA pedido (request.jwt.claims); auth.uid() queda de
+-- respaldo. Prueba real del 23/12: auth.uid() devolvía vacío en los primeros pedidos después de ingresar.
 create or replace function public.request_uid()
 returns uuid language sql stable security definer set search_path = pg_catalog as $$
-  select auth.uid()
+  select coalesce(
+    nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid,
+    auth.uid())
 $$;
 grant execute on function public.request_uid() to authenticated, anonymous;
 
