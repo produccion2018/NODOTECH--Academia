@@ -416,22 +416,107 @@ const marketing = buildCurriculum({
   proposedDuration: "9 meses",
   stageCount: 2,
   modules: [
-    "Fundamentos de marketing",
-    "Investigación de mercados",
-    "Público objetivo",
-    "Buyer persona",
-    "Propuesta de valor",
-    "Estrategia digital",
-    "SEO",
-    "SEM",
-    "Google Ads",
-    "Meta Ads",
-    "Marketing de contenidos",
-    "Email marketing",
-    "Analítica digital",
-    "Conversión",
-    "Campañas",
-  ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de marketing",
+      topics: [
+        [
+          "Qué es el marketing digital",
+          "marketing-digital-fundamentos#Qué es el marketing digital",
+        ],
+      ],
+    },
+    {
+      title: "Investigación de mercados",
+      topics: [["Investigación de mercados", "carrera-marketing#Investigación de mercados"]],
+    },
+    {
+      title: "Público objetivo",
+      topics: [["Segmentar el público", "carrera-marketing#Segmentar el público"]],
+    },
+    {
+      title: "Buyer persona",
+      topics: [
+        [
+          "Del público objetivo al buyer persona",
+          "marketing-digital-fundamentos#Público objetivo y buyer persona",
+        ],
+      ],
+    },
+    {
+      title: "Propuesta de valor",
+      topics: [["Propuesta de valor", "marketing-digital-fundamentos#Propuesta de valor"]],
+    },
+    {
+      title: "Estrategia digital",
+      topics: [
+        ["Estrategia digital", "carrera-marketing#Estrategia digital"],
+        ["Objetivos e indicadores", "marketing-digital-fundamentos#Objetivos e indicadores"],
+      ],
+    },
+    {
+      title: "SEO",
+      topics: [
+        ["Sitio web y SEO básico", "marketing-digital-fundamentos#Sitio web y SEO básico"],
+        ["SEO: palabras clave y contenido", "carrera-marketing#SEO: palabras clave y contenido"],
+      ],
+    },
+    {
+      title: "SEM",
+      topics: [
+        [
+          "Publicidad paga: cómo funciona",
+          "marketing-digital-fundamentos#Publicidad paga: cómo funciona",
+        ],
+      ],
+    },
+    {
+      title: "Google Ads",
+      topics: [
+        ["Google Ads: campaña de búsqueda", "carrera-marketing#Google Ads: campaña de búsqueda"],
+      ],
+    },
+    {
+      title: "Meta Ads",
+      topics: [
+        ["Meta Ads: campaña paso a paso", "carrera-marketing#Meta Ads: campaña paso a paso"],
+      ],
+    },
+    {
+      title: "Marketing de contenidos",
+      topics: [
+        ["Redes sociales y contenido", "marketing-digital-fundamentos#Redes sociales y contenido"],
+        ["Pilares de contenido", "contenido-para-redes#Pilares de contenido"],
+        [
+          "Textos que se leen: copywriting básico",
+          "contenido-para-redes#Textos que se leen: copywriting básico",
+        ],
+      ],
+    },
+    {
+      title: "Email marketing",
+      topics: [
+        ["Correo electrónico", "marketing-digital-fundamentos#Correo electrónico"],
+        ["Correos automáticos y segmentos", "carrera-marketing#Correos automáticos y segmentos"],
+      ],
+    },
+    {
+      title: "Analítica digital",
+      topics: [
+        ["Analítica con Google Analytics", "carrera-marketing#Analítica con Google Analytics"],
+        ["Leer resultados y ajustar", "marketing-digital-fundamentos#Leer resultados y ajustar"],
+      ],
+    },
+    {
+      title: "Conversión",
+      topics: [
+        ["Conversión y página de destino", "carrera-marketing#Conversión y página de destino"],
+      ],
+    },
+    {
+      title: "Campañas",
+      topics: [["Planear una campaña completa", "carrera-marketing#Planear una campaña completa"]],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 
@@ -440,22 +525,98 @@ const comunidad = buildCurriculum({
   proposedDuration: "6 meses",
   stageCount: 1,
   modules: [
-    "Introducción a redes sociales",
-    "Instagram",
-    "Facebook",
-    "TikTok",
-    "YouTube",
-    "Estrategia de contenido",
-    "Calendario editorial",
-    "Copywriting",
-    "Diseño de publicaciones",
-    "Edición de videos cortos",
-    "Reels y Shorts",
-    "Gestión de comunidades",
-    "Atención al cliente",
-    "Métricas",
-    "Crisis y reputación digital",
-  ].map((title) => ({ title })),
+    {
+      title: "Introducción a redes sociales",
+      topics: [
+        [
+          "El trabajo de community manager",
+          "carrera-redes-sociales#El trabajo de community manager",
+        ],
+        [
+          "Objetivo de la cuenta y tono de voz",
+          "contenido-para-redes#Objetivo de la cuenta y tono de voz",
+        ],
+      ],
+    },
+    {
+      title: "Instagram",
+      topics: [["Instagram para marcas", "carrera-redes-sociales#Instagram para marcas"]],
+    },
+    {
+      title: "Facebook",
+      topics: [["Facebook: páginas y grupos", "carrera-redes-sociales#Facebook: páginas y grupos"]],
+    },
+    {
+      title: "TikTok",
+      topics: [["TikTok: ideas y tendencias", "carrera-redes-sociales#TikTok: ideas y tendencias"]],
+    },
+    {
+      title: "YouTube",
+      topics: [
+        [
+          "YouTube: canal, títulos y miniaturas",
+          "carrera-redes-sociales#YouTube: canal, títulos y miniaturas",
+        ],
+      ],
+    },
+    {
+      title: "Estrategia de contenido",
+      topics: [
+        ["Pilares de contenido", "contenido-para-redes#Pilares de contenido"],
+        [
+          "Mejores momentos y formatos por red",
+          "contenido-para-redes#Mejores momentos y formatos por red",
+        ],
+      ],
+    },
+    {
+      title: "Calendario editorial",
+      topics: [["Calendario editorial", "contenido-para-redes#Calendario editorial"]],
+    },
+    {
+      title: "Copywriting",
+      topics: [
+        [
+          "Textos que se leen: copywriting básico",
+          "contenido-para-redes#Textos que se leen: copywriting básico",
+        ],
+      ],
+    },
+    {
+      title: "Diseño de publicaciones",
+      topics: [
+        ["Diseño de piezas con plantillas", "contenido-para-redes#Diseño de piezas con plantillas"],
+      ],
+    },
+    {
+      title: "Edición de videos cortos",
+      topics: [["Editar videos cortos", "carrera-redes-sociales#Editar videos cortos"]],
+    },
+    {
+      title: "Reels y Shorts",
+      topics: [
+        ["Videos cortos con el celular", "contenido-para-redes#Videos cortos con el celular"],
+      ],
+    },
+    {
+      title: "Gestión de comunidades",
+      topics: [["Cuidar una comunidad", "carrera-redes-sociales#Cuidar una comunidad"]],
+    },
+    {
+      title: "Atención al cliente",
+      topics: [
+        ["Atención al cliente en redes", "carrera-redes-sociales#Atención al cliente en redes"],
+      ],
+    },
+    {
+      title: "Métricas",
+      topics: [["Métricas que importan", "contenido-para-redes#Métricas que importan"]],
+    },
+    {
+      title: "Crisis y reputación digital",
+      topics: [["Crisis y reputación", "carrera-redes-sociales#Crisis y reputación"]],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 
