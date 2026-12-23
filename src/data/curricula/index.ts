@@ -763,26 +763,132 @@ const ciberseguridad = buildCurriculum({
   proposedDuration: "12 meses",
   stageCount: 2,
   modules: [
-    "Fundamentos de informática",
-    "Sistemas operativos",
-    "Windows",
-    "Linux",
-    "Redes",
-    "TCP/IP",
-    "DNS",
-    "DHCP",
-    "Direccionamiento IP",
-    "Seguridad de redes",
-    "Seguridad de cuentas",
-    "Contraseñas y MFA",
-    "Phishing",
-    "Ingeniería social",
-    "Protección de datos",
-    "Copias de seguridad",
-    "Gestión de vulnerabilidades",
-    "Laboratorios controlados",
-    "Respuesta a incidentes",
-  ].map((title) => ({ title })),
+    {
+      title: "Fundamentos de informática",
+      topics: [
+        ["Cómo funciona un computador", "carrera-ciberseguridad#Cómo funciona un computador"],
+      ],
+    },
+    {
+      title: "Sistemas operativos",
+      topics: [
+        ["Qué hace un sistema operativo", "carrera-ciberseguridad#Qué hace un sistema operativo"],
+      ],
+    },
+    {
+      title: "Windows",
+      topics: [
+        ["Asegurar un equipo con Windows", "carrera-ciberseguridad#Asegurar un equipo con Windows"],
+      ],
+    },
+    {
+      title: "Linux",
+      topics: [["Primeros pasos en Linux", "carrera-ciberseguridad#Primeros pasos en Linux"]],
+    },
+    {
+      title: "Redes",
+      topics: [
+        [
+          "Qué es una red: LAN, WAN e Internet",
+          "redes-fundamentos#Qué es una red: LAN, WAN e Internet",
+        ],
+        ["Router, switch y punto de acceso", "redes-fundamentos#Router, switch y punto de acceso"],
+        ["Cables y wifi", "redes-fundamentos#Cables y wifi"],
+      ],
+    },
+    {
+      title: "TCP/IP",
+      topics: [
+        [
+          "TCP/IP: capas, puertos y paquetes",
+          "carrera-ciberseguridad#TCP/IP: capas, puertos y paquetes",
+        ],
+        [
+          "Comandos ping, ipconfig y tracert",
+          "redes-fundamentos#Comandos ping, ipconfig y tracert",
+        ],
+      ],
+    },
+    {
+      title: "DNS",
+      topics: [
+        ["DNS: de nombres a direcciones", "redes-fundamentos#DNS: de nombres a direcciones"],
+      ],
+    },
+    {
+      title: "DHCP",
+      topics: [
+        ["DHCP: direcciones automáticas", "redes-fundamentos#DHCP: direcciones automáticas"],
+      ],
+    },
+    {
+      title: "Direccionamiento IP",
+      topics: [
+        ["Direcciones IP y máscara de red", "redes-fundamentos#Direcciones IP y máscara de red"],
+      ],
+    },
+    {
+      title: "Seguridad de redes",
+      topics: [
+        ["Seguridad básica del router", "redes-fundamentos#Seguridad básica del router"],
+        ["Redes wifi públicas", "ciberseguridad-desde-cero#Redes wifi públicas"],
+        ["Cortafuegos y segmentación", "carrera-ciberseguridad#Cortafuegos y segmentación"],
+      ],
+    },
+    {
+      title: "Seguridad de cuentas",
+      topics: [
+        ["Qué buscan los atacantes", "ciberseguridad-desde-cero#Qué buscan los atacantes"],
+        [
+          "Qué hacer si te hackean una cuenta",
+          "ciberseguridad-desde-cero#Qué hacer si te hackean una cuenta",
+        ],
+      ],
+    },
+    {
+      title: "Contraseñas y MFA",
+      topics: [
+        [
+          "Contraseñas fuertes y gestor de contraseñas",
+          "ciberseguridad-desde-cero#Contraseñas fuertes y gestor de contraseñas",
+        ],
+        ["Verificación en dos pasos", "ciberseguridad-desde-cero#Verificación en dos pasos"],
+      ],
+    },
+    {
+      title: "Phishing",
+      topics: [
+        ["Phishing: cómo reconocerlo", "ciberseguridad-desde-cero#Phishing: cómo reconocerlo"],
+      ],
+    },
+    {
+      title: "Ingeniería social",
+      topics: [["Ingeniería social", "ciberseguridad-desde-cero#Ingeniería social"]],
+    },
+    {
+      title: "Protección de datos",
+      topics: [["Cifrado y datos personales", "carrera-ciberseguridad#Cifrado y datos personales"]],
+    },
+    {
+      title: "Copias de seguridad",
+      topics: [["Copias de seguridad", "ciberseguridad-desde-cero#Copias de seguridad"]],
+    },
+    {
+      title: "Gestión de vulnerabilidades",
+      topics: [
+        ["Actualizaciones y antivirus", "ciberseguridad-desde-cero#Actualizaciones y antivirus"],
+        ["Gestión de vulnerabilidades", "carrera-ciberseguridad#Gestión de vulnerabilidades"],
+      ],
+    },
+    {
+      title: "Laboratorios controlados",
+      topics: [["Laboratorio propio y ética", "carrera-ciberseguridad#Laboratorio propio y ética"]],
+    },
+    {
+      title: "Respuesta a incidentes",
+      topics: [["Respuesta a incidentes", "carrera-ciberseguridad#Respuesta a incidentes"]],
+    },
+  ],
   finalProject: { title: "Proyecto final", steps: [] },
 });
 
