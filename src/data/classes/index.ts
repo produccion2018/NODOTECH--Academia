@@ -15,6 +15,8 @@ const loaders: Record<string, () => Promise<{ default: CourseContent }>> = {
   "automatizacion-sin-codigo": () => import("./automatizacion-sin-codigo"),
   "excel-basico": () => import("./excel-basico"),
   "visualizacion-de-datos": () => import("./visualizacion-de-datos"),
+  "marketing-digital-fundamentos": () => import("./marketing-digital-fundamentos"),
+  "contenido-para-redes": () => import("./contenido-para-redes"),
   "ciberseguridad-desde-cero": () => import("./ciberseguridad-desde-cero"),
 };
 
