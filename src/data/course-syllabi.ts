@@ -14,7 +14,8 @@ export type CourseSyllabus = {
 
 export const courseSyllabi: Record<string, CourseSyllabus> = {
   "html-desde-cero": {
-    objective: "Publicar una página personal bien estructurada, accesible y lista para darle estilo con CSS.",
+    objective:
+      "Publicar una página personal bien estructurada, accesible y lista para darle estilo con CSS.",
     prerequisites: ["Manejo básico del computador y del navegador", "No necesitas saber programar"],
     modules: [
       {
@@ -43,10 +44,12 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Página personal con presentación, enlaces a tus trabajos y un formulario de contacto.",
+    project:
+      "Página personal con presentación, enlaces a tus trabajos y un formulario de contacto.",
   },
   "javascript-desde-cero": {
-    objective: "Escribir programas sencillos en JavaScript y hacer que una página responda a lo que hace la persona.",
+    objective:
+      "Escribir programas sencillos en JavaScript y hacer que una página responda a lo que hace la persona.",
     prerequisites: ["HTML básico (o el curso HTML desde cero)"],
     modules: [
       {
@@ -55,6 +58,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
           ["Qué es JavaScript y dónde se ejecuta", "25 min"],
           ["Variables con let y const", "35 min"],
           ["Tipos de datos y operadores", "35 min"],
+          ["Null, undefined, BigInt y Symbol", "30 min"],
+          ["Operadores de asignación, lógicos y ternario", "30 min"],
         ],
       },
       {
@@ -62,24 +67,46 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         lessons: [
           ["Condicionales: if, else y switch", "35 min"],
           ["Bucles: for y while", "35 min"],
+          ["Ciclos do...while, anidados, break y continue", "35 min"],
           ["Funciones y parámetros", "40 min"],
+          ["Alcance, hoisting y formas de escribir una función", "35 min"],
+        ],
+      },
+      {
+        title: "Trabajar con datos",
+        lessons: [
           ["Arrays y objetos", "40 min"],
+          ["Métodos de arrays: agregar, buscar y transformar", "45 min"],
+          ["Objetos por dentro: métodos, anidados y desestructuración", "40 min"],
+          ["Métodos de texto y de números", "35 min"],
+          ["JSON, errores con try/catch y depuración", "40 min"],
         ],
       },
       {
         title: "JavaScript en la página",
         lessons: [
           ["Seleccionar elementos del DOM", "35 min"],
+          ["Crear, cambiar y quitar elementos del DOM", "40 min"],
           ["Eventos: clic, teclado y envío", "40 min"],
           ["Validar un formulario", "40 min"],
           ["Guardar datos con localStorage", "35 min"],
         ],
       },
+      {
+        title: "JavaScript moderno",
+        lessons: [
+          ["Clases: moldes para crear objetos", "40 min"],
+          ["Módulos: repartir el código en archivos", "30 min"],
+          ["Promesas, async/await y fetch", "45 min"],
+        ],
+      },
     ],
-    project: "Lista de tareas que agrega, marca y borra tareas, y las recuerda al recargar la página.",
+    project:
+      "Lista de tareas que agrega, marca y borra tareas, y las recuerda al recargar la página.",
   },
   "react-fundamentos": {
-    objective: "Construir una interfaz con componentes de React que muestra datos y responde a la persona.",
+    objective:
+      "Construir una interfaz con componentes de React que muestra datos y responde a la persona.",
     prerequisites: ["JavaScript: funciones, arrays y objetos", "HTML y CSS básicos"],
     modules: [
       {
@@ -110,7 +137,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
     project: "Buscador que consulta una API pública y muestra resultados con su página de detalle.",
   },
   "chatgpt-desde-cero": {
-    objective: "Usar ChatGPT para estudiar y trabajar con instrucciones claras, revisando lo que responde.",
+    objective:
+      "Usar ChatGPT para estudiar y trabajar con instrucciones claras, revisando lo que responde.",
     prerequisites: ["Cuenta de correo para registrarte en la herramienta"],
     modules: [
       {
@@ -136,10 +164,12 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Guía de estudio de un tema a elección, con las instrucciones usadas y las correcciones hechas.",
+    project:
+      "Guía de estudio de un tema a elección, con las instrucciones usadas y las correcciones hechas.",
   },
   "automatizacion-sin-codigo": {
-    objective: "Automatizar una tarea repetitiva de estudio o trabajo conectando herramientas sin programar.",
+    objective:
+      "Automatizar una tarea repetitiva de estudio o trabajo conectando herramientas sin programar.",
     prerequisites: ["Manejo de correo y hojas de cálculo en línea"],
     modules: [
       {
@@ -165,7 +195,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Flujo que recibe solicitudes desde un formulario, las registra y avisa a la persona responsable.",
+    project:
+      "Flujo que recibe solicitudes desde un formulario, las registra y avisa a la persona responsable.",
   },
   "excel-basico": {
     objective: "Organizar datos de trabajo en Excel y obtener totales y resúmenes confiables.",
@@ -225,7 +256,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Tablero de una página con tres indicadores y una conclusión escrita a partir de un conjunto de datos abierto.",
+    project:
+      "Tablero de una página con tres indicadores y una conclusión escrita a partir de un conjunto de datos abierto.",
   },
   "sql-desde-cero": {
     objective: "Consultar una base de datos con SQL para responder preguntas concretas.",
@@ -255,7 +287,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Informe con diez consultas que responden preguntas de negocio sobre una base de ventas.",
+    project:
+      "Informe con diez consultas que responden preguntas de negocio sobre una base de ventas.",
   },
   "marketing-digital-fundamentos": {
     objective: "Armar un plan de marketing digital simple para un emprendimiento o proyecto real.",
@@ -341,6 +374,7 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         title: "Dispositivos y datos",
         lessons: [
           ["Actualizaciones y antivirus", "25 min"],
+          ["Malware: reconocerlo y contenerlo", "35 min"],
           ["Redes wifi públicas", "25 min"],
           ["Copias de seguridad", "30 min"],
           ["Qué hacer si te hackean una cuenta", "30 min"],
@@ -350,7 +384,8 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
     project: "Plan de seguridad personal aplicado a tus propias cuentas y dispositivos.",
   },
   "introduccion-ux-ui": {
-    objective: "Diseñar y probar el prototipo de una pantalla a partir de las necesidades de quien la usa.",
+    objective:
+      "Diseñar y probar el prototipo de una pantalla a partir de las necesidades de quien la usa.",
     prerequisites: ["Ninguno"],
     modules: [
       {
@@ -378,10 +413,12 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
         ],
       },
     ],
-    project: "Prototipo navegable de una app sencilla, con los hallazgos de una prueba de usabilidad.",
+    project:
+      "Prototipo navegable de una app sencilla, con los hallazgos de una prueba de usabilidad.",
   },
   "redes-fundamentos": {
-    objective: "Entender cómo viaja la información por una red y resolver problemas comunes de conexión.",
+    objective:
+      "Entender cómo viaja la información por una red y resolver problemas comunes de conexión.",
     prerequisites: ["Manejo básico del computador"],
     modules: [
       {
@@ -390,12 +427,14 @@ export const courseSyllabi: Record<string, CourseSyllabus> = {
           ["Qué es una red: LAN, WAN e Internet", "25 min"],
           ["Router, switch y punto de acceso", "30 min"],
           ["Cables y wifi", "25 min"],
+          ["Modelo OSI: siete capas para encontrar una falla", "35 min"],
         ],
       },
       {
         title: "Direcciones y servicios",
         lessons: [
           ["Direcciones IP y máscara de red", "40 min"],
+          ["Subredes: dividir una red con sentido", "45 min"],
           ["DHCP: direcciones automáticas", "25 min"],
           ["DNS: de nombres a direcciones", "30 min"],
         ],

@@ -70,7 +70,41 @@ export type Activity = {
   title: string;
   instructions: string;
   kind: "ejercicio" | "entrega" | "proyecto";
+  objective?: string;
+  durationMinutes?: number;
+  /** Lo que se necesita para hacerla. */
+  resources?: string[];
+  /** Criterios con los que se evalúa. */
+  criteria?: string[];
+  /** Qué se entrega y en qué formato. */
+  deliverable?: string;
+  /** Orientación que recibe el estudiante al terminar. */
+  feedback?: string;
 };
+
+/** Parte del guion docente: lo que dice el avatar y lo que se ve mientras lo dice. */
+export type ScriptPart = {
+  section: "apertura" | "explicacion" | "demostracion" | "ejemplo" | "resumen";
+  text: string;
+  screen?: string;
+};
+
+export type CommonMistake = { mistake: string; fix: string };
+
+/**
+ * Pregunta del repaso previo a la clase siguiente. Con opciones se corrige sola; sin opciones es
+ * abierta y `expected` guía la respuesta.
+ */
+export type ReviewQuestion = {
+  id: string;
+  prompt: string;
+  expected: string;
+  options?: string[];
+  /** Posición de la opción correcta. */
+  answer?: number;
+};
+
+export type ReviewMode = "sin-ia" | "con-ia" | "practica";
 
 export type Resource = { title: string; url: string; kind: "pdf" | "imagen" | "enlace" };
 
@@ -102,6 +136,13 @@ export type CurriculumClass = {
   exampleLanguage?: string;
   activity?: Activity;
   evaluation?: Evaluation;
+  /** Guion para grabar el video. Solo se muestra en el panel. */
+  script?: ScriptPart[];
+  commonMistakes?: CommonMistake[];
+  goodPractices?: string[];
+  /** Preguntas sobre esta clase que se responden antes de empezar la siguiente. */
+  review?: ReviewQuestion[];
+  reviewMode?: ReviewMode;
   resources?: Resource[];
 };
 

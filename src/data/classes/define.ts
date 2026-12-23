@@ -13,7 +13,7 @@ export type ClassContent = Omit<CurriculumClass, "id" | "title" | "contentRef">;
 type QuestionSpec = (id: string) => Question;
 
 /** Reparte la opción correcta de forma estable para que no quede siempre en el mismo lugar. */
-function stablePosition(text: string, size: number) {
+export function stablePosition(text: string, size: number) {
   let hash = 7;
   for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return (hash >>> 3) % size;

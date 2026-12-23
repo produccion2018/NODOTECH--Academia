@@ -1,6 +1,7 @@
 import { getCourse } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { CurriculumClass } from "@/data/curriculum-types";
+import { completeClass, type CourseGuides } from "./complete";
 import type { ClassContent } from "./define";
 
 /**
@@ -42,6 +43,21 @@ const libraryLoaders: Record<string, () => Promise<{ default: CourseContent }>> 
   "carrera-ux": () => import("./carrera-ux"),
 };
 
+/** Guion docente, errores comunes, buenas prácticas, repaso y ficha de actividad de cada clase. */
+const guideLoaders = import.meta.glob<{ default: CourseGuides }>("./guias/*.ts");
+
+async function loadSource(source: string): Promise<CourseContent | undefined> {
+  const load = loaders[source] ?? libraryLoaders[source];
+  if (!load) return undefined;
+  const [content, guides] = await Promise.all([load(), guideLoaders[`./guias/${source}.ts`]?.()]);
+  return Object.fromEntries(
+    Object.entries(content.default).map(([title, cls]) => [
+      title,
+      completeClass(title, cls, guides?.default[title]),
+    ]),
+  );
+}
+
 const cache = new Map<string, CourseContent>();
 
 export const coursesWithContent = Object.keys(loaders);
@@ -73,8 +89,9 @@ export function isClassContentReady(slug: string) {
 export async function loadClassContent(slug: string) {
   await Promise.all(
     sourcesOf(slug).map(async (source) => {
-      const load = loaders[source] ?? libraryLoaders[source];
-      if (load && !cache.has(source)) cache.set(source, (await load()).default);
+      if (cache.has(source)) return;
+      const content = await loadSource(source);
+      if (content) cache.set(source, content);
     }),
   );
   return cache.get(slug);

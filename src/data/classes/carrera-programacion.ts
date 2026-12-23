@@ -1833,6 +1833,190 @@ Si usas una API con clave, no la incluyas en la entrega ni en capturas.`,
       ],
     ],
   }),
+  "TypeScript: tipos que avisan antes": clase({
+    description:
+      "Agregas tipos a JavaScript, modelas datos y dejas que el editor encuentre errores antes de ejecutar.",
+    durationMinutes: 45,
+    objectives: [
+      "Escribir tipos básicos y de objetos",
+      "Modelar opciones con uniones",
+      "Interpretar un error de TypeScript",
+    ],
+    topics: ["Por qué tipos", "Tipos y objetos", "Uniones y opcionales", "Límites"],
+    concepts: [
+      ["TypeScript", "Lenguaje que agrega tipos a JavaScript y se convierte en él."],
+      ["Inferencia", "Capacidad de deducir el tipo sin que lo escribas."],
+      ["Unión", 'Tipo que admite una de varias opciones, como `"mañana" | "tarde"`.'],
+      ["Compilar", "Transformar TypeScript en el JavaScript que se ejecuta."],
+    ],
+    theory: `Escribes \`cliente.telfono\` y JavaScript no protesta. Lo descubre un usuario, un viernes, cuando ve "undefined" en su recibo. TypeScript subraya la palabra mientras escribes.
+
+## Qué es
+
+JavaScript con **tipos**. Todo lo que sabes sigue sirviendo. Los archivos terminan en \`.ts\`, o \`.tsx\` con React. Al **compilar**, los tipos desaparecen y queda JavaScript normal: el navegador nunca los ve.
+
+## Escribir tipos
+
+\`function total(precio: number, cantidad: number): number\`. Muchas veces no hace falta: en \`const ciudad = "Neiva"\` se **infiere** que es texto. Escribe tipos en los parámetros y en los datos compartidos.
+
+Para un objeto: \`type Cita = { paciente: string; hora: string; nota?: string }\`. El signo \`?\` dice que puede faltar, y te obligará a comprobarlo antes de usarlo.
+
+## Uniones
+
+\`type Estado = "pendiente" | "confirmada" | "cancelada"\`. Si escribes \`"confirmda"\`, hay error. Vale más que un texto libre y que cinco comentarios.
+
+## Leer el error
+
+\`Argument of type 'string' is not assignable to parameter of type 'number'\`: enviaste un texto donde se esperaba un número. Lee la última línea primero; suele ser la más concreta.
+
+## Hasta dónde llega
+
+Los tipos no revisan los datos que llegan de una API o de un formulario mientras el programa corre. Eso se valida aparte, por ejemplo con Zod. Y evita \`any\`: apaga la alarma. Si no conoces el tipo, usa \`unknown\` y compruébalo.
+
+Empieza en un proyecto pequeño y deja activado el modo \`strict\`.`,
+    example: `type Estado = "pendiente" | "confirmada" | "cancelada";
+
+type Cita = {
+  paciente: string;
+  minutos: number;
+  estado: Estado;
+  nota?: string; // puede faltar
+};
+
+function resumir(cita: Cita): string {
+  const nota = cita.nota ? \` (\${cita.nota.toLowerCase()})\` : "";
+  return \`\${cita.paciente}: \${cita.minutos} min, \${cita.estado}\${nota}\`;
+}
+
+const citas: Cita[] = [
+  { paciente: "Berta", minutos: 30, estado: "confirmada" },
+  { paciente: "Saúl", minutos: 45, estado: "pendiente", nota: "PRIMERA VEZ" },
+];
+
+citas.forEach((c) => console.log(resumir(c)));
+// Berta: 30 min, confirmada
+// Saúl: 45 min, pendiente (primera vez)
+
+// Estas líneas no compilan, y esa es la idea:
+// resumir({ paciente: "Ema", minutos: "30", estado: "confirmada" });
+//   'string' no se puede asignar a 'number'
+// const e: Estado = "confirmda";`,
+    exampleLanguage: "typescript",
+    slidesTitle: "El corrector ortográfico del código",
+    slides: [
+      {
+        title: "El error que encontró un cliente",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "JavaScript", items: ["cliente.telfono", "undefined en el recibo"] },
+            { title: "TypeScript", items: ["Subrayado rojo", "Antes de publicar"] },
+          ],
+        },
+      },
+      {
+        title: "Los tipos no viajan",
+        diagram: {
+          kind: "flujo",
+          steps: ["archivo.ts", "Comprobar tipos", "Compilar", "JavaScript normal", "Navegador"],
+        },
+      },
+      {
+        title: "Describir un dato",
+        code: {
+          language: "typescript",
+          source: `type Producto = {
+  nombre: string;
+  precio: number;
+  descuento?: number;
+};`,
+        },
+      },
+      {
+        title: "Solo estas opciones",
+        code: {
+          language: "typescript",
+          source: `type Turno = "mañana" | "tarde" | "noche";
+const mio: Turno = "tarde";`,
+        },
+      },
+      {
+        title: "Traducir el mensaje",
+        diagram: {
+          kind: "tabla",
+          headers: ["Dice", "Significa"],
+          rows: [
+            ["not assignable to 'number'", "Enviaste otro tipo"],
+            ["possibly 'undefined'", "Puede faltar: compruébalo"],
+            ["Property does not exist", "Nombre mal escrito o no definido"],
+          ],
+        },
+      },
+      {
+        title: "Lo que no hace",
+        points: [
+          "No valida lo que llega de una API.",
+          "No corrige una fórmula equivocada.",
+          "No protege si escribes any en todo.",
+        ],
+      },
+      {
+        title: "Para empezar sin sufrir",
+        points: [
+          "Activa strict.",
+          "Tipa parámetros y datos compartidos.",
+          "Prefiere uniones a texto libre.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Ponle tipos a un programa",
+      instructions: `Elige un ejercicio tuyo con objetos y funciones, o el parqueadero.
+
+- Cambia la extensión a \`.ts\` y anota los primeros cinco errores que aparezcan.
+- Define un \`type\` para cada dato y una unión para los estados.
+- Marca un campo opcional y maneja el caso en que falte.
+- Escribe tres líneas que deberían fallar y comprueba que TypeScript las rechaza.
+- Busca un error real que tu versión en JavaScript permitía.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué recibe el navegador después de compilar TypeScript?",
+        "JavaScript sin tipos",
+        ["El archivo .ts", "Un programa de Windows", "Solo los tipos"],
+        "Los tipos se usan al desarrollar y se eliminan.",
+      ),
+      opcion(
+        '`type Talla = "S" | "M" | "L"`. ¿Qué valor produce error?',
+        '"XL"',
+        ['"S"', '"M"', '"L"'],
+        "No está entre las opciones de la unión.",
+      ),
+      opcion(
+        "¿Qué significa `correo?: string`?",
+        "Que el correo puede faltar",
+        ["Que es secreto", "Que es un número", "Que es obligatorio"],
+        "Hay que comprobar que exista antes de usarlo.",
+      ),
+      opcion(
+        "Una API devuelve datos con forma distinta a la esperada. ¿TypeScript lo detecta al ejecutar?",
+        "No, hay que validar los datos",
+        ["Sí, siempre", "Solo en Chrome", "Solo con any"],
+        "Los tipos ya no existen cuando el programa corre.",
+      ),
+      vf(
+        "Usar `any` en todas partes elimina casi todo el beneficio de TypeScript.",
+        true,
+        "Le indica al compilador que no revise.",
+      ),
+    ],
+    resources: [
+      [
+        "TypeScript: manual de introducción (en inglés)",
+        "https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html",
+      ],
+    ],
+  }),
 };
 
 export default content;

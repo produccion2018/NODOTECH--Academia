@@ -1587,6 +1587,177 @@ Incluye el plan en la entrega final junto con perfil renovado, calendario de un 
       ],
     ],
   }),
+  "Informe mensual de redes sociales": clase({
+    description:
+      "Reúnes datos de varias redes, los conectas con el objetivo de la cuenta y propones el mes siguiente.",
+    durationMinutes: 35,
+    objectives: [
+      "Recoger datos comparables entre redes",
+      "Combinar cifras y comentarios",
+      "Proponer cambios para el siguiente calendario",
+    ],
+    topics: ["Recoger datos", "Comparar redes", "Escuchar comentarios", "Proponer"],
+    concepts: [
+      ["Tasa de interacción", "Interacciones divididas entre las personas alcanzadas, por cien."],
+      ["Análisis cualitativo", "Lectura ordenada de comentarios y mensajes para encontrar temas."],
+      ["Pieza destacada", "Publicación que superó claramente lo habitual de esa cuenta."],
+      ["Aprendizaje", "Conclusión que cambia lo que harás después."],
+    ],
+    theory: `El video con más vistas del mes fue el del gato que entró a la biblioteca. ¿Conclusión: más gatos? Depende. La biblioteca quería que la gente se inscribiera al club de lectura, y el gato no trajo a nadie. Una publicación sencilla con horarios trajo catorce.
+
+## Recoge siempre igual
+
+Elige un día fijo y un período igual: del 1 al 30. Guarda en una hoja: fecha, red, tema, formato, alcance, interacciones, guardados, clics y resultado. No esperes: algunas plataformas dejan de mostrar datos antiguos.
+
+## Compara lo comparable
+
+Una "visualización" no significa lo mismo en todas las redes. No sumes vistas de TikTok con alcance de Instagram para lograr un total enorme. Compara cada red **consigo misma**, mes contra mes, y usa la **tasa de interacción** para no premiar solo a las piezas que llegaron a más gente. Declara la fórmula, porque hay varias.
+
+## Lee, no solo cuentes
+
+Agrupa los comentarios por tema: preguntas, elogios, quejas, ideas. Si doce personas preguntaron el horario, tu biografía no lo dice. Copia dos o tres frases textuales sin nombres.
+
+## Busca patrones
+
+Mira las tres mejores y las tres peores. ¿Qué comparten: tema, formato, primer segundo, hora? Con doce piezas al mes hay pistas, no certezas. Escribe "parece que" y pruébalo.
+
+## Cierra con el próximo mes
+
+Tres decisiones: algo que **mantienes**, algo que **dejas** y algo que **pruebas**. Muéstralas ya convertidas en publicaciones del calendario. Esa es la parte que tu cliente recordará.`,
+    example: `BIBLIOTECA "LA CEIBA" · septiembre · objetivo: inscripciones al club (datos inventados)
+
+RESULTADO: 21 inscripciones (agosto: 13; meta: 20)
+
+ Pieza                         Red        Alcance   Interacción   Inscripciones
+ El gato en la biblioteca      TikTok     18.400    6 %           0
+ Horario y cómo inscribirse    Instagram   1.150    4 %           14
+ "¿Qué libro prestarías?"      Facebook      890    11 %          5
+ Afiche con mucho texto        Instagram     310    1 %           0
+
+LO QUE NOS DIJERON (34 comentarios)
+ 12 preguntan el horario · 9 cuentan un recuerdo · 8 elogian · 5 piden club infantil
+
+OCTUBRE
+ Mantener   pregunta semanal en Facebook
+ Dejar      afiches con texto largo
+ Probar     video corto que termine en "así te inscribes", 2 veces
+ Arreglar   horario en la biografía, hoy mismo`,
+    exampleLanguage: "text",
+    slidesTitle: "Lo que la comunidad te enseñó este mes",
+    slides: [
+      {
+        title: "El gato y el horario",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Gato: inscripciones", value: 0 },
+            { label: "Horario: inscripciones", value: 14 },
+          ],
+          unit: "personas (inventado)",
+        },
+      },
+      {
+        title: "Una hoja, cada mes igual",
+        diagram: {
+          kind: "tabla",
+          headers: ["Guarda", "Para"],
+          rows: [
+            ["Tema y formato", "Buscar patrones"],
+            ["Alcance e interacción", "Comparar"],
+            ["Resultado", "Saber si sirvió"],
+          ],
+        },
+      },
+      {
+        title: "No sumes peras con mangos",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Error", items: ["Vistas de TikTok + alcance de Instagram"] },
+            { title: "Mejor", items: ["Cada red contra su propio mes anterior"] },
+          ],
+        },
+      },
+      {
+        title: "Interacción con fórmula visible",
+        diagram: {
+          kind: "flujo",
+          steps: ["98 interacciones", "÷ 890 alcanzadas", "× 100", "11 %"],
+        },
+      },
+      {
+        title: "Doce personas preguntaron lo mismo",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Agrupar comentarios",
+            '"¿Qué horario?" × 12',
+            "Falta en la biografía",
+            "Corregir",
+          ],
+        },
+      },
+      {
+        title: "Mejores y peores, lado a lado",
+        points: ["¿Qué comparten?", "¿Es patrón o casualidad?", "¿Cómo lo pruebas?"],
+      },
+      {
+        title: "Cierra con tres verbos",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Mantener", items: ["Lo que trae resultados"] },
+            { title: "Dejar", items: ["Lo que cansa y no sirve"] },
+            { title: "Probar", items: ["Una idea con medida"] },
+          ],
+        },
+      },
+    ],
+    activity: {
+      title: "Informe de una cuenta viva",
+      instructions: `Trabaja con una cuenta tuya o de una organización que te dé permiso. Sin acceso, registra durante dos semanas los datos públicos de una cuenta.
+
+- Arma la hoja con al menos diez publicaciones.
+- Calcula la tasa de interacción y escribe la fórmula.
+- Clasifica 20 comentarios por tema, sin copiar nombres.
+- Compara tres mejores y tres peores.
+- Presenta mantener, dejar y probar con tres publicaciones ya redactadas.`,
+    },
+    questions: [
+      opcion(
+        "Una pieza tuvo muchas vistas y ninguna inscripción, que era el objetivo. ¿Qué concluyes?",
+        "Dio visibilidad, pero no ayudó al objetivo",
+        ["Fue la mejor en todo", "Hay que borrar la cuenta", "Las inscripciones no importan"],
+        "Se evalúa frente al objetivo de la cuenta.",
+      ),
+      opcion(
+        "45 interacciones con 900 personas alcanzadas dan una tasa de…",
+        "5 %",
+        ["45 %", "20 %", "0,5 %"],
+        "45 ÷ 900 × 100.",
+      ),
+      opcion(
+        "¿Por qué no se suman las vistas de dos redes distintas?",
+        "Cada red define la vista a su manera",
+        ["Porque es ilegal", "Porque son muy pocas", "Porque Excel no puede"],
+        "El total mezclaría cosas diferentes.",
+      ),
+      opcion(
+        "Doce comentarios preguntan la dirección. ¿Cuál es la mejor acción?",
+        "Ponerla en un lugar visible del perfil",
+        ["Responder solo al primero", "Ocultar los comentarios", "Publicar un meme"],
+        "El patrón muestra información que falta.",
+      ),
+      vf(
+        "Con pocas publicaciones conviene hablar de pistas y volver a probar.",
+        true,
+        "Un resultado aislado puede ser casualidad.",
+      ),
+    ],
+    resources: [
+      ["Instagram: acerca de las estadísticas", "https://help.instagram.com/788388387972460"],
+    ],
+  }),
 };
 
 export default content;

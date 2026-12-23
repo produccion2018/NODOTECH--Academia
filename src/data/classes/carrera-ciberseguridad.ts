@@ -1770,6 +1770,193 @@ Completa el proyecto con inventario, línea base, plano de red, plan de vulnerab
       ["CAI Virtual de la Policía Nacional", "https://caivirtual.policia.gov.co/"],
     ],
   }),
+  "Seguridad web desde la defensa": clase({
+    description:
+      "Entiendes los errores que dejan expuesto un sitio y los corriges en una aplicación propia de práctica.",
+    durationMinutes: 45,
+    objectives: [
+      "Explicar inyección, XSS y fallas de acceso",
+      "Aplicar la defensa que corresponde",
+      "Revisar un sitio propio con una lista",
+    ],
+    topics: ["Datos no confiables", "Inyección y XSS", "Control de acceso", "Revisión autorizada"],
+    concepts: [
+      ["Inyección", "Falla en la que un dato se interpreta como una orden."],
+      ["XSS", "Falla que permite que código ajeno corra en el navegador de otra persona."],
+      ["Control de acceso", "Comprobación de que alguien puede ver o cambiar un recurso."],
+      ["Consulta parametrizada", "Consulta que envía los datos separados de la orden SQL."],
+    ],
+    theory: `Una biblioteca muestra "tu préstamo" en la dirección \`/prestamos/120\`. Una estudiante escribe 121 por curiosidad y ve el nombre y el teléfono de otra persona. No hubo ningún truco de película. El sitio nunca preguntó: ¿esto es tuyo?
+
+## Todo lo que llega es desconocido
+
+Formularios, direcciones, cookies, archivos y respuestas de otros servicios. La regla: **no confiar y comprobar en el servidor**. Lo que se valida en el navegador ayuda a la persona, pero se puede saltar.
+
+## Tres fallas y su defensa
+
+- **Control de acceso**: comprueba en cada pedido que ese usuario puede ver *ese* registro. Esconder el botón no protege.
+- **Inyección**: si armas una consulta pegando texto, un dato puede volverse orden. Defensa: **consultas parametrizadas**.
+- **XSS**: un comentario que contiene código se ejecuta en la pantalla de otros. Defensa: mostrarlo como texto; React lo hace por defecto, salvo que lo evites a propósito.
+
+La organización OWASP publica una lista de los diez riesgos más importantes: úsala como guía de revisión.
+
+## Lo que se configura
+
+HTTPS en todo el sitio, dependencias actualizadas, mensajes de error sin detalles internos, límite de intentos de ingreso y registro de actividad sin contraseñas. La fecha de una copia probada también es seguridad.
+
+## Solo con permiso
+
+Revisar un sitio ajeno sin autorización puede ser delito en Colombia, por la Ley 1273 de 2009, aunque "solo quisieras ayudar". Practica en tu aplicación local o en laboratorios creados para eso. Si encuentras algo por accidente, detente, no descargues datos y repórtalo por el canal oficial.`,
+    example: `// Aplicación propia de práctica: tres defensas
+
+// 1. Acceso: ¿este préstamo es de quien pregunta?
+function verPrestamo(usuario, id, prestamos) {
+  const prestamo = prestamos.find((p) => p.id === id);
+  if (!prestamo || prestamo.usuarioId !== usuario.id) {
+    return { estado: 404 }; // no revela si existe
+  }
+  return { estado: 200, prestamo };
+}
+
+// 2. Consulta: la orden y el dato viajan separados
+const consulta = {
+  texto: "SELECT titulo FROM libros WHERE autor = $1",
+  valores: ["García Márquez"],
+};
+
+// 3. Mostrar un comentario como texto, nunca como código
+const escapar = (t) =>
+  t.replace(/[&<>"']/g, (c) => \`&#\${c.charCodeAt(0)};\`);
+
+const prestamos = [
+  { id: 120, usuarioId: "ana", libro: "La vorágine" },
+  { id: 121, usuarioId: "leo", libro: "María" },
+];
+console.log(verPrestamo({ id: "ana" }, 120, prestamos).estado); // 200
+console.log(verPrestamo({ id: "ana" }, 121, prestamos).estado); // 404
+console.log(consulta.valores.length); // 1
+console.log(escapar("<b>Hola</b>")); // &#60;b&#62;Hola&#60;/b&#62;`,
+    exampleLanguage: "javascript",
+    slidesTitle: "Tu página recibe a desconocidos",
+    slides: [
+      {
+        title: "Cambió 120 por 121",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "/prestamos/120: tuyo",
+            "/prestamos/121: de otra persona",
+            "El sitio no preguntó",
+          ],
+        },
+      },
+      {
+        title: "Dónde se valida",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "En el navegador", items: ["Ayuda a la persona", "Se puede saltar"] },
+            { title: "En el servidor", items: ["Protege de verdad"] },
+          ],
+        },
+      },
+      {
+        title: "Falla y defensa",
+        diagram: {
+          kind: "tabla",
+          headers: ["Falla", "Defensa"],
+          rows: [
+            ["Ver lo ajeno", "Comprobar dueño en cada pedido"],
+            ["Inyección", "Consulta parametrizada"],
+            ["XSS", "Mostrar como texto"],
+          ],
+        },
+      },
+      {
+        title: "Orden y dato, separados",
+        code: {
+          language: "sql",
+          source: `SELECT titulo FROM libros WHERE autor = $1;
+-- $1 siempre es un dato, nunca una orden`,
+        },
+      },
+      {
+        title: "El mensaje de error que habla de más",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Habla de más", items: ['"Error en tabla usuarios, línea 42"'] },
+            { title: "Suficiente", items: ['"No pudimos procesarlo. Código 7F3"'] },
+          ],
+        },
+      },
+      {
+        title: "Curiosidad con límites",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "¿Es mío o tengo permiso?",
+            "Sí: revisar",
+            "No: no tocar",
+            "Hallazgo accidental: reportar",
+          ],
+        },
+      },
+      {
+        title: "Lista para tu sitio",
+        points: [
+          "Acceso comprobado por registro.",
+          "Consultas con parámetros.",
+          "Dependencias al día.",
+          "Copia probada.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Revisión defensiva de tu propia aplicación",
+      instructions: `Usa un proyecto tuyo en local o el ejemplo de la clase. No pruebes sitios de otras personas.
+
+- Dibuja por dónde entran datos y marca cuáles se comprueban en el servidor.
+- Escribe una prueba en la que una persona pide un registro ajeno y comprueba que se niega.
+- Guarda un comentario con \`<b>texto</b>\` y demuestra que se ve tal cual.
+- Busca una consulta armada pegando texto y corrígela.
+- Entrega un informe con hallazgo, riesgo, corrección y prueba.`,
+    },
+    questions: [
+      opcion(
+        "Una persona cambia un número en la dirección y ve datos ajenos. ¿Qué falló?",
+        "El control de acceso",
+        ["El diseño responsive", "La velocidad", "El DNS"],
+        "El servidor debía comprobar que el registro le pertenece.",
+      ),
+      opcion(
+        "¿Cuál es la defensa principal contra la inyección SQL?",
+        "Consultas parametrizadas",
+        ["Ocultar el formulario", "Usar mayúsculas", "Cambiar el puerto"],
+        "Los datos nunca se mezclan con la orden.",
+      ),
+      opcion(
+        "¿Dónde es indispensable validar?",
+        "En el servidor",
+        ["Solo en el navegador", "En el logotipo", "En el correo"],
+        "La validación del navegador se puede evitar.",
+      ),
+      opcion(
+        "Encuentras por accidente datos expuestos en un sitio ajeno. ¿Qué haces?",
+        "Me detengo y lo reporto por el canal oficial",
+        ["Descargo todo como prueba", "Lo publico en redes", "Sigo buscando más"],
+        "Avanzar sin autorización puede causar daño y ser delito.",
+      ),
+      vf(
+        'Esconder el botón "Eliminar" impide que alguien sin permiso elimine.',
+        false,
+        "El pedido puede enviarse igual; hay que comprobarlo en el servidor.",
+      ),
+    ],
+    resources: [
+      ["OWASP Top 10: riesgos en aplicaciones web", "https://owasp.org/www-project-top-ten/"],
+    ],
+  }),
 };
 
 export default content;

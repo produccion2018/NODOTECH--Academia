@@ -1534,6 +1534,203 @@ Entrega la estructura de carpetas, el resultado y una lista de tres cosas que ha
     ],
     resources: [["Sass: guía básica (en inglés)", "https://sass-lang.com/guide/"]],
   }),
+  "Modelo de caja": clase({
+    description:
+      "Calculas cuánto ocupa un elemento y controlas relleno, borde y margen sin adivinar.",
+    durationMinutes: 35,
+    objectives: [
+      "Identificar las cuatro partes de una caja",
+      "Calcular su tamaño real",
+      "Elegir entre padding, margin y gap",
+    ],
+    topics: [
+      "Contenido, relleno, borde y margen",
+      "box-sizing",
+      "Bloque y en línea",
+      "Desbordamiento",
+    ],
+    concepts: [
+      [
+        "Modelo de caja",
+        "Regla que describe cada elemento como contenido, relleno, borde y margen.",
+      ],
+      ["Padding", "Espacio interno entre el contenido y el borde."],
+      ["Margin", "Espacio externo que separa de otros elementos."],
+      ["box-sizing", "Propiedad que decide si el ancho incluye relleno y borde."],
+    ],
+    theory: `Un cuadro enmarcado tiene la pintura, el paspartú, el marco y el espacio hasta el siguiente cuadro. En CSS se llaman **contenido**, **padding**, **border** y **margin**. Todo elemento, hasta una palabra en negrita, es una caja.
+
+## La cuenta que sorprende
+
+Escribes \`width: 300px\`, \`padding: 20px\` y \`border: 2px solid\`. Por defecto, el ancho visible es 300 + 40 + 4 = **344**. En un celular de 340 aparece una barra horizontal.
+
+Con \`box-sizing: border-box\`, los 300 incluyen relleno y borde. Por eso casi todos los proyectos comienzan aplicándolo a todos los elementos.
+
+## ¿Padding o margin?
+
+- **Padding**: aire dentro. El fondo lo pinta y, en un botón, agranda la zona que se puede tocar.
+- **Margin**: distancia con otros. Es transparente. \`margin-inline: auto\` centra un bloque con ancho definido.
+- **Gap**: distancia entre hijos de flexbox o grid; evita márgenes sobrantes al final.
+
+Dos márgenes verticales vecinos pueden **unirse**: 24 y 16 no dan 40, sino 24. No es un error.
+
+## Bloque y en línea
+
+Un \`div\` o un \`p\` son de bloque: ocupan el renglón completo. Un \`a\` o un \`strong\` van en línea: ignoran \`width\` y \`height\`. Con \`inline-block\` siguen en el renglón y aceptan medidas.
+
+## Cuando el contenido no cabe
+
+Evita alturas fijas: si alguien agranda la letra, el texto se sale. Usa \`min-height\`. Para imágenes, \`max-width: 100%\`.
+
+## Mirarlo
+
+En las herramientas del navegador, la pestaña de estilos calculados dibuja la caja con sus números. Antes de cambiar valores al azar, míralos.`,
+    example: `/* Punto de partida de casi cualquier proyecto */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.tarjeta {
+  width: 100%;
+  max-width: 300px; /* incluye relleno y borde */
+  padding: 20px; /* aire dentro */
+  border: 2px solid #1f6f78;
+  margin-inline: auto; /* centrada */
+  min-height: 120px; /* crece si el texto crece */
+}
+
+.boton {
+  display: inline-block; /* un enlace que acepta medidas */
+  padding: 12px 20px; /* zona cómoda para el dedo */
+}
+
+.lista {
+  display: grid;
+  gap: 16px; /* distancia entre hijos, sin sobras */
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}`,
+    exampleLanguage: "css",
+    slidesTitle: "Todo en la página es una caja",
+    slides: [
+      {
+        title: "Un cuadro en la pared",
+        diagram: {
+          kind: "tabla",
+          headers: ["Cuadro", "CSS"],
+          rows: [
+            ["Pintura", "contenido"],
+            ["Paspartú", "padding"],
+            ["Marco", "border"],
+            ["Espacio al siguiente", "margin"],
+          ],
+        },
+      },
+      {
+        title: "300 que ocupan 344",
+        diagram: { kind: "flujo", steps: ["300 ancho", "+ 40 relleno", "+ 4 borde", "= 344"] },
+      },
+      {
+        title: "Cambiar la cuenta",
+        code: {
+          language: "css",
+          source: `* {
+  box-sizing: border-box; /* 300 son 300 */
+}`,
+        },
+      },
+      {
+        title: "¿Dónde pongo el espacio?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "padding", items: ["Dentro", "Lo pinta el fondo"] },
+            { title: "margin", items: ["Fuera", "Transparente"] },
+            { title: "gap", items: ["Entre hijos"] },
+          ],
+        },
+      },
+      {
+        title: "24 y 16 no siempre suman 40",
+        diagram: {
+          kind: "flujo",
+          steps: ["Margen inferior 24", "Margen superior 16", "Se unen", "Quedan 24"],
+        },
+      },
+      {
+        title: "Bloque o en línea",
+        diagram: {
+          kind: "tabla",
+          headers: ["Tipo", "Ancho propio", "Ejemplo"],
+          rows: [
+            ["block", "Sí, llena el renglón", "p, div"],
+            ["inline", "No", "a, strong"],
+            ["inline-block", "Sí, en el renglón", "botón"],
+          ],
+        },
+      },
+      {
+        title: "Si algo se sale de la pantalla",
+        points: [
+          "Mira la caja en el navegador.",
+          "Busca anchos y altos fijos.",
+          "Comprueba box-sizing.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Radiografía de una tarjeta",
+      instructions: `Construye una tarjeta de producto con foto, título, precio y botón.
+
+- Calcula a mano su ancho total con y sin \`border-box\` y compruébalo en el navegador.
+- Dibuja las cuatro partes con sus medidas.
+- Logra un botón de al menos 44 px de alto usando relleno.
+- Pon un título de cuatro renglones y amplía la letra al 200 %: nada debe cortarse.
+- Provoca la unión de dos márgenes y explícala.`,
+    },
+    questions: [
+      opcion(
+        "Con el cálculo por defecto, width 200, padding 10 y border 5 ocupan…",
+        "230 px",
+        ["200 px", "215 px", "220 px"],
+        "Se suman ambos lados: 200 + 20 + 10.",
+      ),
+      opcion(
+        "Quieres agrandar la zona que se puede tocar de un botón. ¿Qué usas?",
+        "padding",
+        ["margin", "outline", "gap"],
+        "El relleno hace parte del botón; el margen no.",
+      ),
+      opcion(
+        "Un enlace ignora el width que escribiste. ¿Por qué?",
+        "Es un elemento en línea",
+        ["Los enlaces no aceptan CSS", "Falta una imagen", "El ancho debe ir en HTML"],
+        "Con inline-block o block acepta medidas.",
+      ),
+      opcion(
+        "¿Qué propiedad hace que el ancho incluya relleno y borde?",
+        "box-sizing: border-box",
+        ["display: none", "overflow: auto", "margin: auto"],
+        "Facilita calcular los tamaños.",
+      ),
+      vf(
+        "Es mejor fijar la altura exacta de una tarjeta con texto.",
+        false,
+        "Si el texto crece se sale; conviene min-height.",
+      ),
+    ],
+    resources: [
+      [
+        "MDN: el modelo de caja",
+        "https://developer.mozilla.org/es/docs/Learn_web_development/Core/Styling_basics/Box_model",
+      ],
+    ],
+  }),
 };
 
 export default content;

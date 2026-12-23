@@ -4235,6 +4235,692 @@ Entrega dos páginas y la decisión final: hacer, esperar o no hacer. Guárdala:
       ],
     ],
   }),
+  "Tokens, ventana de contexto y alucinaciones": clase({
+    description:
+      "Entiendes cómo mide el texto un modelo, por qué olvida partes de una charla larga y cómo detectar lo que inventa.",
+    durationMinutes: 35,
+    objectives: [
+      "Explicar qué es un token",
+      "Manejar los límites del contexto",
+      "Reducir y detectar alucinaciones",
+    ],
+    topics: ["Tokens", "Ventana de contexto", "Alucinaciones", "Evaluar una respuesta"],
+    concepts: [
+      ["Token", "Trozo de texto que procesa un modelo: una palabra, parte de ella o un signo."],
+      ["Ventana de contexto", "Cantidad máxima de tokens que el modelo puede considerar a la vez."],
+      ["Alucinación", "Respuesta falsa o sin respaldo que suena segura."],
+      ["Fuente", "Documento verificable que respalda una afirmación."],
+    ],
+    theory: `Le pides a un asistente tres libros sobre la historia de Mompox. Responde con títulos, autores y años impecables. Buscas el segundo en la biblioteca: no existe. Nadie mintió a propósito; el modelo completó lo que **parecía** una buena respuesta.
+
+## Tokens
+
+El modelo no lee letras ni palabras completas, sino **tokens**. "Casa" puede ser uno; "desafortunadamente", varios. Cada modelo los divide a su manera. Importan por dos razones: hay un límite, y en las API suelen determinar el costo, contando lo que envías y lo que recibes.
+
+## La mesa de trabajo
+
+La **ventana de contexto** es como una mesa: instrucciones, documentos, conversación y respuesta comparten el espacio. Si se llena, según la herramienta se recorta o se resume lo anterior. Y aunque quepa todo, un detalle en medio de cien páginas puede pasar inadvertido.
+
+Qué hacer: una conversación por tema, pega solo la parte relevante, repite las reglas importantes y pide un resumen para empezar de nuevo.
+
+## Por qué inventa
+
+Genera texto probable, no consulta una enciclopedia. El riesgo sube con datos muy específicos: citas, leyes, enlaces, cifras, personas poco conocidas y hechos recientes. Baja si le entregas la fuente, le permites decir "no lo sé" y le pides citar el fragmento exacto. No desaparece.
+
+## Evaluar con cuatro preguntas
+
+- ¿Es **correcta**? Compruébala fuera del chat.
+- ¿Está **completa**?
+- ¿Tiene **respaldo** que exista y diga eso?
+- ¿Es **útil** para tu caso?
+
+Un tono seguro no es una prueba. Preguntarle "¿estás seguro?" tampoco: puede cambiar una respuesta correcta.`,
+    example: `PETICIÓN DÉBIL
+  "Dame tres sentencias sobre arriendo en Colombia."
+  Riesgo: números y fechas que parecen reales y no existen.
+
+PETICIÓN MEJOR
+  "Usa solo el texto que pego abajo.
+   Responde: ¿con cuánta anticipación debe avisar el arrendador?
+   Copia la frase exacta en la que te basas.
+   Si el texto no lo dice, responde: 'No aparece en el documento'."
+
+EVALUACIÓN DE LA RESPUESTA
+  ¿La frase citada está en el documento?      Sí, la busqué
+  ¿Dice eso o el modelo la interpretó?        Dice eso
+  ¿Falta una excepción?                       Sí, la del parágrafo siguiente
+  Decisión                                    Corregir y confirmar con un consultorio jurídico`,
+    exampleLanguage: "text",
+    slidesTitle: "Lo que recuerda y lo que inventa",
+    slides: [
+      {
+        title: "El libro que no existe",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            '"Tres libros sobre Mompox"',
+            "Títulos perfectos",
+            "Buscas en la biblioteca",
+            "Uno no existe",
+          ],
+        },
+      },
+      {
+        title: "Así se parte el texto",
+        diagram: {
+          kind: "tabla",
+          headers: ["Texto", "Posible división"],
+          rows: [
+            ["casa", "casa"],
+            ["desafortunadamente", "des · afortun · adamente"],
+            ["¿Qué?", "¿ · Qué · ?"],
+          ],
+        },
+        note: "Cada modelo divide distinto. Es solo una ilustración.",
+      },
+      {
+        title: "Todo comparte la misma mesa",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Documento pegado", value: 60 },
+            { label: "Conversación", value: 25 },
+            { label: "Instrucciones", value: 5 },
+            { label: "Respuesta", value: 10 },
+          ],
+          unit: "% (ejemplo inventado)",
+        },
+      },
+      {
+        title: "Dónde inventa con más facilidad",
+        points: [
+          "Citas y sentencias.",
+          "Enlaces.",
+          "Cifras exactas.",
+          "Hechos recientes o locales.",
+        ],
+      },
+      {
+        title: "Bajar el riesgo",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Entrega la fuente",
+            "Pide la frase exacta",
+            'Permite "no lo sé"',
+            "Comprueba afuera",
+          ],
+        },
+      },
+      {
+        title: "Cuatro preguntas para evaluar",
+        diagram: {
+          kind: "tabla",
+          headers: ["Pregunta", "Cómo la respondes"],
+          rows: [
+            ["¿Correcta?", "Fuente externa"],
+            ["¿Completa?", "Qué falta"],
+            ["¿Con respaldo?", "Existe y lo dice"],
+            ["¿Útil?", "Sirve en mi caso"],
+          ],
+        },
+      },
+      {
+        title: "No olvides",
+        points: [
+          "La mesa tiene límite.",
+          "Seguro no significa cierto.",
+          '"¿Estás seguro?" no comprueba nada.',
+        ],
+      },
+    ],
+    activity: {
+      title: "Caza de invenciones",
+      instructions: `Escoge un tema que conozcas muy bien: tu municipio, un oficio o un deporte.
+
+- Pide diez datos concretos con su fuente y comprueba cada uno fuera del chat.
+- Clasifícalos: correcto, impreciso, inventado o no comprobable.
+- Repite entregando un documento confiable y pidiendo la frase exacta.
+- Compara los dos resultados y escribe en qué tipo de dato se equivocó más.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué es un token?",
+        "Un trozo de texto que procesa el modelo",
+        ["Una contraseña del chat", "Una respuesta completa", "Un tipo de archivo"],
+        "Puede ser una palabra, una parte o un signo.",
+      ),
+      opcion(
+        "En una charla larguísima el asistente olvidó una regla del inicio. ¿Qué conviene?",
+        "Resumir lo importante y abrir una conversación nueva",
+        ["Escribir en mayúsculas", "Esperar un día", "Repetir la última pregunta diez veces"],
+        "Libera espacio y pone las reglas a la vista.",
+      ),
+      opcion(
+        "¿Cuál petición reduce más las invenciones?",
+        '"Usa solo este texto y copia la frase que te respalda"',
+        ['"Responde con mucha seguridad"', '"Dame muchos datos"', '"No te equivoques"'],
+        "Le da una fuente y te permite comprobar.",
+      ),
+      opcion(
+        "¿Cómo compruebas una cita legal que dio el modelo?",
+        "La busco en la fuente oficial",
+        ["Le pregunto si está seguro", "Confío si trae número", "Cuento sus palabras"],
+        "El modelo puede confirmar algo falso.",
+      ),
+      vf(
+        "Si un documento cabe en la ventana de contexto, el modelo nunca pasará por alto un detalle.",
+        false,
+        "Que quepa no garantiza que lo tenga en cuenta.",
+      ),
+    ],
+    resources: [
+      [
+        "Claude: ventanas de contexto",
+        "https://platform.claude.com/docs/es/build-with-claude/context-windows",
+      ],
+    ],
+  }),
+
+  "JSON y datos entre pasos de un flujo": clase({
+    description:
+      "Lees un JSON sin asustarte, sacas el dato que necesitas y lo pasas al siguiente paso de una automatización.",
+    durationMinutes: 40,
+    objectives: [
+      "Leer objetos y listas en JSON",
+      "Ubicar un dato por su ruta",
+      "Prever datos vacíos o con otro formato",
+    ],
+    topics: ["Estructura de JSON", "Rutas", "Datos en n8n", "Datos incompletos"],
+    concepts: [
+      ["Clave", "Nombre que identifica un dato dentro de un objeto JSON."],
+      ["Ruta", "Camino de claves y posiciones para llegar a un dato."],
+      ["Nodo", "Cada paso de un flujo de n8n, con entrada y salida."],
+      ["Expresión", "Fórmula entre llaves dobles que toma datos de pasos anteriores."],
+    ],
+    theory: `Tu flujo recibe un pedido y debe escribir "Hola, Nidia". Escribió "Hola, [object Object]". El dato estaba ahí, pero le pediste la caja entera y no lo que tenía adentro.
+
+## Leer JSON
+
+Dos figuras bastan:
+
+- **Llaves \`{ }\`**: un objeto, parejas de clave y valor. \`"nombre": "Nidia"\`.
+- **Corchetes \`[ ]\`**: una lista, elementos en orden que empiezan en **0**.
+
+Los textos van entre comillas dobles; números, \`true\`, \`false\` y \`null\`, sin comillas. \`"5"\` es texto y \`5\` es número: para sumar, importa.
+
+## La ruta
+
+Para llegar al teléfono: \`cliente\` y luego \`telefono\`, así: \`cliente.telefono\`. El primer producto de una lista: \`productos[0].nombre\`. Lee de afuera hacia adentro, como una dirección: ciudad, barrio, casa.
+
+## En n8n
+
+Cada nodo entrega una lista de **elementos**, y cada elemento guarda sus datos en \`json\`. Si llegan cinco elementos, muchos nodos se ejecutan una vez por cada uno: por eso a veces se envían cinco correos. Con una expresión como \`{{ $json.cliente.nombre }}\` tomas un dato de la entrada. No tienes que escribirla: puedes arrastrar el campo.
+
+## Cuando falta algo
+
+Los datos reales vienen incompletos. Decide antes: ¿qué pasa sin correo? ¿Y si el precio llega como \`"$12.000"\`? Agrega una condición o un valor de reemplazo, y transforma textos y fechas en un paso aparte y con nombre claro.
+
+Prueba con tres casos: completo, incompleto y raro.`,
+    example: `{
+  "pedido": 1048,
+  "pagado": true,
+  "cliente": { "nombre": "Nidia", "telefono": null },
+  "productos": [
+    { "nombre": "Panela", "cantidad": 2, "precio": 4500 },
+    { "nombre": "Café", "cantidad": 1, "precio": 18000 }
+  ]
+}`,
+    exampleLanguage: "json",
+    slidesTitle: "La carta que viaja de nodo en nodo",
+    slides: [
+      {
+        title: '"Hola, [object Object]"',
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Pediste", items: ["{{ $json.cliente }}", "La caja completa"] },
+            { title: "Querías", items: ["{{ $json.cliente.nombre }}", "Nidia"] },
+          ],
+        },
+      },
+      {
+        title: "Solo dos figuras",
+        diagram: {
+          kind: "tabla",
+          headers: ["Figura", "Significa"],
+          rows: [
+            ["{ }", "Un objeto con claves"],
+            ["[ ]", "Una lista que empieza en 0"],
+          ],
+        },
+      },
+      {
+        title: "La ruta es una dirección",
+        diagram: { kind: "flujo", steps: ["productos", "[1]", "nombre", '"Café"'] },
+      },
+      {
+        title: "¿Texto o número?",
+        code: { language: "json", source: '{ "cantidad": "2", "precio": 4500 }' },
+        note: "Las comillas convierten el 2 en texto.",
+      },
+      {
+        title: "Cinco elementos, cinco correos",
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Nodo entrega 5 elementos",
+            "Correo se ejecuta 5 veces",
+            "Agrupa antes si quieres uno",
+          ],
+        },
+      },
+      {
+        title: "Tres casos para probar",
+        diagram: {
+          kind: "tabla",
+          headers: ["Caso", "Ejemplo"],
+          rows: [
+            ["Completo", "Todo lleno"],
+            ["Incompleto", "telefono: null"],
+            ["Raro", 'precio: "$12.000"'],
+          ],
+        },
+      },
+      {
+        title: "Antes de conectar el siguiente paso",
+        points: [
+          "Mira la salida real del nodo.",
+          "Escribe la ruta completa.",
+          "Decide qué hacer si falta.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Traductor de pedidos",
+      instructions: `Usa el JSON de la clase y crea dos más: uno sin teléfono y otro con el precio como texto.
+
+- Escribe las rutas para nombre, segundo producto y si está pagado.
+- Redacta el mensaje "Hola, Nidia. Tu pedido 1048 tiene 2 productos por $27.000" indicando de dónde sale cada dato.
+- Diseña qué hará el flujo si falta el teléfono.
+- Si tienes n8n, pégalo como dato de prueba y compáralo; si no, resuélvelo en papel con una tabla.`,
+    },
+    questions: [
+      opcion(
+        'En `{"notas":[4, 5, 3]}`, ¿qué da `notas[0]`?',
+        "4",
+        ["5", "3", "12"],
+        "La primera posición de una lista es cero.",
+      ),
+      opcion(
+        "¿Cuál ruta llega al nombre del cliente del ejemplo?",
+        "cliente.nombre",
+        ["nombre.cliente", "productos[0].nombre", "cliente[nombre"],
+        "Se entra primero al objeto y después a su clave.",
+      ),
+      opcion(
+        "Un nodo entrega cuatro elementos y el siguiente envía un correo por cada uno. ¿Cuántos salen?",
+        "4",
+        ["1", "8", "0"],
+        "El nodo de correo se ejecuta por cada elemento recibido.",
+      ),
+      opcion(
+        "El teléfono puede llegar en `null`. ¿Qué haces?",
+        "Agrego una condición antes de usarlo",
+        ["Lo ignoro hasta que falle", "Borro el pedido", "Escribo un número inventado"],
+        "Así el flujo toma otro camino en lugar de romperse.",
+      ),
+      vf(
+        'En JSON, `"7"` y `7` son tipos de dato distintos.',
+        true,
+        "El primero es texto; el segundo, número.",
+      ),
+    ],
+    resources: [
+      [
+        "n8n: cómo organiza los datos (en inglés)",
+        "https://docs.n8n.io/build/work-with-data/understand-n8ns-data-structure",
+      ],
+    ],
+  }),
+
+  "Credenciales y autenticación en tus flujos": clase({
+    description:
+      "Conectas servicios con el permiso justo, guardas las claves donde corresponde y sabes qué hacer si una se filtra.",
+    durationMinutes: 35,
+    objectives: [
+      "Distinguir clave de API, OAuth y secreto de webhook",
+      "Dar permisos mínimos",
+      "Responder ante una clave filtrada",
+    ],
+    topics: ["Autenticación", "Tipos de credencial", "Permiso mínimo", "Rotación"],
+    concepts: [
+      ["Credencial", "Dato secreto que demuestra a un servicio que el flujo tiene permiso."],
+      ["Clave de API", "Texto largo que identifica a una aplicación ante un servicio."],
+      ["OAuth", "Forma de autorizar a otra aplicación sin entregarle tu contraseña."],
+      ["Rotar", "Cambiar una clave por otra nueva y anular la anterior."],
+    ],
+    theory: `Le dejas a un vecino una llave para regar las matas. No le das la del carro ni la del banco. Cuando se muda, la pides de vuelta. Con las automatizaciones casi nadie hace lo mismo: entregan la llave maestra y la olvidan.
+
+## Quién eres y qué puedes hacer
+
+**Autenticar** es probar quién llama. **Autorizar** es definir qué puede hacer. Un servicio responde \`401\` cuando no reconoce la credencial y \`403\` cuando la reconoce, pero no alcanza el permiso. Saberlo ahorra horas.
+
+## Tipos comunes
+
+- **Clave de API**: un texto secreto. Quien lo tenga, actúa por ti.
+- **OAuth**: el botón "Conectar con Google". Autorizas permisos concretos y puedes retirarlos sin cambiar tu contraseña.
+- **Usuario y contraseña**: evítalo si hay otra opción.
+- **Secreto de webhook**: comprueba que quien toca tu puerta es quien dice ser.
+
+## Dónde van
+
+En n8n se guardan en **Credenciales**, no dentro de un nodo de texto ni de un nodo de código. Nunca en una captura, un documento compartido ni un chat con IA. Al exportar un flujo, revisa que no incluya encabezados con claves.
+
+## El permiso mínimo
+
+Si el flujo solo agrega filas, no necesita borrar archivos. Usa una cuenta de servicio de la organización, no la personal de alguien que mañana renuncia. Una clave por flujo permite apagar uno sin tumbar los demás.
+
+## Si se filtra
+
+Primero **anúlala** en el servicio y crea otra. Después actualiza la credencial, revisa qué se hizo con ella y avisa a la persona responsable. Borrar el mensaje donde apareció no basta: ya pudo ser copiada.`,
+    example: `INVENTARIO DE CREDENCIALES · Tienda "La Esquina" (caso inventado)
+
+ Flujo              Servicio        Tipo          Puede             Dueña     Revisar
+ Pedidos a hoja     Google Sheets   OAuth         Editar 1 hoja     Operación  marzo
+ Aviso de pago      Pasarela        Webhook       Solo recibir      Finanzas   marzo
+ Resumen semanal    Modelo de IA    Clave de API  Tope: 10 USD/mes  Operación  febrero
+
+INCIDENTE DE PRÁCTICA: la clave de IA salió en una captura
+ 09:10  Anular la clave en el servicio        ← primero esto
+ 09:14  Crear otra con el mismo tope
+ 09:20  Actualizar la credencial y probar
+ 09:35  Revisar el consumo desde la captura
+ 10:00  Avisar y anotar cómo evitarlo`,
+    exampleLanguage: "text",
+    slidesTitle: "Las llaves de la automatización",
+    slides: [
+      {
+        title: "La llave del vecino",
+        points: ["Solo la que necesita.", "Sabes quién la tiene.", "La pides cuando termina."],
+      },
+      {
+        title: "401 no es 403",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "401", items: ["No sé quién eres", "Revisa la credencial"] },
+            { title: "403", items: ["Sé quién eres, no puedes", "Revisa el permiso"] },
+          ],
+        },
+      },
+      {
+        title: "¿Qué tipo me conviene?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Tipo", "Ventaja", "Cuidado"],
+          rows: [
+            ["OAuth", "Se puede retirar", "Lee los permisos"],
+            ["Clave de API", "Simple", "Quien la tenga, la usa"],
+            ["Webhook con secreto", "Verifica el origen", "Comprobar siempre"],
+          ],
+        },
+      },
+      {
+        title: "Dónde sí, dónde nunca",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Sí", items: ["Sección Credenciales", "Gestor de contraseñas"] },
+            { title: "Nunca", items: ["Nodo de texto", "Captura", "Chat con IA"] },
+          ],
+        },
+      },
+      {
+        title: "Permiso mínimo",
+        diagram: {
+          kind: "flujo",
+          steps: ["¿Qué hace el flujo?", "Agrega filas", "Permiso: editar esa hoja", "Nada más"],
+        },
+      },
+      {
+        title: "Se filtró: ¿qué va primero?",
+        diagram: {
+          kind: "flujo",
+          steps: ["Anular", "Crear otra", "Actualizar", "Revisar uso", "Avisar"],
+        },
+      },
+      {
+        title: "Buenos hábitos con llaves",
+        points: ["Una clave por flujo.", "Cuenta de la organización.", "Fecha para revisarlas."],
+      },
+    ],
+    activity: {
+      title: "Inventario y simulacro",
+      instructions: `Trabaja sobre tus automatizaciones o sobre tres flujos imaginarios de un negocio.
+
+- Haz el inventario con servicio, tipo, permiso, responsable y fecha de revisión. **No escribas ninguna clave.**
+- Encuentra dos permisos excesivos y propón el mínimo.
+- Revisa en una cuenta tuya qué aplicaciones tienen acceso y retira una que ya no uses.
+- Escribe el paso a paso si se filtrara la más importante, con tiempos.`,
+    },
+    questions: [
+      opcion(
+        "Un servicio responde 403. ¿Qué revisas primero?",
+        "Los permisos de la credencial",
+        ["La conexión a internet", "El color del nodo", "La hora del computador"],
+        "El servicio te reconoció, pero no autoriza esa acción.",
+      ),
+      opcion(
+        "¿Qué ventaja tiene OAuth?",
+        "Autorizas permisos sin entregar tu contraseña",
+        ["No necesita internet", "Nunca se puede retirar", "Da acceso a todo por defecto"],
+        "Puedes revisar y retirar el acceso.",
+      ),
+      opcion(
+        "Publicaste por error una captura con una clave. ¿Qué haces primero?",
+        "Anularla en el servicio",
+        ["Borrar la captura y ya", "Esperar a ver si la usan", "Cambiar el nombre del flujo"],
+        "Pudo ser copiada antes de borrarla.",
+      ),
+      opcion(
+        "¿Dónde se guarda una clave en n8n?",
+        "En Credenciales",
+        ["En una nota del flujo", "En el nombre del nodo", "En el correo del equipo"],
+        "Esa sección está hecha para guardar secretos.",
+      ),
+      vf(
+        "Es buena idea usar una sola clave con todos los permisos para todos los flujos.",
+        false,
+        "Si se filtra, todo queda expuesto y no puedes apagar uno solo.",
+      ),
+    ],
+    resources: [
+      [
+        "n8n: crear y editar credenciales (en inglés)",
+        "https://docs.n8n.io/build/understand-workflows/create-and-edit-credentials",
+      ],
+    ],
+  }),
+
+  "Editar imágenes con Nano Banana": clase({
+    description:
+      "Usas el generador de imágenes de Gemini para editar una foto propia por instrucciones y decides si el resultado es honesto.",
+    durationMinutes: 35,
+    objectives: [
+      "Escribir una instrucción de edición precisa",
+      "Usar referencias para mantener coherencia",
+      "Verificar y declarar el origen de la imagen",
+    ],
+    topics: ["Qué es Nano Banana", "Instrucciones de edición", "Referencias", "Origen y límites"],
+    concepts: [
+      ["Edición por instrucciones", "Modificar una imagen describiendo el cambio con palabras."],
+      ["Consistencia", "Que un objeto o personaje conserve sus rasgos entre imágenes."],
+      ["SynthID", "Marca invisible de Google que ayuda a identificar imágenes hechas con su IA."],
+      ["Fondo transparente", "Zona sin color que deja ver lo que hay detrás."],
+    ],
+    theory: `Una ceramista de Ráquira tiene una buena foto de su jarra, pero detrás se ve un balde. Quiere quitar el balde. No quiere una jarra distinta. Esa diferencia es toda la clase.
+
+## Qué es
+
+**Nano Banana** es el nombre con que Google llama a sus modelos para crear y editar imágenes en Gemini. Al preparar esta clase, en diciembre de 2026, la versión anunciada es Nano Banana 3, para mayores de 18 años y con límites según el plan. Los nombres y botones cambian; el método, menos.
+
+## Pedir un cambio
+
+Una instrucción de edición tiene tres partes:
+
+- **Qué cambia**: "quita el balde azul del fondo".
+- **Con qué queda**: "deja la pared de barro continua".
+- **Qué no se toca**: "conserva la jarra, su textura, las sombras y el encuadre".
+
+La tercera es la que casi todos olvidan. Pide un cambio por vez y vuelve al original si se deforma algo.
+
+## Mantener la coherencia
+
+Para varias piezas, usa las mismas referencias: foto del producto, paleta y un ejemplo de estilo. Describe lo fijo siempre con las mismas palabras.
+
+## Revisa el resultado
+
+Compara con el original al lado. ¿Cambió la forma del asa, el tamaño, el color? Si vendes la jarra, **la foto debe mostrar la jarra que entregas**. Quitar un balde es limpieza; borrar una grieta es engaño.
+
+## El origen
+
+Google informa que las imágenes hechas o editadas en Gemini llevan una marca invisible, SynthID, y credenciales de contenido. No reemplazan tu aviso: escribe "Fondo editado con IA". No subas fotos de otras personas sin permiso ni de menores.`,
+    example: `FOTO: jarra de barro sobre una mesa, balde azul detrás (foto propia)
+
+INTENTO 1
+  "Mejora esta foto"
+  Resultado: otra jarra, más brillante, con un asa distinta. ✗
+
+INTENTO 2
+  Cambia:   quita el balde azul del fondo
+  Queda:    pared de barro continua, misma luz de la tarde
+  Conserva: la jarra exactamente igual, con su textura, su marca y su sombra
+  Resultado: balde fuera; la sombra de la mesa quedó cortada
+
+INTENTO 3
+  "Repara solo la sombra de la mesa, a la izquierda. No cambies nada más."
+  Resultado: aprobado ✓
+
+COMPROBACIÓN CON LA PIEZA EN LA MANO
+  Forma igual · color igual · la pequeña grieta del borde sigue visible
+PIE: "Foto de la pieza real. Fondo editado con IA."`,
+    exampleLanguage: "text",
+    slidesTitle: "Cambiar una cosa y conservar el resto",
+    slides: [
+      {
+        title: "Quitar el balde, no cambiar la jarra",
+        diagram: {
+          kind: "flujo",
+          steps: ["Foto propia", "Un cambio", "Comparar", "Publicar con aviso"],
+        },
+      },
+      {
+        title: "Tres partes de una instrucción",
+        diagram: {
+          kind: "tabla",
+          headers: ["Parte", "Ejemplo"],
+          rows: [
+            ["Cambia", "Quita el balde azul"],
+            ["Queda", "Pared de barro continua"],
+            ["Conserva", "Jarra, textura y encuadre"],
+          ],
+        },
+      },
+      {
+        title: '"Mejora esta foto"',
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Vago", items: ["El modelo decide", "Otra jarra"] },
+            { title: "Preciso", items: ["Tú decides", "La misma jarra"] },
+          ],
+        },
+      },
+      {
+        title: "Una familia de imágenes",
+        points: [
+          "Las mismas referencias.",
+          "Las mismas palabras para lo fijo.",
+          "Cambia solo la escena.",
+        ],
+      },
+      {
+        title: "¿Limpieza o engaño?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Edición", "¿Se puede en una venta?"],
+          rows: [
+            ["Quitar un balde del fondo", "Sí"],
+            ["Corregir la luz", "Sí, sin cambiar el color real"],
+            ["Borrar una grieta", "No"],
+            ["Agregar una tapa que no viene", "No"],
+          ],
+        },
+      },
+      {
+        title: "Señales de origen",
+        diagram: {
+          kind: "flujo",
+          steps: ["SynthID invisible", "Credenciales de contenido", "Tu aviso visible"],
+        },
+      },
+      {
+        title: "Para tu próxima edición",
+        points: [
+          "Di qué se conserva.",
+          "Compara con el original.",
+          "Que la foto muestre lo que entregas.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Una pieza, tres escenas honestas",
+      instructions: `Fotografía un objeto propio con fondo desordenado. Si no puedes usar la herramienta, escribe las instrucciones y evalúa las del ejemplo.
+
+- Limpia el fondo con una instrucción de tres partes y máximo cuatro intentos.
+- Crea dos escenas más conservando el objeto.
+- Arma una tabla comparando forma, color, tamaño y defectos con el objeto real.
+- Descarta la que engañe y explica por qué. Agrega el aviso a la elegida.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué parte de la instrucción evita que cambie tu producto?",
+        "Decir qué se conserva",
+        ["Pedir que sea hermosa", "Escribir en inglés", "Repetir la palabra foto"],
+        "El modelo necesita saber qué no puede tocar.",
+      ),
+      opcion(
+        "Al quitar un objeto, la sombra quedó cortada. ¿Cuál es el siguiente paso?",
+        "Pedir que repare solo esa sombra",
+        ['Pedir "mejora todo"', "Publicarla así", "Cambiar de producto"],
+        "Un cambio pequeño conserva lo que ya funcionaba.",
+      ),
+      opcion(
+        "¿Qué edición engaña a quien compra?",
+        "Borrar una grieta de la pieza",
+        ["Quitar un balde del fondo", "Recortar el encuadre", "Enderezar la foto"],
+        "Oculta el estado real de lo que recibirá.",
+      ),
+      opcion(
+        "¿Para qué sirve SynthID?",
+        "Para ayudar a identificar imágenes hechas con IA de Google",
+        ["Para mejorar los colores", "Para registrar derechos de autor", "Para bloquear descargas"],
+        "Es una marca invisible incorporada en la imagen.",
+      ),
+      vf(
+        "Para tener una serie coherente conviene describir el objeto con palabras distintas cada vez.",
+        false,
+        "Repetir referencias y palabras ayuda a conservar sus rasgos.",
+      ),
+    ],
+    resources: [
+      [
+        "Google: Nano Banana 3 en Gemini (en inglés)",
+        "https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/",
+      ],
+    ],
+  }),
 };
 
 export default content;

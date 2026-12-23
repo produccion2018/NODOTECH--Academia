@@ -5,8 +5,85 @@ import { CurriculumOutline } from "@/components/academic/CurriculumOutline";
 import { SlideDeck } from "@/components/academic/SlideDeck";
 import { programs } from "@/data/catalog";
 import { getProgramCurriculum, programCurricula } from "@/data/curricula";
-import { countCurriculumClasses, countCurriculumModules } from "@/data/curriculum-types";
+import { countCurriculumModules } from "@/data/curriculum-types";
 import { javascriptVariables } from "@/data/presentations/javascript-variables";
+
+// Los temas de Full Stack que enviaron los propietarios el 22/12/2026. Se agregan clases, no se quitan.
+const sentByOwners = [
+  "APIs",
+  "APIs REST",
+  "Accesibilidad",
+  "Algoritmos",
+  "Arquitectura de componentes",
+  "Arrays",
+  "Autenticación",
+  "Autorización",
+  "Bootstrap",
+  "Branches",
+  "Bucles",
+  "CORS",
+  "CRUD",
+  "CSS",
+  "Cloudinary",
+  "Commits",
+  "Componentes",
+  "Condicionales",
+  "Configuración de dominios",
+  "Constantes",
+  "Consultas",
+  "Consumo de APIs",
+  "DOM",
+  "Estructura de documentos",
+  "Etiquetas semánticas",
+  "Eventos",
+  "Express",
+  "Fetch",
+  "Flexbox",
+  "Formularios",
+  "Funcionamiento de Internet",
+  "Funciones",
+  "GitHub Pages",
+  "Grid",
+  "HTML",
+  "Hooks",
+  "JSON",
+  "JSX",
+  "LocalStorage",
+  "Manejo de errores",
+  "Manipulación de elementos",
+  "Merge",
+  "Middleware",
+  "Modelo relacional",
+  "MySQL",
+  "Navegadores y servidores",
+  "Neon como alternativa PostgreSQL",
+  "Node.js",
+  "Objetos",
+  "Operadores",
+  "Props",
+  "Protección de credenciales",
+  "Publicación de proyectos",
+  "Pull requests",
+  "React Router",
+  "Relaciones",
+  "Render",
+  "Repositorios",
+  "Resend",
+  "Resolución de problemas",
+  "Responsive Design",
+  "SQL",
+  "Sass",
+  "Seguridad de APIs",
+  "Selectores",
+  "State",
+  "Tipos de datos",
+  "Trabajo colaborativo",
+  "Validaciones",
+  "Validación de entradas",
+  "Variables",
+  "Variables de entorno",
+  "Vercel",
+];
 
 describe("Temarios de carrera", () => {
   it("cada temario corresponde a una carrera del catálogo", () => {
@@ -18,7 +95,10 @@ describe("Temarios de carrera", () => {
     const fs = getProgramCurriculum("desarrollo-full-stack");
     expect(fs).toBeDefined();
     expect(countCurriculumModules(fs!)).toBe(10);
-    expect(countCurriculumClasses(fs!)).toBe(77);
+    const titles = fs!.stages.flatMap((s) =>
+      s.modules.flatMap((m) => m.units.flatMap((u) => u.classes.map((c) => c.title))),
+    );
+    for (const topic of sentByOwners) expect(titles).toContain(topic);
     expect(fs!.stages).toHaveLength(3);
     expect(fs!.finalProject.steps).toContain("Despliegue");
   });

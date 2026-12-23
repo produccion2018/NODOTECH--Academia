@@ -1724,6 +1724,361 @@ Haz los cambios de uno en uno y guarda antes una copia de la configuración. Si 
       ],
     ],
   }),
+  "Modelo OSI: siete capas para encontrar una falla": clase({
+    description:
+      "Usas las siete capas del modelo OSI como un mapa para ubicar fallas y entender dónde actúa cada protección.",
+    objectives: [
+      "Nombrar las siete capas y su función",
+      "Relacionarlas con TCP/IP",
+      "Ubicar una falla por capa",
+    ],
+    topics: [
+      "Para qué sirve un modelo",
+      "Las siete capas",
+      "Encapsulación",
+      "Diagnóstico por capas",
+    ],
+    concepts: [
+      ["Modelo OSI", "Referencia de siete capas que describe cómo se comunican los equipos."],
+      ["Capa", "Nivel con una función concreta que presta servicio al nivel de arriba."],
+      ["Encapsulación", "Agregar información de control a los datos al pasar por cada capa."],
+      ["Trama", "Unidad de datos que circula dentro de una red local."],
+    ],
+    theory: `Un envío pasa por muchas manos: escribes la carta, la metes en un sobre, alguien la lleva al camión y el camión usa una carretera. Si no llega, preguntar "¿en qué parte se perdió?" es mejor que mandar otra. El **modelo OSI** permite hacer esa pregunta en una red.
+
+## Las siete capas
+
+- **7 Aplicación**: el servicio que usas, como HTTP o DNS.
+- **6 Presentación**: formato y cifrado de los datos.
+- **5 Sesión**: abrir y mantener la conversación.
+- **4 Transporte**: TCP o UDP y puertos.
+- **3 Red**: direcciones IP y rutas; aquí trabaja el router.
+- **2 Enlace**: direcciones MAC y tramas; aquí trabaja el switch.
+- **1 Física**: cable, luz o radio.
+
+## Un mapa, no el territorio
+
+Internet funciona con **TCP/IP**, que reúne varias de estas capas en cuatro. OSI se usa para enseñar, conversar y diagnosticar. Algunas tecnologías no encajan perfecto: no pelees por eso.
+
+## Subir y bajar
+
+Al enviar, cada capa agrega su sobre: eso es **encapsular**. Al recibir, se abren en orden contrario. El router mira la dirección IP; no necesita leer tu mensaje.
+
+## Diagnosticar
+
+Empieza por abajo si nada funciona: ¿luz en el cable?, ¿tiene IP?, ¿responde la puerta de enlace?, ¿resuelve nombres?, ¿abre el sitio? Si solo falla una aplicación, empieza por arriba.
+
+## Cada defensa en su piso
+
+Cerrar el cuarto de equipos protege la capa 1. Un cortafuegos sencillo filtra en la 3 y la 4. HTTPS cuida el contenido. Ninguna reemplaza a las demás.`,
+    example: `CASO: "no me abre la página del colegio" (inventado)
+
+ Capa          Prueba                          Resultado            Conclusión
+ 1 Física      ¿Luz del cable o wifi?          Encendida            Bien
+ 2 Enlace      ¿Conectado a la red correcta?   Sí                   Bien
+ 3 Red         ping 192.168.1.1                Responde             Bien
+ 3 Red         ping a una IP pública           Responde             Hay internet
+ 7 DNS         nslookup colegio.example        "No se encuentra"    ← aquí
+ 7 Web         Abrir otra página               Abre                 La web funciona
+
+La falla está en el nombre: DNS mal configurado o dominio vencido.
+No hacía falta reiniciar el router ni cambiar el cable.
+
+REGLA PARA RECORDAR (de la 1 a la 7)
+Física, Enlace, Red, Transporte, Sesión, Presentación, Aplicación
+"Fui En Ruta, Traje Seis Panes Apanados"`,
+    exampleLanguage: "text",
+    slidesTitle: "¿En qué piso está el problema?",
+    slides: [
+      {
+        title: "¿Dónde se perdió la carta?",
+        diagram: { kind: "flujo", steps: ["Carta", "Sobre", "Camión", "Carretera", "Destino"] },
+      },
+      {
+        title: "Siete pisos",
+        diagram: {
+          kind: "tabla",
+          headers: ["Capa", "Se ocupa de"],
+          rows: [
+            ["7 Aplicación", "HTTP, DNS"],
+            ["6 Presentación", "Formato y cifrado"],
+            ["5 Sesión", "La conversación"],
+            ["4 Transporte", "TCP, UDP, puertos"],
+            ["3 Red", "IP y rutas"],
+            ["2 Enlace", "MAC y tramas"],
+            ["1 Física", "Cable, luz, radio"],
+          ],
+        },
+      },
+      {
+        title: "Dos mapas del mismo lugar",
+        diagram: {
+          kind: "tabla",
+          headers: ["OSI", "TCP/IP"],
+          rows: [
+            ["7, 6 y 5", "Aplicación"],
+            ["4", "Transporte"],
+            ["3", "Internet"],
+            ["2 y 1", "Acceso a la red"],
+          ],
+        },
+      },
+      {
+        title: "Un sobre dentro de otro",
+        diagram: { kind: "flujo", steps: ["Mensaje", "+ puerto", "+ IP", "+ MAC", "Señal"] },
+      },
+      {
+        title: "¿Por dónde empiezo?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Nada funciona", items: ["Desde abajo", "Cable, IP, router"] },
+            {
+              title: "Falla una sola aplicación",
+              items: ["Desde arriba", "Servicio, nombre, puerto"],
+            },
+          ],
+        },
+      },
+      {
+        title: "Una defensa en cada piso",
+        diagram: {
+          kind: "tabla",
+          headers: ["Capa", "Defensa"],
+          rows: [
+            ["1", "Cuarto con llave"],
+            ["2", "Control de puertos del switch"],
+            ["3 y 4", "Cortafuegos"],
+            ["7", "Actualizar y validar"],
+          ],
+        },
+      },
+      {
+        title: "Al terminar, pregúntate",
+        points: [
+          "¿Puedo nombrar las siete?",
+          "¿Dónde trabajan router y switch?",
+          "¿Qué capa probaría primero?",
+        ],
+      },
+    ],
+    activity: {
+      title: "Detective de capas",
+      instructions: `Resuelve cinco casos: cable suelto, IP repetida, puerta de enlace incorrecta, DNS que no responde y servicio caído.
+
+- Para cada uno escribe el síntoma que vería la persona, la capa y la prueba que lo confirma.
+- Haz en tu propia red las pruebas de las capas 1, 3 y 7 y registra los resultados sin publicar datos privados.
+- Dibuja un mensaje pasando por las capas en el envío y en la recepción.
+- Inventa tu frase para recordar el orden.`,
+    },
+    questions: [
+      opcion(
+        "¿En qué capa trabaja un router al decidir la ruta?",
+        "Capa 3, Red",
+        ["Capa 1, Física", "Capa 7, Aplicación", "Capa 5, Sesión"],
+        "Usa direcciones IP para elegir el camino.",
+      ),
+      opcion(
+        "Responde una IP pública, pero ningún nombre se resuelve. ¿Qué revisas?",
+        "DNS",
+        ["El cable", "La pantalla", "La dirección MAC"],
+        "Hay conexión; falla la traducción de nombres.",
+      ),
+      opcion(
+        "¿Qué es encapsular?",
+        "Agregar datos de control al bajar por las capas",
+        ["Borrar el mensaje", "Cambiar de proveedor", "Aumentar la velocidad"],
+        "Cada capa pone su propio sobre.",
+      ),
+      opcion(
+        "¿Qué capa incluye TCP, UDP y los puertos?",
+        "Transporte",
+        ["Enlace", "Presentación", "Física"],
+        "Es la capa 4.",
+      ),
+      vf(
+        "Internet usa exactamente siete programas, uno por cada capa OSI.",
+        false,
+        "OSI es un modelo de referencia; Internet usa la familia TCP/IP.",
+      ),
+    ],
+    resources: [
+      [
+        "Cloudflare: qué es el modelo OSI",
+        "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/",
+      ],
+    ],
+  }),
+
+  "Subredes: dividir una red con sentido": clase({
+    description:
+      "Calculas cuántos equipos caben en una subred, encuentras sus direcciones límite y separas invitados, trabajo y cámaras.",
+    objectives: [
+      "Interpretar la notación /24, /26 o /30",
+      "Calcular red, difusión y equipos",
+      "Planear subredes con crecimiento",
+    ],
+    topics: ["Por qué dividir", "Notación CIDR", "Cálculo", "Plan de direcciones"],
+    concepts: [
+      ["Subred", "Parte de una red con su propio rango de direcciones."],
+      ["CIDR", "Notación con barra que indica cuántos bits identifican la red, como /26."],
+      ["Dirección de red", "Primera dirección del rango; identifica a la subred."],
+      [
+        "Dirección de difusión",
+        "Última dirección del rango; llega a todos los equipos de la subred.",
+      ],
+    ],
+    theory: `En una oficina, el computador de contabilidad, la cámara de la entrada y el celular de un visitante comparten la misma red. Funciona. También permite que un equipo infectado intente hablar con todos. Dividir pone paredes y puertas.
+
+## La barra
+
+Una dirección IPv4 tiene 32 bits. En \`192.168.10.0/24\`, los primeros 24 identifican la red y quedan 8 para equipos: 2⁸ = 256 direcciones. Se restan dos, la **de red** y la **de difusión**: 254 utilizables.
+
+Cada bit que le das a la red **divide por dos** el tamaño: /25 tiene 128 direcciones, /26 tiene 64, /27 tiene 32, /28 tiene 16.
+
+## El método del salto
+
+Para un /26, el tamaño es 64: las subredes empiezan en 0, 64, 128 y 192. ¿Dónde está \`192.168.10.100\`? Entre 64 y 127. Entonces:
+
+- Red: \`192.168.10.64\`
+- Primera utilizable: \`.65\`
+- Última utilizable: \`.126\`
+- Difusión: \`.127\`
+- Máscara: 256 − 64 = \`255.255.255.192\`
+
+## Planear
+
+Cuenta equipos por grupo, agrega crecimiento y elige el tamaño siguiente. Para 40 equipos, un /27 con 30 no alcanza; un /26 con 62, sí. Asigna primero la subred más grande y no superpongas rangos.
+
+## Dividir no basta
+
+Las subredes se comunican a través de un router. Si no hay **reglas**, los invitados llegarán a contabilidad por un camino un poco más largo. La protección aparece cuando un cortafuegos permite solo lo necesario. En la misma instalación física suele lograrse con VLAN, que separan el tráfico en el switch.
+
+Practica en papel o en un simulador, nunca cambiando la red de tu trabajo sin permiso.`,
+    example: `PLAN · Centro comunitario (inventado) · bloque 192.168.10.0/24
+
+ Grupo       Equipos  Con crecimiento  Tamaño       Red    Utilizables     Difusión
+ Aula          40          50          /26 (62)     .0     .1 – .62        .63
+ Invitados     25          45          /26 (62)     .64    .65 – .126      .127
+ Oficina       12          20          /27 (30)     .128   .129 – .158     .159
+ Cámaras        6          10          /28 (14)     .160   .161 – .174     .175
+ Libre                                              .176 – .255
+
+REGLAS DEL CORTAFUEGOS
+ Invitados → Internet            Permitir
+ Invitados → cualquier interna   Bloquear
+ Oficina   → Cámaras             Permitir solo ver video
+ Cámaras   → Internet            Bloquear
+
+COMPROBACIÓN: ¿192.168.10.140 es de oficina? 128 ≤ 140 ≤ 159. Sí.`,
+    exampleLanguage: "text",
+    slidesTitle: "Separar para ordenar y proteger",
+    slides: [
+      {
+        title: "Todos en la misma sala",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Una sola red", items: ["Contabilidad", "Cámara", "Visitante"] },
+            { title: "Con subredes", items: ["Cada grupo en su sala", "Una puerta con reglas"] },
+          ],
+        },
+      },
+      {
+        title: "Cada bit divide por dos",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "/24", value: 256 },
+            { label: "/25", value: 128 },
+            { label: "/26", value: 64 },
+            { label: "/27", value: 32 },
+            { label: "/28", value: 16 },
+          ],
+          unit: "direcciones",
+        },
+      },
+      {
+        title: "Siempre se restan dos",
+        diagram: { kind: "flujo", steps: ["/26 = 64", "− red", "− difusión", "62 equipos"] },
+      },
+      {
+        title: "Método del salto",
+        diagram: {
+          kind: "flujo",
+          steps: ["Tamaño 64", "0, 64, 128, 192", ".100 cae entre 64 y 127", "Red .64"],
+        },
+      },
+      {
+        title: "¿Qué tamaño pido?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Necesito", "Elijo", "Caben"],
+          rows: [
+            ["10", "/28", "14"],
+            ["25", "/27", "30"],
+            ["50", "/26", "62"],
+            ["100", "/25", "126"],
+          ],
+        },
+      },
+      {
+        title: "Paredes y puertas",
+        points: ["La subred separa.", "El router comunica.", "El cortafuegos decide."],
+      },
+      {
+        title: "Verifica tu plan",
+        points: ["Sin rangos superpuestos.", "Con espacio para crecer.", "Reglas entre grupos."],
+      },
+    ],
+    activity: {
+      title: "Red para una escuela pequeña",
+      instructions: `Diseña en papel, a partir de \`192.168.50.0/24\`: estudiantes 55 equipos, docentes 18, administración 8 y cámaras 5.
+
+- Suma un crecimiento razonable y escoge el tamaño de cada subred.
+- Escribe red, rango utilizable, difusión y máscara.
+- Ubica a qué grupo pertenecen \`.70\`, \`.100\` y \`.127\`.
+- Escribe cinco reglas entre grupos y justifícalas.
+- Comprueba tus rangos con una calculadora de subredes y corrige.`,
+    },
+    questions: [
+      opcion(
+        "¿Cuántos equipos admite un /27?",
+        "30",
+        ["32", "27", "62"],
+        "32 direcciones menos la de red y la de difusión.",
+      ),
+      opcion(
+        "¿A qué red /26 pertenece 192.168.1.130?",
+        "192.168.1.128",
+        ["192.168.1.64", "192.168.1.0", "192.168.1.130"],
+        "Los saltos son 0, 64, 128 y 192; 130 está en el tercero.",
+      ),
+      opcion(
+        "Necesitas 40 equipos. ¿Cuál es el tamaño más ajustado?",
+        "/26",
+        ["/27", "/28", "/30"],
+        "Un /27 solo admite 30.",
+      ),
+      opcion(
+        "¿Qué falta si invitados y contabilidad están en subredes distintas, pero se alcanzan?",
+        "Reglas en el cortafuegos",
+        ["Un cable más largo", "Más direcciones", "Otro navegador"],
+        "El router los comunica si nadie lo restringe.",
+      ),
+      vf(
+        "En cada subred IPv4 común, la última dirección se reserva para difusión.",
+        true,
+        "Por eso no se asigna a un equipo.",
+      ),
+    ],
+    resources: [
+      [
+        "Cloudflare: qué es una subred",
+        "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/",
+      ],
+    ],
+  }),
 };
 
 export default content;

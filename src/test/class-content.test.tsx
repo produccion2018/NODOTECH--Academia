@@ -108,6 +108,50 @@ describe("Material sin repeticiones", () => {
   });
 });
 
+describe("Guía docente de las clases", () => {
+  it("cada clase trae guion, errores comunes, buenas prácticas, actividad completa y repaso", async () => {
+    const seen = new Map<string, string>();
+    for (const slug of [...coursesWithContent, ...contentLibraries]) {
+      const content = await loadClassContent(slug);
+      for (const [title, cls] of Object.entries(content!)) {
+        const at = `${slug} › ${title}`;
+        const sections = new Set(cls.script?.map((part) => part.section));
+        for (const s of ["apertura", "explicacion", "demostracion", "ejemplo", "resumen"] as const)
+          expect(sections.has(s), `${at}: ${s}`).toBe(true);
+        expect(
+          cls.script!.every((part) => part.text && part.screen),
+          at,
+        ).toBe(true);
+        expect(words(cls.script!.map((part) => part.text).join(" ")), at).toBeGreaterThan(280);
+        expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(13);
+        expect(cls.commonMistakes!.length, at).toBeGreaterThanOrEqual(2);
+        expect(cls.goodPractices!.length, at).toBeGreaterThanOrEqual(2);
+        const activity = cls.activity!;
+        expect(activity.objective && activity.deliverable && activity.feedback, at).toBeTruthy();
+        expect(activity.durationMinutes, at).toBeGreaterThanOrEqual(15);
+        expect(activity.criteria!.length, at).toBeGreaterThanOrEqual(3);
+        expect(activity.resources!.length, at).toBeGreaterThanOrEqual(1);
+        expect(cls.review!.length, at).toBeGreaterThanOrEqual(3);
+        expect(cls.review!.filter((q) => q.options).length, at).toBeGreaterThanOrEqual(2);
+        for (const q of cls.review!)
+          if (q.options) expect(q.options[q.answer!], `${at}: ${q.prompt}`).toBe(q.expected);
+        const own = [
+          cls.script![0]!.text,
+          activity.objective!,
+          activity.feedback!,
+          ...cls.script!.filter((s) => s.section !== "explicacion").map((s) => s.text),
+          ...cls.review!.map((q) => q.prompt),
+          ...cls.evaluation!.questions.map((q) => q.prompt),
+        ];
+        for (const text of new Set(own)) {
+          expect(seen.get(text), `${at}: «${text.slice(0, 60)}»`).toBeUndefined();
+          seen.set(text, at);
+        }
+      }
+    }
+  });
+});
+
 describe("Edición del material en el panel", () => {
   it("el editor parte del contenido ya escrito del curso", async () => {
     const slug = coursesWithContent[0]!;

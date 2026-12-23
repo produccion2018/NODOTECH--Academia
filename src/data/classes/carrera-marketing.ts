@@ -1783,6 +1783,669 @@ Entrega todo en una carpeta ordenada, separa datos reales y supuestos, y defiend
     ],
     resources: [["Think with Google: casos e ideas", "https://business.google.com/es-all/think/"]],
   }),
+  "Marca y branding": clase({
+    description:
+      "Defines qué promete una marca, cómo se ve y cómo habla, y lo compruebas en cada punto de contacto.",
+    durationMinutes: 40,
+    objectives: [
+      "Diferenciar marca, logotipo e identidad",
+      "Definir promesa y personalidad",
+      "Revisar la coherencia entre canales",
+    ],
+    topics: ["Qué es una marca", "Posicionamiento", "Identidad visual y verbal", "Coherencia"],
+    concepts: [
+      ["Marca", "Conjunto de ideas y expectativas que la gente asocia con un nombre."],
+      ["Branding", "Trabajo de construir y cuidar esas asociaciones."],
+      ["Posicionamiento", "Lugar que se busca ocupar en la mente frente a otras opciones."],
+      ["Punto de contacto", "Momento en que alguien se encuentra con la marca."],
+    ],
+    theory: `Dos panaderías venden el mismo pan. De una dicen "la que siempre abre a las cinco"; de la otra, nada. La primera tiene **marca**, aunque su letrero sea pintado a mano.
+
+## No es el logo
+
+El logotipo es la firma. La identidad reúne lo visible: colores, letras, fotos y palabras. La marca es lo que queda en la cabeza de la gente después de comprar, esperar y reclamar. Tú propones; ellos deciden.
+
+## Primero la promesa
+
+Completa: "Para *quién*, somos *qué*, que *beneficio*, porque *prueba*". Si un competidor puede firmar la misma frase, todavía no estás **posicionado**. "Calidad y buen servicio" lo dice todo el mundo.
+
+Escoge tres rasgos de personalidad con su límite: "cercana, pero no confianzuda". Ese "pero" ayuda más que el adjetivo.
+
+## Después lo visible
+
+- Logotipo legible en un celular y en un solo color.
+- Dos o tres colores con contraste suficiente.
+- Una o dos familias de letra.
+- Estilo de fotografía.
+- Palabras que usas y palabras que evitas.
+
+Antes de adoptar un nombre, consulta si ya está registrado como marca; en Colombia, en la Superintendencia de Industria y Comercio.
+
+## Donde se gana o se pierde
+
+Haz la lista de contactos: anuncio, chat, empaque, factura, reclamo. Una marca "cercana" que responde en tres días con un texto copiado se desmiente sola. Corrige primero la experiencia y después el anuncio.
+
+Todo cabe en una guía de dos páginas con ejemplos de sí y de no. Un manual de ochenta que nadie abre no protege nada.`,
+    example: `GUÍA BREVE · Panadería "Cinco en Punto" (marca inventada)
+
+PROMESA
+  Para quienes madrugan a trabajar en el sur, somos la panadería
+  que ya tiene pan caliente a las 5:00, porque horneamos desde las 3:00.
+
+PERSONALIDAD       SÍ                               NO
+  Puntual          "Listo a las 5:00"               "Lo antes posible"
+  Cálida           "Buenos días, vecina"            "Holiii bebé"
+  Sencilla         "Pan de queso, $2.500"           "Experiencia artesanal premium"
+
+CONTACTOS                 ¿CUMPLE?   ARREGLO
+  Letrero                 Sí
+  WhatsApp a las 5:10     No         Mensaje automático con lo que hay y precio
+  Empaque                 A medias   Agregar hora de horneado
+  Reclamo                 No         Responder el mismo día y reponer el producto`,
+    exampleLanguage: "text",
+    slidesTitle: "Lo que dicen de ti cuando no estás",
+    slides: [
+      {
+        title: '"La que siempre abre a las cinco"',
+        points: ["Nadie habló del logo.", "Es una promesa cumplida muchas veces."],
+      },
+      {
+        title: "Tres cosas distintas",
+        diagram: {
+          kind: "tabla",
+          headers: ["Término", "Es"],
+          rows: [
+            ["Logotipo", "La firma"],
+            ["Identidad", "Lo que se ve y se oye"],
+            ["Marca", "Lo que la gente recuerda"],
+          ],
+        },
+      },
+      {
+        title: "¿La podría firmar tu competencia?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Sí, no sirve", items: ["Calidad y buen servicio"] },
+            { title: "No, sirve", items: ["Pan caliente a las 5:00"] },
+          ],
+        },
+      },
+      {
+        title: "Adjetivo con límite",
+        points: [
+          "Cercana, pero no confianzuda.",
+          "Experta, pero no arrogante.",
+          "Divertida, pero no con los reclamos.",
+        ],
+      },
+      {
+        title: "Piezas mínimas",
+        diagram: { kind: "flujo", steps: ["Logotipo", "Colores", "Letras", "Fotos", "Palabras"] },
+      },
+      {
+        title: "La marca se prueba en el reclamo",
+        diagram: {
+          kind: "flujo",
+          steps: ["Anuncio", "Compra", "Empaque", "Reclamo", "Lo que cuenta después"],
+        },
+      },
+      {
+        title: "Dos páginas que sí se usan",
+        points: ["Promesa y prueba.", "Tres rasgos con sí y no.", "Contactos por corregir."],
+      },
+    ],
+    activity: {
+      title: "Marca de un negocio que no tiene una",
+      instructions: `Elige un negocio pequeño de tu entorno, con permiso de quien lo atiende.
+
+- Pregunta a tres clientes: "si se lo recomendaras a alguien, ¿qué dirías?".
+- Escribe la promesa y comprueba que un competidor no pueda firmarla.
+- Define tres rasgos con límite y ejemplos de sí y de no.
+- Revisa cinco puntos de contacto y propone un arreglo barato para el peor.
+- Entrega una guía de máximo dos páginas.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué es la marca de un negocio?",
+        "Lo que la gente recuerda y espera de él",
+        ["El archivo del logotipo", "La cuenta de Instagram", "El color de la fachada"],
+        "Se construye con cada experiencia, no solo con lo visual.",
+      ),
+      opcion(
+        "¿Cuál frase ayuda a posicionar?",
+        '"Reparamos tu bicicleta el mismo día o el arreglo es gratis"',
+        ['"Calidad y buen servicio"', '"Los mejores del mercado"', '"Tu mejor opción"'],
+        "Es concreta, diferente y se puede comprobar.",
+      ),
+      opcion(
+        '¿Para qué sirve escribir "cercana, pero no confianzuda"?',
+        "Para marcar el límite del tono",
+        ["Para alargar la guía", "Para evitar usar colores", "Para copiar a otra marca"],
+        "El límite guía decisiones reales.",
+      ),
+      opcion(
+        "La marca promete rapidez y responde los reclamos en cuatro días. ¿Qué corriges primero?",
+        "El tiempo de respuesta",
+        ["El color del anuncio", "El eslogan", "El tamaño del logo"],
+        "La experiencia desmiente la promesa.",
+      ),
+      vf(
+        "Antes de adoptar un nombre conviene consultar si está registrado como marca.",
+        true,
+        "Evita conflictos y tener que cambiarlo después.",
+      ),
+    ],
+    resources: [
+      ["Superintendencia de Industria y Comercio: marcas", "https://www.sic.gov.co/marcas"],
+    ],
+  }),
+
+  "El embudo: dónde se pierde la gente": clase({
+    description:
+      "Dibujas el recorrido hasta la compra, calculas cuántas personas pasan cada etapa y arreglas la que más pierde.",
+    durationMinutes: 40,
+    objectives: [
+      "Definir etapas observables",
+      "Calcular tasas de paso",
+      "Elegir una mejora por etapa",
+    ],
+    topics: ["Qué es un embudo", "Etapas", "Tasas de paso", "Priorizar"],
+    concepts: [
+      ["Embudo", "Representación de las etapas entre conocer una marca y comprarle."],
+      ["Tasa de paso", "Porcentaje de personas que avanzan de una etapa a la siguiente."],
+      ["Fuga", "Etapa donde se pierde una proporción de personas inusualmente grande."],
+      ["Retención", "Capacidad de que un cliente vuelva a comprar."],
+    ],
+    theory: `Un taller de bicicletas quería "más anuncios". De cada cien personas que escribían por WhatsApp, ochenta no recibían respuesta el mismo día. Más anuncios solo habrían llenado un balde roto.
+
+## Dibuja tu recorrido
+
+Hay nombres famosos para las etapas, pero sirven más las **acciones observables** de tu negocio: vio el anuncio, visitó, escribió, recibió precio, compró, volvió. Si no puedes contarla, no es una etapa.
+
+La gente no avanza en línea recta: compara, desaparece y regresa. El embudo es un mapa simplificado, no una ley.
+
+## Calcula el paso
+
+**Tasa de paso** = personas en una etapa ÷ personas en la anterior × 100. Usa el mismo período y personas, no clics repetidos. También mira el total: compras ÷ visitas.
+
+## Encuentra la fuga
+
+No es siempre el porcentaje más bajo: de ver un anuncio a hacer clic es normal perder a casi todos. Compara con tus meses anteriores y pregunta dónde un arreglo pequeño salvaría más ventas.
+
+## Un remedio para cada etapa
+
+- Pocos te conocen: alcance y recomendaciones.
+- Visitan y no escriben: propuesta clara, precio y botón visible.
+- Escriben y no compran: respuesta rápida, fotos y condiciones.
+- Compran una vez: seguimiento útil y buena entrega.
+
+Cambia una cosa, espera suficientes datos y compara. Pregunta también a quien se fue: "¿qué te hizo dudar?". El número dice dónde; la persona dice por qué.
+
+No tapes fugas con trucos: contadores falsos o costos escondidos suben ventas hoy y reclamos mañana.`,
+    example: `TALLER "DOS RUEDAS" · marzo (datos inventados)
+
+ Etapa                 Personas   Paso desde la anterior
+ Vieron el anuncio     12.000     —
+ Visitaron la página      600     5 %
+ Escribieron              120     20 %
+ Recibieron respuesta      24     20 %   ← fuga
+ Agendaron                 18     75 %
+ Volvieron en 6 meses       9     50 %
+
+SI SE RESPONDE A 96 DE 120 (80 %) Y AGENDA EL 75 %
+ 96 × 0,75 = 72 citas, en vez de 18, con el mismo anuncio
+
+DECISIÓN: respuesta automática con precios y turnos + persona a cargo de 8 a 6
+MEDIR: dos semanas · NO tocar el anuncio mientras tanto`,
+    exampleLanguage: "text",
+    slidesTitle: "Encuentra la fuga",
+    slides: [
+      {
+        title: "El balde roto",
+        diagram: {
+          kind: "flujo",
+          steps: ["Más anuncios", "Más mensajes", "Nadie responde", "Mismas ventas"],
+        },
+      },
+      {
+        title: "Etapas que se pueden contar",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Difícil de contar", items: ['"Siente interés"'] },
+            { title: "Se puede contar", items: ['"Escribió por WhatsApp"'] },
+          ],
+        },
+      },
+      {
+        title: "¿Dónde está la fuga?",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Escribieron", value: 120 },
+            { label: "Recibieron respuesta", value: 24 },
+            { label: "Agendaron", value: 18 },
+          ],
+          unit: "personas (inventado)",
+        },
+      },
+      {
+        title: "La cuenta",
+        diagram: {
+          kind: "flujo",
+          steps: ["24 respondidas", "÷ 120 que escribieron", "× 100", "20 %"],
+        },
+      },
+      {
+        title: "Un remedio distinto",
+        diagram: {
+          kind: "tabla",
+          headers: ["Fuga", "Prueba"],
+          rows: [
+            ["No te conocen", "Alcance y recomendaciones"],
+            ["Visitan, no escriben", "Precio y botón claros"],
+            ["Escriben, no compran", "Responder antes"],
+            ["No vuelven", "Seguimiento útil"],
+          ],
+        },
+      },
+      {
+        title: "El número dice dónde, la persona dice por qué",
+        points: ["Mide el paso.", 'Pregunta: "¿qué te hizo dudar?"', "Cambia una sola cosa."],
+      },
+      {
+        title: "No tapes con trampas",
+        points: ["Sin contadores falsos.", "Sin costos escondidos.", "Sin urgencia inventada."],
+      },
+    ],
+    activity: {
+      title: "Radiografía de un recorrido",
+      instructions: `Usa un negocio conocido o los datos de una feria, rifa o inscripción de tu comunidad.
+
+- Define entre cuatro y seis etapas que se puedan contar.
+- Consigue o estima los números y marca con claridad cuáles son estimados.
+- Calcula cada paso y el total.
+- Elige la fuga que atenderías y calcula cuántas personas más llegarían al final si mejoras diez puntos.
+- Diseña la prueba: cambio, tiempo y número que decidirá.`,
+    },
+    questions: [
+      opcion(
+        "Escribieron 80 personas y compraron 20. ¿Cuál es la tasa de paso?",
+        "25 %",
+        ["20 %", "80 %", "4 %"],
+        "20 ÷ 80 × 100.",
+      ),
+      opcion(
+        "¿Cuál es una etapa bien definida?",
+        "Pidió cotización",
+        ["Le gustó la marca", "Está casi convencido", "Tiene buena actitud"],
+        "Se puede observar y contar.",
+      ),
+      opcion(
+        "Muchos escriben y pocos reciben respuesta. ¿Qué haces primero?",
+        "Mejorar la atención",
+        ["Duplicar la publicidad", "Cambiar el logo", "Abrir otra red social"],
+        "Más anuncios aumentarían la gente sin respuesta.",
+      ),
+      opcion(
+        "¿Por qué no basta mirar el porcentaje más bajo?",
+        "Algunas etapas pierden mucha gente de forma normal",
+        ["Los porcentajes no sirven", "Siempre es el último", "Porque hay que mirar el más alto"],
+        "Se compara con tu historial y con lo que un arreglo puede ganar.",
+      ),
+      vf(
+        "Las personas avanzan siempre en línea recta por el embudo.",
+        false,
+        "Comparan, salen y regresan; es una simplificación.",
+      ),
+    ],
+    resources: [
+      [
+        "Google Analytics: exploración del embudo de conversión",
+        "https://support.google.com/analytics/answer/9327974?hl=es",
+      ],
+    ],
+  }),
+
+  "Presupuesto de una campaña": clase({
+    description:
+      "Calculas cuánto puedes pagar por un cliente, repartes el dinero por canal y defines cuándo detener el gasto.",
+    durationMinutes: 40,
+    objectives: [
+      "Calcular el costo máximo por cliente",
+      "Repartir un presupuesto",
+      "Definir reglas para seguir o parar",
+    ],
+    topics: ["Costos completos", "Margen y tope", "Reparto", "Control del gasto"],
+    concepts: [
+      ["Margen", "Lo que queda de una venta después de los costos de producir y entregar."],
+      ["Costo por cliente", "Gasto total de la campaña dividido entre los clientes obtenidos."],
+      [
+        "Presupuesto diario medio",
+        "Cantidad promedio por día que indicas a una plataforma de anuncios.",
+      ],
+      ["Regla de parada", "Condición escrita de antemano para detener o cambiar una campaña."],
+    ],
+    theory: `"Pongamos trescientos mil a ver qué pasa." Lo que pasa es que en dos semanas nadie sabe si salió bien, porque nadie dijo qué era salir bien.
+
+## Todo cuenta
+
+El presupuesto no es solo publicidad. Incluye diseño, video, herramientas, descuentos, comisiones y **tu tiempo**. Una campaña con $200.000 en anuncios y 20 horas de trabajo cuesta bastante más.
+
+## ¿Cuánto puedo pagar por un cliente?
+
+Vendes un curso de costura a $180.000 y te cuesta $100.000 darlo. Tu **margen** es $80.000. Si pagas $90.000 por alumna, pierdes en cada venta. Decide qué parte del margen usarás, por ejemplo la mitad: tope de $40.000. Si muchos clientes repiten, puedes pagar más, pero con datos de repetición, no con esperanza.
+
+## De la meta al dinero
+
+Diez alumnas × $40.000 = $400.000. Si no los tienes, baja la meta o busca un canal más barato. No al revés.
+
+## Repartir
+
+Destina la mayor parte a lo que ya funciona, una parte a probar algo nuevo y una reserva. No dividas $200.000 entre cinco canales: ninguno tendrá datos suficientes.
+
+## Cómo gastan las plataformas
+
+En Google Ads defines un presupuesto diario **medio**. En la mayoría de campañas, un día puede gastar hasta el doble, y el mes hasta 30,4 veces ese valor. No es un error: compensa días. Lee las reglas vigentes de cada plataforma, configura alertas y revisa impuestos.
+
+## Parar a tiempo
+
+Escribe la regla antes: "si gasto $120.000 sin ninguna venta, reviso". Con dinero en juego, nadie es objetivo a mitad de camino.`,
+    example: `ESCUELA DE COSTURA "PUNTADA" · abril (cifras inventadas)
+
+ Precio por alumna                    $180.000
+ Costo de dar el curso                $100.000
+ Margen                                $80.000
+ Tope por alumna (50 % del margen)     $40.000
+ Meta                                  10 alumnas
+ Presupuesto total                    $400.000
+
+ REPARTO
+  Anuncios de búsqueda      $200.000   $10.000 diarios × 20 días
+  Video y diseño             $80.000
+  Alianza con 3 almacenes    $60.000   prueba nueva
+  Reserva                    $60.000
+
+ REGLAS
+  Con $80.000 gastados y 0 mensajes     → cambiar anuncio o palabras
+  Con $120.000 gastados y 0 inscritas   → pausar y revisar
+  Costo por alumna menor a $30.000      → usar la reserva ahí
+
+ CIERRE: 9 alumnas con $378.000 → $42.000 por alumna. Pasó el tope por poco.`,
+    exampleLanguage: "text",
+    slidesTitle: "Cuánto poner y cuándo parar",
+    slides: [
+      {
+        title: '"A ver qué pasa"',
+        diagram: {
+          kind: "flujo",
+          steps: ["Sin meta", "Sin tope", "Se acaba el dinero", "Nadie sabe si funcionó"],
+        },
+      },
+      {
+        title: "Lo que también cuesta",
+        points: ["Diseño y video.", "Herramientas.", "Descuentos.", "Tus horas."],
+      },
+      {
+        title: "El tope por cliente",
+        diagram: {
+          kind: "flujo",
+          steps: ["Precio 180.000", "− Costo 100.000", "= Margen 80.000", "Mitad: 40.000"],
+        },
+      },
+      {
+        title: "Reparto con intención",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Lo que ya funciona", value: 50 },
+            { label: "Piezas", value: 20 },
+            { label: "Prueba nueva", value: 15 },
+            { label: "Reserva", value: 15 },
+          ],
+          unit: "% (ejemplo)",
+        },
+      },
+      {
+        title: "¿Por qué hoy gastó el doble?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Presupuesto medio de $10.000", "Límite habitual en Google Ads"],
+          rows: [
+            ["En un día", "$20.000"],
+            ["En un mes", "$304.000"],
+          ],
+        },
+      },
+      {
+        title: "Regla escrita antes de empezar",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Sin regla", items: ['"Esperemos otra semana…"'] },
+            { title: "Con regla", items: ['"$120.000 sin ventas: pausar"'] },
+          ],
+        },
+      },
+      {
+        title: "Tu hoja de presupuesto",
+        points: ["Margen y tope.", "Meta × tope.", "Reparto con reserva.", "Regla de parada."],
+      },
+    ],
+    activity: {
+      title: "Presupuesto que se puede defender",
+      instructions: `Prepara el presupuesto de un mes para un producto o servicio con costos que puedas averiguar.
+
+- Calcula margen y tope por cliente, mostrando la cuenta.
+- Define meta y total; si no alcanza, ajusta y explica qué sacrificaste.
+- Reparte entre dos o tres rubros, incluye tu tiempo y una reserva.
+- Escribe tres reglas de decisión con cifras.
+- Simula dos finales, uno bueno y uno malo, y di qué harías.`,
+    },
+    questions: [
+      opcion(
+        "Vendes a $50.000 y entregar te cuesta $35.000. ¿Cuál es el margen?",
+        "$15.000",
+        ["$85.000", "$50.000", "$35.000"],
+        "Es lo que queda después del costo.",
+      ),
+      opcion(
+        "Tu margen es $15.000 y cada cliente te cuesta $22.000. ¿Qué significa?",
+        "Pierdes en cada primera venta",
+        ["Ganas $7.000", "Es el doble de ganancia", "No influye"],
+        "Gastas más de lo que deja la venta.",
+      ),
+      opcion(
+        "Tienes $200.000. ¿Qué conviene?",
+        "Concentrarlos en uno o dos canales",
+        ["Dividirlos en ocho canales", "Gastarlos el primer día", "No medir nada"],
+        "Con muy poco en cada canal no hay datos para decidir.",
+      ),
+      opcion(
+        "¿Cuándo se escribe la regla para detener una campaña?",
+        "Antes de empezar",
+        ["Cuando ya no hay dinero", "Al final del año", "Cuando se queje alguien"],
+        "Decidir antes evita justificar el gasto a mitad de camino.",
+      ),
+      vf(
+        "En Google Ads, un día puede gastar más que el presupuesto diario medio.",
+        true,
+        "Es un promedio; en la mayoría de campañas el día llega hasta el doble.",
+      ),
+    ],
+    resources: [
+      [
+        "Google Ads: presupuesto diario medio",
+        "https://support.google.com/google-ads/answer/6385083?hl=es",
+      ],
+    ],
+  }),
+
+  "Informe de resultados que se entiende": clase({
+    description:
+      "Escribes un informe de una página que dice qué pasó, por qué y qué se hará, sin esconder lo que falló.",
+    durationMinutes: 35,
+    objectives: [
+      "Elegir métricas ligadas al objetivo",
+      "Interpretar comparando",
+      "Terminar con decisiones",
+    ],
+    topics: ["Para quién es", "Métricas con contexto", "Interpretación", "Recomendación"],
+    concepts: [
+      ["Métrica de vanidad", "Número que luce bien pero no ayuda a decidir."],
+      ["Línea base", "Valor anterior que sirve para comparar."],
+      ["Hallazgo", "Conclusión respaldada por un dato."],
+      ["Recomendación", "Acción concreta con responsable, fecha y razón."],
+    ],
+    theory: `Treinta y dos diapositivas, quince gráficos, un aplauso. Al salir, la dueña pregunta: "Entonces, ¿seguimos o no?". Nadie supo responder. Ese informe tenía datos y le faltaba lo único importante.
+
+## Empieza por la respuesta
+
+La primera frase dice el resultado frente a la meta: "Conseguimos 9 de 10 inscripciones, con un costo 5 % mayor al previsto. Recomendamos seguir". Quien solo lea eso ya puede decidir.
+
+## Pocos números y con contexto
+
+"Tuvimos 4.300 visitas" no dice nada. ¿Es mucho? Compara con la **meta**, con el **mes anterior** o con el **mismo mes** del año pasado. Entre tres y cinco métricas ligadas al objetivo bastan. Los "me gusta" y el alcance pueden ir en un anexo; suelen ser **vanidad** si el objetivo era vender.
+
+## Explica sin inventar causas
+
+Separa tres cosas:
+
+- **Dato**: las inscripciones cayeron en la semana 3.
+- **Hipótesis**: coincidió con el festivo.
+- **Falta comprobar**: si otros años pasa lo mismo.
+
+Que dos cosas ocurran juntas no prueba que una causó la otra. Con cifras pequeñas, evita porcentajes grandiosos: pasar de 2 a 4 ventas es "dos ventas más", no "crecimos 100 %".
+
+## Cuenta lo que falló
+
+Un anuncio que no funcionó también enseñó algo y ahorra dinero el próximo mes. Ocultarlo destruye la confianza cuando se descubre.
+
+## Termina en acciones
+
+Tres recomendaciones con responsable, fecha y cómo se medirán. Antes de enviarlo, haz que alguien ajeno lo lea en dos minutos y te diga qué decidiría. Si duda, falta claridad.`,
+    example: `INFORME DE ABRIL · Escuela "Puntada" (datos inventados) · 1 página
+
+EN UNA FRASE
+Logramos 9 de 10 inscripciones, a $42.000 cada una (tope: $40.000).
+Recomendamos seguir en mayo y cambiar el anuncio 2.
+
+                      Meta     Abril    Marzo
+ Inscripciones        10       9        6
+ Costo por alumna     $40.000  $42.000  $51.000
+ Mensajes recibidos   60       64       38
+
+QUÉ APRENDIMOS
+1. El anuncio "Aprende a coser tu primera falda" trajo 7 de las 9.
+2. El anuncio 2 gastó $70.000 y trajo 1. Lo decimos: no funcionó.
+3. La semana 3 cayó. Hipótesis: festivo. Falta comprobar.
+
+QUÉ HAREMOS
+ Acción                                 Responsable   Fecha   Se medirá con
+ Reemplazar el anuncio 2                Yeimi         3 may   Costo por mensaje
+ Responder antes de 1 hora              Rosa          Ya      % respondido
+ Preguntar a 5 que no se inscribieron   Yeimi         10 may  Razones`,
+    exampleLanguage: "text",
+    slidesTitle: "De los números a la decisión",
+    slides: [
+      {
+        title: '"Entonces, ¿seguimos o no?"',
+        diagram: { kind: "flujo", steps: ["32 diapositivas", "15 gráficos", "Sin decisión"] },
+      },
+      {
+        title: "La primera frase lo dice todo",
+        points: ["Resultado frente a la meta.", "Costo.", "Qué recomiendas."],
+      },
+      {
+        title: "Un número solo no habla",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Solo", items: ["4.300 visitas"] },
+            { title: "Con contexto", items: ["4.300 visitas; meta 5.000; marzo 2.900"] },
+          ],
+        },
+      },
+      {
+        title: "Dato, hipótesis o pendiente",
+        diagram: {
+          kind: "tabla",
+          headers: ["Frase", "Es"],
+          rows: [
+            ["Cayó en la semana 3", "Dato"],
+            ["Fue por el festivo", "Hipótesis"],
+            ["Revisar otros años", "Pendiente"],
+          ],
+        },
+      },
+      {
+        title: "De 2 a 4 ventas",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Engaña", items: ['"Crecimos 100 %"'] },
+            { title: "Honesto", items: ['"Dos ventas más que en marzo"'] },
+          ],
+        },
+      },
+      {
+        title: "Una recomendación completa",
+        diagram: { kind: "flujo", steps: ["Acción", "Responsable", "Fecha", "Cómo se medirá"] },
+      },
+      {
+        title: "Prueba de los dos minutos",
+        points: ["Alguien ajeno lo lee.", "Te dice qué decidiría.", "Si duda, reescribe."],
+      },
+    ],
+    activity: {
+      title: "Una página para decidir",
+      instructions: `Usa los datos de una campaña real, de tu presupuesto o del ejemplo con números cambiados por ti.
+
+- Escribe la frase inicial antes de armar cualquier gráfico.
+- Escoge máximo cinco métricas y compáralas con meta y período anterior.
+- Redacta tres hallazgos separando dato e hipótesis, y uno que haya salido mal.
+- Cierra con tres acciones completas.
+- Haz la prueba de los dos minutos y cuenta qué cambiaste.`,
+    },
+    questions: [
+      opcion(
+        "El objetivo era vender. ¿Qué dato va primero?",
+        "Ventas logradas frente a la meta",
+        ['Cantidad de "me gusta"', "Número de publicaciones", "Colores usados"],
+        "Responde directamente al objetivo.",
+      ),
+      opcion(
+        "¿Cuál frase es una hipótesis?",
+        '"Quizá bajó por el festivo"',
+        ['"Bajó de 20 a 12"', '"Se gastaron $300.000"', '"Hubo 64 mensajes"'],
+        "Propone una causa que todavía no se comprueba.",
+      ),
+      opcion(
+        "Pasaste de 3 a 6 clientes. ¿Cómo lo informas con honestidad?",
+        '"Tres clientes más que el mes anterior"',
+        ['"Crecimiento explosivo"', '"Duplicamos el mercado"', '"Resultados increíbles"'],
+        "Con cifras pequeñas, el porcentaje exagera.",
+      ),
+      opcion(
+        '¿Qué le falta a "mejorar las redes" como recomendación?',
+        "Acción concreta, responsable y fecha",
+        ["Más adjetivos", "Un gráfico circular", "Una foto"],
+        "Así no se puede ejecutar ni comprobar.",
+      ),
+      vf(
+        "Es mejor ocultar los anuncios que no funcionaron.",
+        false,
+        "Lo que falló también guía la próxima decisión.",
+      ),
+    ],
+    resources: [
+      [
+        "Google Analytics: acerca de los informes",
+        "https://support.google.com/analytics/answer/9212670?hl=es",
+      ],
+    ],
+  }),
 };
 
 export default content;

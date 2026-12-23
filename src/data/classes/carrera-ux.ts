@@ -1801,6 +1801,757 @@ Preséntalo en diez minutos, defiende una alternativa que descartaste y señala 
       ],
     ],
   }),
+  "Usabilidad: que se pueda usar sin pensar": clase({
+    description:
+      "Revisas una pantalla con principios de usabilidad y conviertes una molestia en un problema demostrable.",
+    durationMinutes: 40,
+    objectives: [
+      "Explicar qué es la usabilidad",
+      "Aplicar una revisión con principios",
+      "Clasificar problemas por gravedad",
+    ],
+    topics: ["Qué es la usabilidad", "Principios", "Revisión experta", "Gravedad"],
+    concepts: [
+      [
+        "Usabilidad",
+        "Facilidad con que una persona logra su objetivo con eficacia, eficiencia y satisfacción.",
+      ],
+      ["Heurística", "Principio general que sirve para revisar un diseño con criterio."],
+      ["Revisión experta", "Inspección de una interfaz comparándola con principios conocidos."],
+      ["Gravedad", "Medida de cuánto daño causa un problema a quien usa el producto."],
+    ],
+    theory: `Empujas una puerta que decía "hale". Te sientes torpe, pero la torpe es la puerta: su manija invita a empujar. La **usabilidad** estudia eso en pantallas: si alguien logra lo que vino a hacer, con cuánto esfuerzo y cómo se siente.
+
+## Principios que se repiten
+
+Jakob Nielsen propuso diez en los años noventa y siguen vigentes. Con palabras sencillas:
+
+- **Muestra qué pasa**: "Subiendo 3 de 8 fotos".
+- **Habla como la gente**: "Tu pago no pasó", no "Error 402".
+- **Deja salir**: deshacer, cancelar, volver.
+- **Sé coherente**: el mismo botón, el mismo lugar.
+- **Evita el error** antes de corregirlo.
+- **Que no haya que recordar**: muestra lo elegido en el paso anterior.
+- **Ayuda a quien ya sabe**: atajos y repetir un pedido.
+- **Quita lo que sobra**.
+- **Explica el error y su salida**.
+- **Ofrece ayuda** donde surge la duda.
+
+## Cómo revisar
+
+Elige una tarea, por ejemplo pedir una cita. Recórrela dos veces: la primera como usuaria, la segunda con la lista. Anota pantalla, qué pasa, principio afectado y a quién perjudica. Si pueden, revisen dos o tres personas por separado y junten notas: cada una ve cosas distintas.
+
+## ¿Qué tan grave es?
+
+Pregunta con qué frecuencia ocurre, si la persona puede superarlo y si vuelve a pasar. Perder un pago es crítico; un ícono desalineado, menor.
+
+Esta revisión **no reemplaza** probar con personas. Encuentra lo evidente y deja la prueba para lo que no imaginabas.`,
+    example: `REVISIÓN: pedir cita en "Salud Barrio" (aplicación inventada)
+
+ N.º  Pantalla    Qué pasa                              Principio             Gravedad
+ 1    Fecha       Deja elegir domingos y luego falla    Evitar el error       Alta
+ 2    Confirmar   "Procesando" sin avance, 20 segundos  Mostrar qué pasa      Alta
+ 3    Datos       Al volver atrás se borra todo         Dejar salir           Crítica
+ 4    Inicio      "Agendamiento de servicios"           Hablar como la gente  Media
+ 5    Menú        Ícono 2 px más abajo                  Coherencia            Menor
+
+PRIMERO: 3. Quien se equivoca en un dato pierde diez minutos y abandona.
+PROPUESTA: guardar lo escrito y mostrarlo al volver.
+CÓMO SABER SI SIRVIÓ: cinco personas corrigen un dato sin volver a escribir los demás.`,
+    exampleLanguage: "text",
+    slidesTitle: "Diez señales de que algo se usa bien",
+    slides: [
+      {
+        title: 'La puerta que decía "hale"',
+        diagram: {
+          kind: "flujo",
+          steps: ["La manija invita a empujar", "Empujas", "No abre", "Te culpas a ti"],
+        },
+        note: "El problema era el diseño, no la persona.",
+      },
+      {
+        title: "Tres preguntas para medirla",
+        diagram: {
+          kind: "tabla",
+          headers: ["Pregunta", "Se llama"],
+          rows: [
+            ["¿Lo logró?", "Eficacia"],
+            ["¿Con cuánto esfuerzo?", "Eficiencia"],
+            ["¿Cómo se sintió?", "Satisfacción"],
+          ],
+        },
+      },
+      {
+        title: "Diez principios en palabras simples",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "Durante",
+              items: [
+                "Muestra qué pasa",
+                "Habla como la gente",
+                "Sé coherente",
+                "Quita lo que sobra",
+              ],
+            },
+            {
+              title: "Si algo sale mal",
+              items: ["Deja salir", "Evita el error", "Explica la salida", "Ofrece ayuda"],
+            },
+          ],
+        },
+      },
+      {
+        title: "El mensaje que no ayuda",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Antes", items: ["Error 402"] },
+            { title: "Después", items: ["Tu pago no pasó. No te cobramos. Prueba otra tarjeta."] },
+          ],
+        },
+      },
+      {
+        title: 'De "no me gusta" a un hallazgo',
+        diagram: {
+          kind: "flujo",
+          steps: ["Pantalla", "Qué pasa", "Principio afectado", "A quién perjudica", "Gravedad"],
+        },
+      },
+      {
+        title: "Ordenar por daño",
+        diagram: {
+          kind: "tabla",
+          headers: ["Problema", "Gravedad"],
+          rows: [
+            ["Se pierde lo escrito", "Crítica"],
+            ["Permite fecha imposible", "Alta"],
+            ["Título confuso", "Media"],
+            ["Ícono desalineado", "Menor"],
+          ],
+        },
+      },
+      {
+        title: "Quédate con esto",
+        points: [
+          "Si muchos se equivocan, falla el diseño.",
+          "Un hallazgo nombra pantalla, principio y daño.",
+          "Revisar no reemplaza probar con personas.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Auditoría de un trámite",
+      instructions: `Elige un trámite digital real que puedas recorrer sin enviar datos falsos: pedir una cita, consultar un recibo o buscar un bus.
+
+- Haz el recorrido y toma capturas, tapando datos personales.
+- Registra al menos seis hallazgos en la tabla de la clase.
+- Asigna gravedad y defiende por qué el primero es el primero.
+- Dibuja la solución del más grave y define cómo comprobarías que mejoró.`,
+    },
+    questions: [
+      opcion(
+        "Una persona no encuentra cómo cancelar un pedido. ¿Qué principio se incumple?",
+        "Dejar salir y tener control",
+        ["Usar colores de moda", "Tener más pantallas", "Mostrar publicidad"],
+        "Las personas necesitan una salida clara cuando cambian de opinión.",
+      ),
+      opcion(
+        "¿Cuál hallazgo está mejor escrito?",
+        '"Al volver al paso 2 se borra la dirección y hay que escribirla otra vez"',
+        ['"La página es fea"', '"No me gusta el formulario"', '"Mejorar la experiencia"'],
+        "Describe qué pasa y el perjuicio.",
+      ),
+      opcion(
+        "¿Qué problema de usabilidad atiendes primero?",
+        "Se pierde lo escrito al corregir un dato",
+        ["Un ícono desalineado", "Un color poco llamativo", "Un título en mayúsculas"],
+        "Impide o dificulta mucho lograr el objetivo.",
+      ),
+      opcion(
+        "¿Por qué conviene que revisen varias personas por separado?",
+        "Cada una detecta problemas distintos",
+        ["Para votar el color", "Para terminar en un minuto", "Porque así no hace falta probar"],
+        "Al juntar las notas se cubre mucho más.",
+      ),
+      vf(
+        "Una revisión con principios hace innecesaria la prueba con usuarios.",
+        false,
+        "Se complementan: la prueba muestra lo que no imaginabas.",
+      ),
+    ],
+    resources: [
+      [
+        "Nielsen Norman Group: diez heurísticas de usabilidad (en inglés)",
+        "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      ],
+    ],
+  }),
+
+  "Diseño centrado en las personas": clase({
+    description:
+      "Organizas un proyecto alrededor de quienes lo usarán y decides cuándo avanzar y cuándo volver atrás.",
+    durationMinutes: 35,
+    objectives: [
+      "Describir las actividades del ciclo",
+      "Elegir qué método usar en cada momento",
+      "Reconocer cuándo se finge escuchar",
+    ],
+    topics: [
+      "Qué significa centrado",
+      "Las cuatro actividades",
+      "Iterar",
+      "Participación e inclusión",
+    ],
+    concepts: [
+      [
+        "Diseño centrado en las personas",
+        "Forma de trabajar que parte de quienes usarán el producto y los involucra hasta el final.",
+      ],
+      ["Contexto de uso", "Quién usa algo, para qué, dónde y en qué condiciones."],
+      ["Iteración de diseño", "Vuelta completa de proponer, probar y corregir."],
+      ["Supuesto", "Idea que se toma por cierta sin haberla comprobado."],
+    ],
+    theory: `Un equipo creó una aplicación para vendedores de mercado. Hermosa, con letra delgada y gris. En la plaza, a pleno sol y con las manos mojadas, nadie pudo usarla. Conocían su producto; no conocían el **contexto de uso**.
+
+## Qué significa "centrado"
+
+No es hacer todo lo que la gente pide ni poner una foto de una persona en la presentación. Es tomar decisiones con evidencia sobre quién lo usará, qué intenta lograr y en qué condiciones, y volver a comprobar.
+
+## Cuatro actividades
+
+La norma internacional ISO 9241-210 describe un ciclo:
+
+- **Entender** el contexto: observar y entrevistar.
+- **Definir** qué necesita la persona para tener éxito.
+- **Proponer** soluciones: bocetos y prototipos.
+- **Evaluar** con quienes las usarán.
+
+Si la evaluación muestra un problema en la pantalla, vuelves a proponer. Si revela que entendiste mal la necesidad, vuelves al inicio. Eso no es fracasar: es barato en papel y caro en código.
+
+## Tratar las ideas como supuestos
+
+Escribe lo que crees: "los vendedores anotan sus ventas al final del día". ¿Lo viste o lo supones? Marca los supuestos que, si son falsos, tumban el proyecto, y compruébalos primero.
+
+## Quién falta
+
+Si solo hablas con gente parecida a ti, diseñas para ti. Incluye a quien usa celular viejo, ve poco, lee con dificultad o tiene mala señal.
+
+## Señales de que es apariencia
+
+Preguntar cuando todo está decidido, elegir solo comentarios bonitos o descartar una prueba con "es que no entendieron".`,
+    example: `PROYECTO: registro de ventas para una plaza de mercado (caso inventado)
+
+SUPUESTO                                 ¿LO VIMOS?   SI ES FALSO…
+Anotan sus ventas al cerrar              No           Cambia todo el diseño  ← comprobar ya
+Tienen celular propio                    Sí, 9 de 10  —
+Leen números sin problema                Sí           —
+Tienen datos móviles todo el día         No           Debe funcionar sin señal
+
+VUELTA 1  Entender: dos mañanas en la plaza → anotan entre cliente y cliente, de pie
+          Definir: registrar una venta con una mano en menos de 5 segundos
+          Proponer: tres botones grandes en papel
+          Evaluar: 4 de 5 lo logran; el sol tapa el gris
+VUELTA 2  Proponer: más contraste y sonido de confirmación
+          Evaluar: 5 de 5`,
+    exampleLanguage: "text",
+    slidesTitle: "Un ciclo, no una línea",
+    slides: [
+      {
+        title: "Hermosa en la oficina, inútil en la plaza",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Lo que diseñaron", items: ["Letra gris delgada", "Tres pasos", "Dos manos"] },
+            { title: "Lo que había", items: ["Pleno sol", "Fila de clientes", "Una mano mojada"] },
+          ],
+        },
+      },
+      {
+        title: "El ciclo",
+        diagram: {
+          kind: "flujo",
+          steps: ["Entender", "Definir", "Proponer", "Evaluar", "Volver donde haga falta"],
+        },
+      },
+      {
+        title: "¿A dónde regreso?",
+        diagram: {
+          kind: "tabla",
+          headers: ["La prueba mostró", "Vuelvo a"],
+          rows: [
+            ["No vieron el botón", "Proponer"],
+            ["Hacen la tarea de otra forma", "Entender"],
+            ["No era un problema real", "Definir"],
+          ],
+        },
+      },
+      {
+        title: "Lo vi o lo supongo",
+        points: [
+          '"Anotan sus ventas al cerrar": supuesto.',
+          '"Nueve de diez tenían celular": observado.',
+          "Comprueba primero el supuesto que tumbaría el proyecto.",
+        ],
+      },
+      {
+        title: "Lo que cuesta corregir tarde",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "En papel", value: 1 },
+            { label: "En prototipo", value: 4 },
+            { label: "Ya programado", value: 20 },
+          ],
+          unit: "horas (ejemplo inventado)",
+        },
+      },
+      {
+        title: "¿Quién no estuvo en la conversación?",
+        points: [
+          "Quien tiene un celular viejo.",
+          "Quien ve poco.",
+          "Quien no tiene señal.",
+          "Quien lee con dificultad.",
+        ],
+      },
+      {
+        title: "Centrado de verdad",
+        points: [
+          "Decide con evidencia, no con aplausos.",
+          "Vuelve atrás cuando toca.",
+          "Pregunta antes de decidir, no después.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Mapa de supuestos",
+      instructions: `Escoge una idea de servicio para tu barrio, distinta a la de otras clases.
+
+- Escribe ocho afirmaciones sobre las personas que lo usarían y marca cuáles viste y cuáles supones.
+- Señala las dos más peligrosas si fueran falsas.
+- Observa durante 30 minutos o conversa con dos personas para comprobar una.
+- Cuenta qué cambió y a qué actividad del ciclo regresarías.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué incluye el contexto de uso?",
+        "Quién, para qué, dónde y en qué condiciones",
+        ["Solo el tamaño de la pantalla", "El presupuesto", "El logo"],
+        "Una misma pantalla funciona en la oficina y falla bajo el sol.",
+      ),
+      opcion(
+        "La prueba muestra que las personas resuelven la tarea de otra manera. ¿Qué haces?",
+        "Vuelvo a entender el contexto",
+        ["Escribo un manual más largo", "Cambio el color", "Busco otras personas que sí entiendan"],
+        "La comprensión inicial estaba equivocada.",
+      ),
+      opcion(
+        "¿Qué supuesto se comprueba primero?",
+        "El que tumba el proyecto si es falso",
+        ["El más fácil", "El más divertido", "El que ya vimos"],
+        "Reduce el mayor riesgo cuando aún es barato cambiar.",
+      ),
+      opcion(
+        "¿Cuál es señal de participación aparente?",
+        "Consultar cuando ya todo está decidido",
+        [
+          "Probar un boceto en papel",
+          "Volver a entrevistar",
+          "Cambiar la propuesta después de una prueba",
+        ],
+        "Si nada puede cambiar, no se está escuchando.",
+      ),
+      vf(
+        "Diseñar centrado en las personas es hacer exactamente todo lo que piden.",
+        false,
+        "Se parte de sus necesidades y se comprueban soluciones.",
+      ),
+    ],
+    resources: [
+      [
+        "ISO 9241-210: diseño centrado en el ser humano",
+        "https://www.iso.org/es/contents/data/standard/07/75/77520.html",
+      ],
+    ],
+  }),
+
+  "Grillas y espaciado": clase({
+    description:
+      "Usas columnas, márgenes y una escala de espacios para que la pantalla se entienda antes de leerla.",
+    durationMinutes: 35,
+    objectives: [
+      "Configurar una grilla para celular y escritorio",
+      "Agrupar con espacios",
+      "Usar una escala de medidas",
+    ],
+    topics: ["Columnas, márgenes y canales", "Proximidad", "Escala de espacios", "Densidad"],
+    concepts: [
+      ["Grilla", "Estructura de columnas que ayuda a alinear los elementos."],
+      ["Canal (gutter)", "Separación entre dos columnas de una grilla."],
+      ["Proximidad", "Principio por el que lo cercano se percibe como parte del mismo grupo."],
+      ["Escala de espacios", "Lista corta de medidas permitidas, como 4, 8, 16, 24 y 32."],
+    ],
+    theory: `Mira una estantería ordenada. No notas las tablas; notas los libros. La **grilla** hace lo mismo: sostiene sin llamar la atención.
+
+## Columnas
+
+Tiene tres partes: **columnas**, **canales** entre ellas y **márgenes** a los lados. Un punto de partida común es 4 columnas en celular, 8 en tableta y 12 en escritorio. Doce es práctico porque se divide en mitades, tercios y cuartos. Son convenciones, no leyes.
+
+Los elementos comienzan y terminan en columnas, no en la mitad. Y no todo debe llenar el ancho: un párrafo de 12 columnas en una pantalla grande tiene renglones eternos. Entre 45 y 75 caracteres se lee cómodo.
+
+## El espacio agrupa
+
+Una etiqueta debe estar más cerca de **su** campo que del anterior. Regla útil: el espacio dentro de un grupo es menor que el espacio entre grupos. Antes de poner una línea o una caja para separar, prueba a separar con espacio.
+
+## Una escala corta
+
+Si cada distancia es distinta, 13, 17, 22, la pantalla se siente descuidada aunque nadie sepa por qué. Elige una escala basada en 4 u 8 y úsala siempre. En Figma guarda esas medidas como variables; en CSS, como variables también. Así diseño y código hablan igual.
+
+## Denso o amplio
+
+Un tablero de operaciones necesita ver muchos datos: espacios pequeños pero constantes. Una página que presenta un servicio respira más. En pantallas táctiles, deja aire entre botones: juntar "Guardar" y "Eliminar" es invitar al accidente.`,
+    example: `:root {
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 16px;
+  --e4: 24px;
+  --e5: 48px;
+}
+
+/* 4 columnas en celular, 12 en escritorio */
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--e3);
+  padding-inline: var(--e3);
+}
+.tarjeta {
+  grid-column: span 4; /* todo el ancho en celular */
+}
+
+@media (min-width: 64rem) {
+  .grilla {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--e4); /* la tarjeta ocupa 4 de 12: tres por fila */
+  }
+}
+
+/* Cerca lo que va junto, lejos lo que no */
+.campo label {
+  display: block;
+  margin-bottom: var(--e1);
+}
+.campo + .campo {
+  margin-top: var(--e4);
+}
+.texto {
+  max-width: 65ch;
+}`,
+    exampleLanguage: "css",
+    slidesTitle: "El orden que no se ve",
+    slides: [
+      {
+        title: "La estantería que no notas",
+        points: [
+          "La grilla sostiene.",
+          "El contenido se ve.",
+          "Si algo se sale, que sea a propósito.",
+        ],
+      },
+      {
+        title: "Anatomía de una grilla",
+        diagram: {
+          kind: "tabla",
+          headers: ["Parte", "Qué es"],
+          rows: [
+            ["Columna", "Donde vive el contenido"],
+            ["Canal", "Aire entre columnas"],
+            ["Margen", "Aire con el borde"],
+          ],
+        },
+      },
+      {
+        title: "Un punto de partida",
+        diagram: {
+          kind: "barras",
+          items: [
+            { label: "Celular", value: 4 },
+            { label: "Tableta", value: 8 },
+            { label: "Escritorio", value: 12 },
+          ],
+          unit: "columnas",
+        },
+      },
+      {
+        title: "¿A qué campo pertenece la etiqueta?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Confuso", items: ["16 arriba", "16 abajo"] },
+            { title: "Claro", items: ["24 arriba", "4 abajo"] },
+          ],
+        },
+      },
+      {
+        title: "Cinco medidas bastan",
+        diagram: { kind: "flujo", steps: ["4", "8", "16", "24", "48"] },
+        note: "Dentro de un grupo, medidas pequeñas. Entre grupos, grandes.",
+      },
+      {
+        title: "Amplio o denso",
+        diagram: {
+          kind: "tabla",
+          headers: ["Pantalla", "Espacio"],
+          rows: [
+            ["Tablero de trabajo", "Pequeño y constante"],
+            ["Presentar un servicio", "Amplio"],
+            ["Botones táctiles", "Suficiente para no equivocarse"],
+          ],
+        },
+      },
+      {
+        title: "Revisión de cinco segundos",
+        points: [
+          "Entrecierra los ojos: ¿se ven grupos?",
+          "¿Todo cae en columnas?",
+          "¿Alguna medida no está en la escala?",
+        ],
+      },
+    ],
+    activity: {
+      title: "Ordena sin mover el contenido",
+      instructions: `Toma una pantalla tuya o de un trámite público y rediséñala sin cambiar textos, colores ni letras.
+
+- Mide seis distancias actuales y anótalas.
+- Define tu escala y una grilla para 390 y 1280 píxeles de ancho.
+- Reorganiza usando solo alineación y espacio, sin agregar líneas ni cajas.
+- Muestra antes y después a dos personas durante cinco segundos y pregunta qué grupos vieron.`,
+    },
+    questions: [
+      opcion(
+        "¿Cómo se llama el espacio entre dos columnas de una grilla?",
+        "Canal",
+        ["Margen", "Relleno", "Borde"],
+        "El margen es el espacio con el borde de la pantalla.",
+      ),
+      opcion(
+        "Una etiqueta está a 16 px de su campo y a 16 px del campo anterior. ¿Qué cambias?",
+        "La acerco a su campo y la alejo del anterior",
+        ["La pongo en rojo", "Le agrego una caja", "La quito"],
+        "La proximidad indica a qué pertenece.",
+      ),
+      opcion(
+        "¿Por qué son útiles 12 columnas?",
+        "Se dividen en mitades, tercios y cuartos",
+        ["Lo exige el navegador", "Caben más colores", "Son obligatorias en celular"],
+        "Permite muchas distribuciones con la misma base.",
+      ),
+      opcion(
+        "¿Qué problema tiene un párrafo a todo el ancho de una pantalla grande?",
+        "Los renglones son tan largos que cuesta seguirlos",
+        ["Gasta más datos", "Se ve borroso", "No admite negrita"],
+        "Entre 45 y 75 caracteres es más cómodo.",
+      ),
+      vf(
+        "Usar una escala corta de medidas da orden aunque la persona no la note.",
+        true,
+        "La repetición produce coherencia.",
+      ),
+    ],
+    resources: [
+      [
+        "MDN: diseño de cuadrícula CSS",
+        "https://developer.mozilla.org/es/docs/Web/CSS/CSS_grid_layout",
+      ],
+    ],
+  }),
+
+  "Entrega a desarrollo (handoff)": clase({
+    description:
+      "Entregas un diseño que se puede construir sin adivinar y lo acompañas hasta verlo funcionando.",
+    durationMinutes: 40,
+    objectives: [
+      "Preparar un archivo comprensible",
+      "Documentar estados y comportamientos",
+      "Revisar lo construido con criterio",
+    ],
+    topics: ["Preparar el archivo", "Estados y reglas", "Conversación", "Revisión"],
+    concepts: [
+      [
+        "Handoff",
+        "Entrega del diseño a quienes lo construirán, con lo necesario para hacerlo bien.",
+      ],
+      ["Especificación", "Descripción precisa de medidas, reglas y comportamientos."],
+      ["Nombre compartido", "Decisión con el mismo nombre en diseño y código, como espacio-3."],
+      ["Caso límite", "Situación poco frecuente que el diseño también debe resolver."],
+    ],
+    theory: `Diseñaste una tarjeta con el nombre "Ana Ruiz". En producción llega "María de los Ángeles Santamaría Villarreal" y todo se rompe. Quien programa improvisa a las seis de la tarde. No es su culpa: el diseño nunca respondió esa pregunta.
+
+## La entrega empieza antes
+
+Muestra bocetos a desarrollo **temprano**. "Esto toma dos horas y esto dos semanas" es información de diseño. La entrega no es lanzar un enlace; es terminar una conversación que ya existía.
+
+## El archivo
+
+Separa lo listo de las exploraciones, con páginas o secciones bien nombradas. Usa componentes y variables. Marca como listo solo lo que lo está. En Figma, el modo para desarrollo permite inspeccionar medidas, y las anotaciones dejan notas sobre el diseño; algunas funciones dependen del plan.
+
+## Lo que se olvida
+
+- **Estados**: cargando, vacío, error, sin permiso, deshabilitado, con foco.
+- **Contenido real**: nombres largos, cero resultados, mil resultados.
+- **Tamaños**: qué ocurre entre celular y escritorio.
+- **Comportamiento**: qué pasa al tocar, cuánto dura, qué dice el lector de pantalla.
+- **Recursos**: íconos en SVG, imágenes con texto alternativo.
+
+Escribe reglas, no solo medidas: "el título ocupa máximo dos líneas y luego puntos suspensivos".
+
+## Después de entregar
+
+Revisa la versión funcionando, no una captura. Separa lo que **bloquea** de lo que puede esperar. Di "el botón queda tapado con el teclado abierto", no "no quedó igual". Y acepta que a veces la solución de desarrollo es mejor.`,
+    example: `## Tarjeta de cita · lista para construir
+
+**Componente:** \`TarjetaCita\` · variantes: próxima, pasada, cancelada
+**Variables:** fondo \`superficie\`, título \`texto-fuerte\`, separación \`espacio-3\`
+
+| Estado    | Qué se ve                                   |
+| --------- | ------------------------------------------- |
+| Cargando  | Tres tarjetas grises, sin texto             |
+| Vacío     | "Aún no tienes citas" y botón "Pedir cita"  |
+| Error     | "No pudimos cargar tus citas" + Reintentar  |
+| Cancelada | Etiqueta "Cancelada", no solo color gris    |
+
+**Reglas**
+- Nombre: máximo 2 líneas, después puntos suspensivos.
+- Menos de 640 px: botones uno debajo del otro.
+- Orden con teclado: título → reprogramar → cancelar.
+- "Cancelar" pide confirmación y dice qué se pierde.
+
+**Pregunta abierta:** ¿la hora viene en zona horaria de Colombia? → Efraín`,
+    exampleLanguage: "markdown",
+    slidesTitle: "Que no se pierda en el camino",
+    slides: [
+      {
+        title: '"Ana Ruiz" cabía perfecto',
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Diseño con nombre corto",
+            "Llega un nombre largo",
+            "Nadie definió qué hacer",
+            "Se improvisa",
+          ],
+        },
+      },
+      {
+        title: "La conversación empieza temprano",
+        diagram: {
+          kind: "flujo",
+          steps: ["Boceto", '"¿Esto es viable?"', "Ajuste", "Diseño final", "Entrega", "Revisión"],
+        },
+      },
+      {
+        title: "Estados que casi nadie dibuja",
+        diagram: {
+          kind: "tabla",
+          headers: ["Estado", "Pregunta"],
+          rows: [
+            ["Vacío", "¿Qué hago ahora?"],
+            ["Cargando", "¿Está funcionando?"],
+            ["Error", "¿Cómo salgo?"],
+            ["Con foco", "¿Dónde estoy con el teclado?"],
+          ],
+        },
+      },
+      {
+        title: "Medida o regla",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Solo medida", items: ["Título: 312 px"] },
+            { title: "Regla", items: ["Máximo dos líneas, luego puntos suspensivos"] },
+          ],
+        },
+      },
+      {
+        title: "Un nombre para cada decisión",
+        diagram: {
+          kind: "flujo",
+          steps: ["Figma: espacio-3", "CSS: --espacio-3", "Mismo valor", "Se cambia una vez"],
+        },
+      },
+      {
+        title: "Comentarios que ayudan",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "No ayuda", items: ['"No quedó igual"'] },
+            {
+              title: "Ayuda",
+              items: ['"Con el teclado abierto, el botón queda tapado. Bloquea."'],
+            },
+          ],
+        },
+      },
+      {
+        title: 'Lista antes de decir "listo"',
+        points: [
+          "Estados y contenido real.",
+          "Reglas entre tamaños.",
+          "Recursos exportables.",
+          "Preguntas abiertas con responsable.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Entrega para una persona que no te oyó",
+      instructions: `Toma una pantalla de tu proyecto y prepárala para que otra persona la construya.
+
+- Ordena el archivo y separa exploraciones de lo listo.
+- Documenta cinco estados, dos reglas de contenido y el orden del teclado.
+- Prueba con un nombre de 45 letras y con cero datos.
+- Pide a alguien que la describa o la construya sin preguntarte. Anota cada duda: es un hueco en tu entrega.
+- Corrige y vuelve a entregar.`,
+    },
+    questions: [
+      opcion(
+        "¿Cuándo conviene mostrar el diseño a quien programa?",
+        "Desde los primeros bocetos",
+        ["Solo al final", "Después de publicar", "Nunca"],
+        "Así se conocen a tiempo el costo y las limitaciones.",
+      ),
+      opcion(
+        "¿Cuál indicación evita más dudas al construir?",
+        '"Máximo dos líneas y después puntos suspensivos"',
+        ['"Que se vea bien"', '"312 px"', '"Como en la captura"'],
+        "Una regla sirve para cualquier contenido.",
+      ),
+      opcion(
+        "¿Qué estado muestra una lista cuando todavía no hay datos propios?",
+        "Vacío",
+        ["Error", "Con foco", "Deshabilitado"],
+        "Debe explicar qué puede hacer la persona.",
+      ),
+      opcion(
+        "Revisando lo construido, ¿qué comentario es más útil?",
+        '"Con el teclado abierto no se ve el botón Guardar"',
+        ['"Está raro"', '"Hazlo otra vez"', '"No me convence"'],
+        "Describe la situación y permite comprobar el arreglo.",
+      ),
+      vf(
+        "La entrega termina cuando se comparte el enlace del archivo.",
+        false,
+        "Sigue la conversación y la revisión de lo construido.",
+      ),
+    ],
+    resources: [
+      [
+        "Figma: optimizar archivos para la entrega a desarrollo (en inglés)",
+        "https://help.figma.com/hc/en-us/articles/360040521453-Optimize-design-files-for-developer-handoff",
+      ],
+    ],
+  }),
 };
 
 export default content;

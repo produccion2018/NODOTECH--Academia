@@ -8,7 +8,7 @@ import { buildCurriculum, type ModuleSpec } from "./build";
  * pueden reorganizar desde el panel cuando exista la base de datos.
  */
 
-// Los módulos de base se reutilizan en Full Stack con IA: primero fundamentos, JavaScript y DOM.
+// Full Stack con IA reutiliza algunos de estos módulos con baseModule().
 // Cada tema lleva «archivo#clase» para tomar su material de src/data/classes.
 const fullStackBase: ModuleSpec[] = [
   {
@@ -17,12 +17,19 @@ const fullStackBase: ModuleSpec[] = [
       ["Funcionamiento de Internet", "html-desde-cero#Qué pasa cuando abres una página"],
       ["Navegadores y servidores", "carrera-frontend#Navegadores y servidores"],
       ["HTML", "html-desde-cero#Estructura mínima de un documento HTML"],
+      [
+        "Herramientas: editor de código y navegador",
+        "html-desde-cero#Herramientas: editor de código y navegador",
+      ],
       ["Estructura de documentos", "html-desde-cero#Títulos, párrafos y énfasis"],
+      ["Enlaces e imágenes", "html-desde-cero#Enlaces e imágenes con texto alternativo"],
+      ["Listas y tablas", "html-desde-cero#Listas y tablas"],
       [
         "Etiquetas semánticas",
         "html-desde-cero#Etiquetas semánticas: header, main, section, footer",
       ],
       ["Formularios", "html-desde-cero#Campos de formulario y etiquetas"],
+      ["Validación nativa del navegador", "html-desde-cero#Validación nativa del navegador"],
     ],
   },
   {
@@ -30,6 +37,7 @@ const fullStackBase: ModuleSpec[] = [
     topics: [
       ["CSS", "carrera-frontend#CSS"],
       ["Selectores", "carrera-frontend#Selectores"],
+      ["Modelo de caja", "carrera-frontend#Modelo de caja"],
       ["Flexbox", "carrera-frontend#Flexbox"],
       ["Grid", "carrera-frontend#Grid"],
       ["Responsive Design", "carrera-frontend#Responsive Design"],
@@ -42,16 +50,41 @@ const fullStackBase: ModuleSpec[] = [
     title: "Fundamentos de programación",
     topics: [
       ["Algoritmos", "carrera-programacion#Algoritmos"],
+      [
+        "Qué es JavaScript y dónde se ejecuta",
+        "javascript-desde-cero#Qué es JavaScript y dónde se ejecuta",
+      ],
       ["Variables", "javascript-desde-cero#Variables con let y const"],
       ["Constantes", "carrera-programacion#Constantes"],
       ["Tipos de datos", "javascript-desde-cero#Tipos de datos y operadores"],
+      [
+        "Null, undefined, BigInt y Symbol",
+        "javascript-desde-cero#Null, undefined, BigInt y Symbol",
+      ],
       ["Operadores", "carrera-programacion#Operadores"],
       ["Condicionales", "javascript-desde-cero#Condicionales: if, else y switch"],
       ["Bucles", "javascript-desde-cero#Bucles: for y while"],
+      [
+        "Ciclos do...while, anidados, break y continue",
+        "javascript-desde-cero#Ciclos do...while, anidados, break y continue",
+      ],
       ["Funciones", "javascript-desde-cero#Funciones y parámetros"],
+      [
+        "Alcance, hoisting y funciones flecha",
+        "javascript-desde-cero#Alcance, hoisting y formas de escribir una función",
+      ],
       ["Arrays", "javascript-desde-cero#Arrays y objetos"],
+      [
+        "Métodos de arrays",
+        "javascript-desde-cero#Métodos de arrays: agregar, buscar y transformar",
+      ],
       ["Objetos", "carrera-programacion#Objetos"],
+      ["Métodos de texto y de números", "javascript-desde-cero#Métodos de texto y de números"],
       ["Resolución de problemas", "carrera-programacion#Resolución de problemas"],
+      [
+        "Errores, try/catch y depuración",
+        "javascript-desde-cero#JSON, errores con try/catch y depuración",
+      ],
     ],
   },
   {
@@ -64,8 +97,12 @@ const fullStackBase: ModuleSpec[] = [
       ["Validaciones", "javascript-desde-cero#Validar un formulario"],
       ["LocalStorage", "javascript-desde-cero#Guardar datos con localStorage"],
       ["JSON", "carrera-programacion#JSON"],
+      ["Promesas y async/await", "javascript-desde-cero#Promesas, async/await y fetch"],
       ["Fetch", "carrera-programacion#Fetch"],
       ["APIs", "carrera-programacion#APIs"],
+      ["Clases", "javascript-desde-cero#Clases: moldes para crear objetos"],
+      ["Módulos", "javascript-desde-cero#Módulos: repartir el código en archivos"],
+      ["TypeScript", "carrera-programacion#TypeScript: tipos que avisan antes"],
     ],
   },
   {
@@ -89,8 +126,10 @@ const fullStackBase: ModuleSpec[] = [
       ["State", "react-fundamentos#useState: datos que cambian"],
       ["Hooks", "carrera-react#Hooks"],
       ["Formularios", "react-fundamentos#Eventos y formularios controlados"],
+      ["Listas y claves", "react-fundamentos#Listas y claves"],
       ["React Router", "react-fundamentos#Navegación entre páginas con React Router"],
       ["Consumo de APIs", "react-fundamentos#useEffect y consumo de una API"],
+      ["Estados de carga y error", "react-fundamentos#Estados de carga y error"],
       ["Arquitectura de componentes", "carrera-react#Arquitectura de componentes"],
     ],
   },
@@ -112,6 +151,7 @@ const fullStackBase: ModuleSpec[] = [
       ["Modelo relacional", "sql-desde-cero#Tablas, filas, columnas y claves"],
       ["MySQL", "carrera-backend#MySQL"],
       ["SQL", "sql-desde-cero#SELECT y WHERE"],
+      ["Ordenar y limitar resultados", "sql-desde-cero#ORDER BY y LIMIT"],
       ["Relaciones", "sql-desde-cero#JOIN entre tablas"],
       ["Consultas", "sql-desde-cero#Funciones de agregación y GROUP BY"],
       ["CRUD", "sql-desde-cero#INSERT, UPDATE y DELETE con cuidado"],
@@ -119,6 +159,13 @@ const fullStackBase: ModuleSpec[] = [
     ],
   },
 ];
+
+/** Módulo de la base que otra carrera reutiliza sin cambios. */
+function baseModule(title: string): ModuleSpec {
+  const found = fullStackBase.find((mod) => mod.title === title);
+  if (!found) throw new Error(`No existe el módulo base «${title}»`);
+  return found;
+}
 
 const fullStack = buildCurriculum({
   programSlug: "desarrollo-full-stack",
@@ -165,29 +212,137 @@ const fullStack = buildCurriculum({
   },
 });
 
+// Orden pedido por los propietarios el 23/12/2026: primero programación sin IA, después IA aplicada.
 const fullStackIa = buildCurriculum({
   programSlug: "desarrollo-full-stack-ia",
   proposedDuration: "18 meses",
   stageCount: 3,
   modules: [
-    ...fullStackBase,
+    {
+      title: "Fundamentos de computación y programación",
+      topics: [
+        ["Cómo funciona un computador", "carrera-ciberseguridad#Cómo funciona un computador"],
+        ["Funcionamiento de Internet", "html-desde-cero#Qué pasa cuando abres una página"],
+        ["Navegadores y servidores", "carrera-frontend#Navegadores y servidores"],
+        ["Algoritmos", "carrera-programacion#Algoritmos"],
+      ],
+    },
+    {
+      title: "HTML y CSS",
+      topics: [
+        [
+          "Herramientas: editor de código y navegador",
+          "html-desde-cero#Herramientas: editor de código y navegador",
+        ],
+        ["HTML", "html-desde-cero#Estructura mínima de un documento HTML"],
+        ["Estructura de documentos", "html-desde-cero#Títulos, párrafos y énfasis"],
+        ["Enlaces e imágenes", "html-desde-cero#Enlaces e imágenes con texto alternativo"],
+        ["Listas y tablas", "html-desde-cero#Listas y tablas"],
+        [
+          "Etiquetas semánticas",
+          "html-desde-cero#Etiquetas semánticas: header, main, section, footer",
+        ],
+        ["Formularios", "html-desde-cero#Campos de formulario y etiquetas"],
+        ["Validación nativa del navegador", "html-desde-cero#Validación nativa del navegador"],
+        ["CSS", "carrera-frontend#CSS"],
+        ["Selectores", "carrera-frontend#Selectores"],
+        ["Modelo de caja", "carrera-frontend#Modelo de caja"],
+        ["Flexbox", "carrera-frontend#Flexbox"],
+        ["Grid", "carrera-frontend#Grid"],
+        ["Responsive Design", "carrera-frontend#Responsive Design"],
+        ["Bootstrap", "carrera-frontend#Bootstrap"],
+        ["Sass", "carrera-frontend#Sass"],
+        ["Accesibilidad", "html-desde-cero#Revisión de accesibilidad con el teclado"],
+      ],
+    },
+    {
+      title: "JavaScript sin inteligencia artificial",
+      topics: [
+        [
+          "Qué es JavaScript y dónde se ejecuta",
+          "javascript-desde-cero#Qué es JavaScript y dónde se ejecuta",
+        ],
+        ["Tipos de datos", "javascript-desde-cero#Tipos de datos y operadores"],
+        [
+          "Null, undefined, BigInt y Symbol",
+          "javascript-desde-cero#Null, undefined, BigInt y Symbol",
+        ],
+        ["Operadores", "carrera-programacion#Operadores"],
+      ],
+    },
+    {
+      title: "Lógica, variables, constantes, condicionales, ciclos y funciones",
+      topics: [
+        ["Variables", "javascript-desde-cero#Variables con let y const"],
+        ["Constantes", "carrera-programacion#Constantes"],
+        ["Condicionales", "javascript-desde-cero#Condicionales: if, else y switch"],
+        ["Ciclos", "javascript-desde-cero#Bucles: for y while"],
+        [
+          "Ciclos do...while, anidados, break y continue",
+          "javascript-desde-cero#Ciclos do...while, anidados, break y continue",
+        ],
+        ["Funciones", "javascript-desde-cero#Funciones y parámetros"],
+        [
+          "Alcance, hoisting y funciones flecha",
+          "javascript-desde-cero#Alcance, hoisting y formas de escribir una función",
+        ],
+        ["Resolución de problemas", "carrera-programacion#Resolución de problemas"],
+      ],
+    },
+    {
+      title: "Arrays y objetos",
+      topics: [
+        ["Arrays", "javascript-desde-cero#Arrays y objetos"],
+        [
+          "Métodos de arrays",
+          "javascript-desde-cero#Métodos de arrays: agregar, buscar y transformar",
+        ],
+        ["Objetos", "carrera-programacion#Objetos"],
+        ["Métodos de texto y de números", "javascript-desde-cero#Métodos de texto y de números"],
+        [
+          "Errores, try/catch y depuración",
+          "javascript-desde-cero#JSON, errores con try/catch y depuración",
+        ],
+        ["Clases", "javascript-desde-cero#Clases: moldes para crear objetos"],
+      ],
+    },
+    {
+      title: "DOM y JavaScript en el navegador",
+      topics: [
+        ["DOM", "javascript-desde-cero#Seleccionar elementos del DOM"],
+        ["Manipulación de elementos", "carrera-programacion#Manipulación de elementos"],
+        ["Eventos", "javascript-desde-cero#Eventos: clic, teclado y envío"],
+        ["Formularios en JavaScript", "carrera-programacion#Formularios en JavaScript"],
+        ["Validaciones", "javascript-desde-cero#Validar un formulario"],
+        ["LocalStorage", "javascript-desde-cero#Guardar datos con localStorage"],
+        ["JSON", "carrera-programacion#JSON"],
+        ["Promesas y async/await", "javascript-desde-cero#Promesas, async/await y fetch"],
+        ["Fetch", "carrera-programacion#Fetch"],
+        ["APIs", "carrera-programacion#APIs"],
+        ["Módulos", "javascript-desde-cero#Módulos: repartir el código en archivos"],
+      ],
+    },
     {
       title: "Fundamentos de inteligencia artificial",
+      topics: [["Qué es la IA y dónde ya la usas", "carrera-ia#Qué es la IA y dónde ya la usas"]],
+    },
+    {
+      title: "Qué es un modelo de lenguaje",
       topics: [
-        ["Qué es la IA y dónde ya la usas", "carrera-ia#Qué es la IA y dónde ya la usas"],
+        ["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"],
         [
-          "Qué es un asistente de IA y qué no es",
-          "chatgpt-desde-cero#Qué es un asistente de IA y qué no es",
+          "Tokens, ventana de contexto y alucinaciones",
+          "carrera-ia#Tokens, ventana de contexto y alucinaciones",
         ],
       ],
     },
     {
-      title: "Funcionamiento de los modelos generativos",
-      topics: [["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"]],
-    },
-    {
-      title: "Uso profesional de ChatGPT",
+      title: "ChatGPT",
       topics: [
+        [
+          "Qué es un asistente de IA y qué no es",
+          "chatgpt-desde-cero#Qué es un asistente de IA y qué no es",
+        ],
         [
           "Primer uso: conversación, historial y ajustes",
           "chatgpt-desde-cero#Primer uso: conversación, historial y ajustes",
@@ -198,7 +353,7 @@ const fullStackIa = buildCurriculum({
         ],
       ],
     },
-    { title: "Uso de Claude", topics: [["Trabajar con Claude", "carrera-ia#Trabajar con Claude"]] },
+    { title: "Claude", topics: [["Trabajar con Claude", "carrera-ia#Trabajar con Claude"]] },
     {
       title: "Ingeniería de prompts",
       topics: [
@@ -211,11 +366,14 @@ const fullStackIa = buildCurriculum({
       ],
     },
     {
-      title: "Contexto e instrucciones",
-      topics: [["Dar contexto a un asistente", "carrera-ia#Dar contexto a un asistente"]],
+      title: "Contexto, instrucciones y restricciones",
+      topics: [
+        ["Dar contexto a un asistente", "carrera-ia#Dar contexto a un asistente"],
+        ["Privacidad: qué no compartir", "chatgpt-desde-cero#Privacidad: qué no compartir"],
+      ],
     },
     {
-      title: "Uso de IA para investigar y resolver problemas",
+      title: "Verificación de resultados",
       topics: [
         ["Investigar con IA", "carrera-ia#Investigar con IA"],
         [
@@ -224,64 +382,89 @@ const fullStackIa = buildCurriculum({
         ],
       ],
     },
-    {
-      title: "Desarrollo asistido por IA",
-      topics: [["Programar con asistentes de IA", "carrera-ia#Programar con asistentes de IA"]],
-    },
     { title: "Lovable", topics: [["Lovable", "carrera-ia#Lovable"]] },
     { title: "Base44", topics: [["Base44", "carrera-ia#Base44"]] },
     {
-      title: "Construcción de interfaces mediante IA",
-      topics: [["Interfaces con IA", "carrera-ia#Interfaces con IA"]],
-    },
-    {
-      title: "Integración de APIs de inteligencia artificial",
+      title: "Generación de imágenes",
       topics: [
-        ["Conectar un modelo a tu aplicación", "carrera-ia#Conectar un modelo a tu aplicación"],
+        ["Generar imágenes con IA", "carrera-ia#Generar imágenes con IA"],
+        ["Editar imágenes con Nano Banana", "carrera-ia#Editar imágenes con Nano Banana"],
       ],
     },
     {
-      title: "Automatizaciones con n8n",
+      title: "Integración de IA en proyectos",
       topics: [
+        ["Programar con asistentes de IA", "carrera-ia#Programar con asistentes de IA"],
+        ["Interfaces con IA", "carrera-ia#Interfaces con IA"],
+      ],
+    },
+    baseModule("Git y GitHub"),
+    {
+      title: "TypeScript",
+      topics: [["TypeScript", "carrera-programacion#TypeScript: tipos que avisan antes"]],
+    },
+    baseModule("React"),
+    baseModule("Backend"),
+    baseModule("Bases de datos"),
+    {
+      title: "Publicación de aplicaciones",
+      topics: [
+        [
+          "Variables de entorno en desarrollo",
+          "carrera-seguridad-web#Variables de entorno en desarrollo",
+        ],
+        ["Vercel", "carrera-despliegue#Vercel"],
+        ["Render", "carrera-despliegue#Render"],
+      ],
+    },
+    {
+      title: "APIs y automatizaciones",
+      topics: [
+        ["Conectar un modelo a tu aplicación", "carrera-ia#Conectar un modelo a tu aplicación"],
         [
           "Disparadores, acciones y datos",
           "automatizacion-sin-codigo#Disparadores, acciones y datos",
         ],
+        ["JSON y datos entre pasos de un flujo", "carrera-ia#JSON y datos entre pasos de un flujo"],
         ["Primer flujo en n8n", "carrera-ia#Primer flujo en n8n"],
+        [
+          "Credenciales y autenticación en tus flujos",
+          "carrera-ia#Credenciales y autenticación en tus flujos",
+        ],
         ["Pruebas y manejo de errores", "automatizacion-sin-codigo#Pruebas y manejo de errores"],
-      ],
-    },
-    { title: "Webhooks", topics: [["Webhooks", "carrera-ia#Webhooks"]] },
-    {
-      title: "Integración de formularios y bases de datos",
-      topics: [
+        ["Webhooks", "carrera-ia#Webhooks"],
         [
           "Primer flujo: formulario a hoja de cálculo",
           "automatizacion-sin-codigo#Primer flujo: formulario a hoja de cálculo",
         ],
         ["Del formulario a la base de datos", "carrera-ia#Del formulario a la base de datos"],
-      ],
-    },
-    { title: "Agentes de IA", topics: [["Agentes de IA", "carrera-ia#Agentes de IA"]] },
-    {
-      title: "Automatización de WhatsApp mediante proveedores autorizados",
-      topics: [
+        ["Agentes de IA", "carrera-ia#Agentes de IA"],
         ["WhatsApp con proveedores autorizados", "carrera-ia#WhatsApp con proveedores autorizados"],
       ],
     },
     {
-      title: "Seguridad y privacidad en aplicaciones con IA",
+      title: "Seguridad y evaluación de código generado",
       topics: [
-        ["Privacidad: qué no compartir", "chatgpt-desde-cero#Privacidad: qué no compartir"],
         ["Seguridad en aplicaciones con IA", "carrera-ia#Seguridad en aplicaciones con IA"],
+        ["Protección de credenciales", "carrera-seguridad-web#Protección de credenciales"],
+        ["Validación de entradas", "carrera-seguridad-web#Validación de entradas"],
+        ["Probar código generado", "carrera-ia#Probar código generado"],
       ],
     },
-    {
-      title: "Pruebas y verificación de código generado",
-      topics: [["Probar código generado", "carrera-ia#Probar código generado"]],
-    },
   ],
-  finalProject: { title: "Proyecto integrador: aplicación web con IA y automatización", steps: [] },
+  finalProject: {
+    title: "Proyecto integrador: aplicación web con IA y automatización",
+    steps: [
+      "Problema y personas que lo tienen",
+      "Diseño de pantallas y datos",
+      "Base programada sin IA y explicada",
+      "Función con IA, con límites y verificación",
+      "Automatización conectada",
+      "Pruebas y revisión del código generado",
+      "Publicación en vista previa",
+      "Defensa individual del código",
+    ],
+  },
 });
 
 const iaAutomatizacion = buildCurriculum({
@@ -301,7 +484,13 @@ const iaAutomatizacion = buildCurriculum({
     },
     {
       title: "IA generativa",
-      topics: [["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"]],
+      topics: [
+        ["Cómo genera texto un modelo", "carrera-ia#Cómo genera texto un modelo"],
+        [
+          "Tokens, ventana de contexto y alucinaciones",
+          "carrera-ia#Tokens, ventana de contexto y alucinaciones",
+        ],
+      ],
     },
     {
       title: "ChatGPT",
@@ -331,7 +520,10 @@ const iaAutomatizacion = buildCurriculum({
     },
     {
       title: "Generación de imágenes",
-      topics: [["Generar imágenes con IA", "carrera-ia#Generar imágenes con IA"]],
+      topics: [
+        ["Generar imágenes con IA", "carrera-ia#Generar imágenes con IA"],
+        ["Editar imágenes con Nano Banana", "carrera-ia#Editar imágenes con Nano Banana"],
+      ],
     },
     {
       title: "Generación de video",
@@ -369,6 +561,11 @@ const iaAutomatizacion = buildCurriculum({
       title: "n8n",
       topics: [
         ["Primer flujo en n8n", "carrera-ia#Primer flujo en n8n"],
+        ["JSON y datos entre pasos de un flujo", "carrera-ia#JSON y datos entre pasos de un flujo"],
+        [
+          "Credenciales y autenticación en tus flujos",
+          "carrera-ia#Credenciales y autenticación en tus flujos",
+        ],
         ["Pruebas y manejo de errores", "automatizacion-sin-codigo#Pruebas y manejo de errores"],
       ],
     },
@@ -408,7 +605,19 @@ const iaAutomatizacion = buildCurriculum({
       ],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Proceso real y tiempo que consume",
+      "Diseño del flujo y de sus datos",
+      "Construcción en n8n",
+      "Asistente de IA con instrucciones y límites",
+      "Pruebas con casos completos, incompletos y raros",
+      "Permisos, privacidad y plan ante fallas",
+      "Manual para otra persona",
+      "Demostración con medición antes y después",
+    ],
+  },
 });
 
 const marketing = buildCurriculum({
@@ -447,9 +656,17 @@ const marketing = buildCurriculum({
       topics: [["Propuesta de valor", "marketing-digital-fundamentos#Propuesta de valor"]],
     },
     {
+      title: "Marca y branding",
+      topics: [["Marca y branding", "carrera-marketing#Marca y branding"]],
+    },
+    {
       title: "Estrategia digital",
       topics: [
         ["Estrategia digital", "carrera-marketing#Estrategia digital"],
+        [
+          "El embudo: dónde se pierde la gente",
+          "carrera-marketing#El embudo: dónde se pierde la gente",
+        ],
         ["Objetivos e indicadores", "marketing-digital-fundamentos#Objetivos e indicadores"],
       ],
     },
@@ -486,10 +703,12 @@ const marketing = buildCurriculum({
       topics: [
         ["Redes sociales y contenido", "marketing-digital-fundamentos#Redes sociales y contenido"],
         ["Pilares de contenido", "contenido-para-redes#Pilares de contenido"],
+        ["Calendario editorial", "contenido-para-redes#Calendario editorial"],
         [
           "Textos que se leen: copywriting básico",
           "contenido-para-redes#Textos que se leen: copywriting básico",
         ],
+        ["Diseño de piezas con plantillas", "contenido-para-redes#Diseño de piezas con plantillas"],
       ],
     },
     {
@@ -514,10 +733,29 @@ const marketing = buildCurriculum({
     },
     {
       title: "Campañas",
-      topics: [["Planear una campaña completa", "carrera-marketing#Planear una campaña completa"]],
+      topics: [
+        ["Planear una campaña completa", "carrera-marketing#Planear una campaña completa"],
+        ["Presupuesto de una campaña", "carrera-marketing#Presupuesto de una campaña"],
+        [
+          "Informe de resultados que se entiende",
+          "carrera-marketing#Informe de resultados que se entiende",
+        ],
+      ],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Diagnóstico del negocio y su mercado",
+      "Público, propuesta de valor y marca",
+      "Embudo, objetivos e indicadores",
+      "Plan de canales y contenidos",
+      "Presupuesto y reglas de parada",
+      "Piezas y página de destino",
+      "Simulación o campaña pequeña",
+      "Informe y recomendaciones",
+    ],
+  },
 });
 
 const comunidad = buildCurriculum({
@@ -563,6 +801,10 @@ const comunidad = buildCurriculum({
       title: "Estrategia de contenido",
       topics: [
         ["Pilares de contenido", "contenido-para-redes#Pilares de contenido"],
+        [
+          "Público objetivo y buyer persona",
+          "marketing-digital-fundamentos#Público objetivo y buyer persona",
+        ],
         [
           "Mejores momentos y formatos por red",
           "contenido-para-redes#Mejores momentos y formatos por red",
@@ -610,14 +852,38 @@ const comunidad = buildCurriculum({
     },
     {
       title: "Métricas",
-      topics: [["Métricas que importan", "contenido-para-redes#Métricas que importan"]],
+      topics: [
+        ["Métricas que importan", "contenido-para-redes#Métricas que importan"],
+        [
+          "Informe mensual de redes sociales",
+          "carrera-redes-sociales#Informe mensual de redes sociales",
+        ],
+      ],
+    },
+    {
+      title: "Campañas y publicidad en redes",
+      topics: [
+        ["Meta Ads: campaña paso a paso", "carrera-marketing#Meta Ads: campaña paso a paso"],
+        ["Presupuesto de una campaña", "carrera-marketing#Presupuesto de una campaña"],
+      ],
     },
     {
       title: "Crisis y reputación digital",
       topics: [["Crisis y reputación", "carrera-redes-sociales#Crisis y reputación"]],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Diagnóstico de la cuenta",
+      "Objetivo, público y tono",
+      "Pilares y calendario de un mes",
+      "Doce piezas producidas",
+      "Protocolo de atención y moderación",
+      "Plan de crisis",
+      "Informe del mes y propuesta",
+    ],
+  },
 });
 
 const datos = buildCurriculum({
@@ -632,6 +898,7 @@ const datos = buildCurriculum({
           "Qué es un dato y qué puede responder",
           "carrera-datos#Qué es un dato y qué puede responder",
         ],
+        ["Variables y tipos de datos", "carrera-datos#Variables y tipos de datos"],
       ],
     },
     {
@@ -668,6 +935,7 @@ const datos = buildCurriculum({
     {
       title: "Limpieza de datos",
       topics: [
+        ["Archivos CSV sin sorpresas", "carrera-datos#Archivos CSV sin sorpresas"],
         ["Limpiar datos en Excel", "carrera-datos#Limpiar datos en Excel"],
         [
           "Power Query: limpiar una vez, repetir siempre",
@@ -696,6 +964,13 @@ const datos = buildCurriculum({
           "Buenas prácticas y errores frecuentes",
           "sql-desde-cero#Buenas prácticas y errores frecuentes",
         ],
+      ],
+    },
+    {
+      title: "Python para datos",
+      topics: [
+        ["Python para datos: primeros pasos", "carrera-datos#Python para datos: primeros pasos"],
+        ["Pandas: tablas con código", "carrera-datos#Pandas: tablas con código"],
       ],
     },
     {
@@ -755,7 +1030,19 @@ const datos = buildCurriculum({
       ],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Pregunta que ayuda a decidir",
+      "Fuente y diccionario de datos",
+      "Limpieza documentada",
+      "Consultas en SQL",
+      "Análisis en Excel o Python",
+      "Tablero con indicadores",
+      "Conclusiones, límites y recomendación",
+      "Presentación a quien decide",
+    ],
+  },
 });
 
 const ciberseguridad = buildCurriculum({
@@ -794,6 +1081,10 @@ const ciberseguridad = buildCurriculum({
         ],
         ["Router, switch y punto de acceso", "redes-fundamentos#Router, switch y punto de acceso"],
         ["Cables y wifi", "redes-fundamentos#Cables y wifi"],
+        [
+          "Modelo OSI: siete capas para encontrar una falla",
+          "redes-fundamentos#Modelo OSI: siete capas para encontrar una falla",
+        ],
       ],
     },
     {
@@ -825,6 +1116,10 @@ const ciberseguridad = buildCurriculum({
       title: "Direccionamiento IP",
       topics: [
         ["Direcciones IP y máscara de red", "redes-fundamentos#Direcciones IP y máscara de red"],
+        [
+          "Subredes: dividir una red con sentido",
+          "redes-fundamentos#Subredes: dividir una red con sentido",
+        ],
       ],
     },
     {
@@ -866,6 +1161,15 @@ const ciberseguridad = buildCurriculum({
       topics: [["Ingeniería social", "ciberseguridad-desde-cero#Ingeniería social"]],
     },
     {
+      title: "Malware",
+      topics: [
+        [
+          "Malware: reconocerlo y contenerlo",
+          "ciberseguridad-desde-cero#Malware: reconocerlo y contenerlo",
+        ],
+      ],
+    },
+    {
       title: "Protección de datos",
       topics: [["Cifrado y datos personales", "carrera-ciberseguridad#Cifrado y datos personales"]],
     },
@@ -881,6 +1185,12 @@ const ciberseguridad = buildCurriculum({
       ],
     },
     {
+      title: "Seguridad web",
+      topics: [
+        ["Seguridad web desde la defensa", "carrera-ciberseguridad#Seguridad web desde la defensa"],
+      ],
+    },
+    {
       title: "Laboratorios controlados",
       topics: [["Laboratorio propio y ética", "carrera-ciberseguridad#Laboratorio propio y ética"]],
     },
@@ -889,7 +1199,19 @@ const ciberseguridad = buildCurriculum({
       topics: [["Respuesta a incidentes", "carrera-ciberseguridad#Respuesta a incidentes"]],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Inventario de activos y datos",
+      "Mapa de red y subredes",
+      "Revisión de cuentas, equipos y copias",
+      "Laboratorio propio y autorizado",
+      "Hallazgos ordenados por riesgo",
+      "Correcciones aplicadas y comprobadas",
+      "Plan de respuesta a incidentes",
+      "Informe para personas no técnicas",
+    ],
+  },
 });
 
 const uxui = buildCurriculum({
@@ -905,12 +1227,20 @@ const uxui = buildCurriculum({
     },
     {
       title: "Experiencia de usuario",
-      topics: [["Qué es UX y qué es UI", "introduccion-ux-ui#Qué es UX y qué es UI"]],
+      topics: [
+        ["Qué es UX y qué es UI", "introduccion-ux-ui#Qué es UX y qué es UI"],
+        [
+          "Usabilidad: que se pueda usar sin pensar",
+          "carrera-ux#Usabilidad: que se pueda usar sin pensar",
+        ],
+        ["Diseño centrado en las personas", "carrera-ux#Diseño centrado en las personas"],
+      ],
     },
     {
       title: "Interfaz de usuario",
       topics: [
         ["Tipografía, color y espaciado", "introduccion-ux-ui#Tipografía, color y espaciado"],
+        ["Grillas y espaciado", "carrera-ux#Grillas y espaciado"],
         [
           "Componentes y estados de una interfaz",
           "carrera-ux#Componentes y estados de una interfaz",
@@ -975,6 +1305,7 @@ const uxui = buildCurriculum({
           "Figma: auto layout, componentes y entrega",
           "carrera-ux#Figma: auto layout, componentes y entrega",
         ],
+        ["Entrega a desarrollo (handoff)", "carrera-ux#Entrega a desarrollo (handoff)"],
       ],
     },
     {
@@ -988,7 +1319,19 @@ const uxui = buildCurriculum({
       ],
     },
   ],
-  finalProject: { title: "Proyecto final", steps: [] },
+  finalProject: {
+    title: "Proyecto final",
+    steps: [
+      "Investigación con personas",
+      "Problema, personas y recorrido",
+      "Arquitectura y wireframes",
+      "Sistema visual y componentes",
+      "Prototipo para celular y escritorio",
+      "Prueba de usabilidad y cambios",
+      "Entrega a desarrollo",
+      "Caso para el portafolio",
+    ],
+  },
 });
 
 // Material previo cargado hasta ahora.

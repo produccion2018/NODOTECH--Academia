@@ -1749,6 +1749,187 @@ Haz un simulacro: cuenta cuántos minutos tardas en encontrar los contactos y ex
       ["Google: recuperar una cuenta", "https://support.google.com/accounts/answer/7682439?hl=es"],
     ],
   }),
+  "Malware: reconocerlo y contenerlo": clase({
+    description:
+      "Distingues los tipos de programas dañinos, reconoces cómo entran y sabes qué hacer en la primera hora.",
+    objectives: [
+      "Diferenciar tipos de malware",
+      "Reconocer vías de entrada y señales",
+      "Aislar un equipo sin empeorar el daño",
+    ],
+    topics: ["Tipos", "Vías de entrada", "Señales", "Primera respuesta"],
+    concepts: [
+      ["Malware", "Programa creado para causar daño, robar o tomar control."],
+      ["Ransomware", "Malware que cifra archivos y exige un pago."],
+      ["Troyano", "Programa que aparenta ser útil y esconde una función dañina."],
+      ["Programa espía", "Malware que recoge información sin permiso."],
+    ],
+    theory: `Alguien descarga un "editor de video gratis, versión completa". Abre, funciona y hasta gusta. Mientras tanto, copia las contraseñas guardadas en el navegador. No apareció ninguna calavera en la pantalla. El **malware** moderno suele preferir el silencio.
+
+## Tipos por lo que hacen
+
+- **Troyano**: finge ser algo útil.
+- **Programa espía**: mira y copia; algunos registran lo que escribes.
+- **Ransomware**: cifra tus archivos y pide rescate.
+- **Gusano**: se propaga solo por la red.
+- **Virus**: se pega a otros archivos.
+- **Publicidad invasiva**: cambia tu buscador y llena de avisos.
+
+Un mismo ataque puede combinar varios.
+
+## Cómo entra
+
+Adjuntos y enlaces, programas piratas, aplicaciones de sitios desconocidos, extensiones, memorias USB y equipos sin actualizar. También una página que te pide "copiar y pegar este texto para demostrar que eres humano": si te piden abrir una ventana de comandos, es trampa.
+
+## Señales, no pruebas
+
+Lentitud, ventanas raras, antivirus apagado, archivos que cambian de nombre, mensajes que tú no enviaste. Una sola puede tener otra causa; varias juntas ameritan revisar.
+
+## La primera hora
+
+- **Desconecta** wifi y cable, sin conectar memorias.
+- No pagues ni borres pruebas: toma fotos de la pantalla.
+- Avisa a la persona encargada.
+- Desde **otro** equipo limpio cambia claves, empezando por el correo.
+- Analiza con una herramienta confiable; si hay duda, reinstala.
+- Recupera desde una copia anterior al problema.
+
+Pagar un rescate no garantiza recuperar nada y financia el siguiente ataque. Nunca descargues muestras "para ver qué hacen".`,
+    example: `BITÁCORA · panadería con un equipo infectado (caso inventado)
+
+ 08:12  Los archivos terminan en ".bloqueado" y hay una nota pidiendo dinero
+ 08:14  Se desconecta el cable de red. El equipo NO se formatea.
+ 08:16  Foto de la nota con el celular
+ 08:20  Se revisa el otro computador: está bien; se desconecta por precaución
+ 08:35  Llamada al técnico y a la dueña
+ 09:00  Desde un celular limpio: nueva clave del correo y del banco
+ 10:30  Causa probable: "factura.zip" abierto ayer a las 16:40
+ 12:00  Reinstalación completa
+ 15:00  Se restaura la copia externa del domingo. Se pierden dos días de datos.
+
+CAMBIOS
+ Copia diaria y desconectada · usuario sin permisos de administrador
+ Regla: las facturas se confirman por teléfono con el proveedor`,
+    exampleLanguage: "text",
+    slidesTitle: "El programa que no pediste",
+    slides: [
+      {
+        title: "No apareció una calavera",
+        diagram: {
+          kind: "flujo",
+          steps: ['"Editor gratis completo"', "Funciona", "Copia contraseñas", "Nadie lo nota"],
+        },
+      },
+      {
+        title: "¿Qué hace cada uno?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Tipo", "Hace"],
+          rows: [
+            ["Troyano", "Finge ser útil"],
+            ["Espía", "Copia información"],
+            ["Ransomware", "Cifra y pide rescate"],
+            ["Gusano", "Se propaga solo"],
+          ],
+        },
+      },
+      {
+        title: "Puertas de entrada",
+        points: [
+          "Adjuntos y enlaces.",
+          "Programas piratas.",
+          "Extensiones y memorias USB.",
+          "Equipos sin actualizar.",
+        ],
+      },
+      {
+        title: '"Pega esto para demostrar que eres humano"',
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Verificación real", items: ["Marcar una casilla", "Elegir imágenes"] },
+            { title: "Trampa", items: ["Abrir una ventana de comandos y pegar texto"] },
+          ],
+        },
+      },
+      {
+        title: "Los primeros minutos",
+        diagram: {
+          kind: "flujo",
+          steps: ["Desconectar", "Fotografiar", "Avisar", "Cambiar claves desde otro equipo"],
+        },
+      },
+      {
+        title: "Lo que empeora todo",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            {
+              title: "No hagas",
+              items: ["Pagar de inmediato", "Conectar tu memoria USB", "Seguir trabajando"],
+            },
+            { title: "Haz", items: ["Aislar", "Documentar", "Restaurar copia limpia"] },
+          ],
+        },
+      },
+      {
+        title: "Prevención que sí se nota",
+        points: [
+          "Actualizar.",
+          "Descargar de sitios oficiales.",
+          "Cuenta sin permisos de administrador.",
+          "Copia desconectada.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Simulacro de la primera hora",
+      instructions: `Haz un simulacro en papel con tu familia, equipo o grupo de estudio. No uses archivos sospechosos reales.
+
+- Lee en voz alta la situación: "los archivos no abren y hay una nota".
+- Cronometra qué haría cada persona y anota los errores.
+- Escribe una tarjeta de seis pasos con teléfonos y la ubicación de la copia.
+- Revisa programas y extensiones instalados y retira dos que no uses.
+- Comprueba que una copia de seguridad se puede abrir.`,
+    },
+    questions: [
+      opcion(
+        "Un programa útil esconde una función que roba claves. ¿Qué es?",
+        "Un troyano",
+        ["Una copia de seguridad", "Un cortafuegos", "Un parche"],
+        "Se presenta como algo inofensivo.",
+      ),
+      opcion(
+        "Sospechas de ransomware. ¿Qué haces primero?",
+        "Desconectar el equipo de la red",
+        ["Pagar", "Conectar el disco de respaldo", "Seguir trabajando"],
+        "Reduce la posibilidad de que alcance otros equipos.",
+      ),
+      opcion(
+        "¿Por qué cambiar las claves desde otro equipo?",
+        "El infectado podría registrar las nuevas",
+        ["Es más rápido", "El correo lo exige", "Para ahorrar batería"],
+        "Un programa espía seguiría copiando lo que escribes.",
+      ),
+      opcion(
+        'Un sitio pide pegar un texto en una ventana de comandos "para verificarte". ¿Qué haces?',
+        "Cierro la página y no pego nada",
+        ["Lo pego rápido", "Lo pego en el equipo de otra persona", "Apago la pantalla"],
+        "Es una técnica para que tú mismo ejecutes el malware.",
+      ),
+      vf(
+        "Pagar el rescate garantiza la recuperación de los archivos.",
+        false,
+        "No hay garantía y financia nuevos ataques.",
+      ),
+    ],
+    resources: [
+      [
+        "Cloudflare: qué es el malware",
+        "https://www.cloudflare.com/learning/ddos/glossary/malware/",
+      ],
+    ],
+  }),
 };
 
 export default content;

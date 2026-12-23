@@ -1245,6 +1245,727 @@ Entrega una carpeta que otra persona pueda repetir. Protege identidades y señal
     ],
     resources: [["Storytelling with Data (en inglés)", "https://www.storytellingwithdata.com/"]],
   }),
+  "Variables y tipos de datos": clase({
+    description: "Clasificas cada columna de una tabla y sabes qué cálculo y qué gráfico admite.",
+    durationMinutes: 35,
+    objectives: [
+      "Distinguir datos cualitativos y cuantitativos",
+      "Reconocer escalas de medida",
+      "Escribir un diccionario de datos",
+    ],
+    topics: [
+      "Qué es una variable",
+      "Cualitativas y cuantitativas",
+      "Escalas",
+      "Diccionario de datos",
+    ],
+    concepts: [
+      ["Variable", "Característica que cambia de un caso a otro, como la edad o el barrio."],
+      ["Dato cualitativo", "Dato que describe una categoría."],
+      ["Dato cuantitativo", "Dato que expresa una cantidad con la que tiene sentido operar."],
+      ["Diccionario de datos", "Documento que explica qué significa cada columna y sus valores."],
+    ],
+    theory: `Un informe decía: "código postal promedio: 130.482". El cálculo está bien hecho y no significa nada. Que algo se escriba con números no lo convierte en cantidad.
+
+## Dos grandes familias
+
+**Cualitativas**: categorías.
+
+- *Nominal*: sin orden. Barrio, medio de pago, código postal, cédula.
+- *Ordinal*: con orden, pero sin distancia exacta. "Malo, regular, bueno".
+
+**Cuantitativas**: cantidades.
+
+- *Discreta*: se cuenta. Hijos, pedidos.
+- *Continua*: se mide. Peso, tiempo, temperatura.
+
+Las **fechas** son un caso aparte: tienen orden, permiten calcular duraciones y se agrupan por mes o día de la semana.
+
+## La prueba
+
+Pregunta: ¿tiene sentido sumarlo o promediarlo? Con el teléfono, no. Con los pesos vendidos, sí. En una encuesta de 1 a 5 muchas personas promedian; se puede mostrar, pero acompaña con cuántas respuestas hubo en cada opción, porque un 3 puede ser "todos regular" o "la mitad feliz y la mitad furiosa".
+
+## Qué permite cada una
+
+Con categorías: contar, porcentajes y moda; gráfico de barras. Con cantidades: suma, promedio, mediana, mínimo y máximo; histograma o líneas en el tiempo.
+
+## Escríbelo
+
+Un **diccionario de datos** dice nombre de la columna, significado, tipo, unidad, valores permitidos y qué significa vacío. "Tiempo: 45", ¿minutos o segundos? Seis meses después, ni tú lo recordarás. Hazlo al comenzar, no al final.`,
+    example: `DICCIONARIO · domicilios.xlsx (datos inventados)
+
+ Columna        Qué es                     Tipo              Unidad / valores       Vacío significa
+ id_pedido      Identificador              Nominal (texto)   P-0001…                No permitido
+ fecha          Momento del pedido         Fecha y hora      Hora de Colombia       No permitido
+ barrio         Barrio de entrega          Nominal           Lista de 24            Recogió en tienda
+ satisfaccion   Opinión al recibir         Ordinal           1 malo … 5 excelente   No respondió
+ productos      Unidades del pedido        Discreta          1 en adelante          No permitido
+ minutos        Desde pedido a entrega     Continua          minutos                No entregado
+
+¿SE PUEDE?
+ Promedio de minutos       Sí
+ Promedio de id_pedido     No, es un nombre escrito con números
+ Satisfacción vacía = 0    No: "no respondió" no es "pésimo"`,
+    exampleLanguage: "text",
+    slidesTitle: "¿Se puede promediar un barrio?",
+    slides: [
+      {
+        title: "El código postal promedio",
+        points: [
+          "El cálculo salió bien.",
+          "El resultado no significa nada.",
+          "Un número puede ser solo un nombre.",
+        ],
+      },
+      {
+        title: "El árbol de tipos",
+        diagram: {
+          kind: "tabla",
+          headers: ["Familia", "Tipo", "Ejemplo"],
+          rows: [
+            ["Cualitativa", "Nominal", "Barrio"],
+            ["Cualitativa", "Ordinal", "Malo, regular, bueno"],
+            ["Cuantitativa", "Discreta", "Pedidos"],
+            ["Cuantitativa", "Continua", "Minutos"],
+          ],
+        },
+      },
+      {
+        title: "Una pregunta para decidir",
+        diagram: {
+          kind: "flujo",
+          steps: ["¿Tiene sentido promediarlo?", "Sí: cantidad", "No: categoría"],
+        },
+      },
+      {
+        title: "Qué puedo hacer",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Con categorías", items: ["Contar", "Porcentaje", "Barras"] },
+            { title: "Con cantidades", items: ["Promedio", "Mediana", "Histograma"] },
+          ],
+        },
+      },
+      {
+        title: "Dos cursos con promedio 3",
+        diagram: {
+          kind: "tabla",
+          headers: ["Opinión", "Curso A", "Curso B"],
+          rows: [
+            ["1", "0", "10"],
+            ["3", "20", "0"],
+            ["5", "0", "10"],
+          ],
+        },
+        note: "Mismo promedio, historias opuestas.",
+      },
+      {
+        title: "Vacío no es cero",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "0", items: ["Se midió y dio cero"] },
+            { title: "Vacío", items: ["No se sabe o no aplica"] },
+          ],
+        },
+      },
+      {
+        title: "Tu punto de partida",
+        points: ["Clasifica cada columna.", "Anota unidad y vacíos.", "Después calcula."],
+      },
+    ],
+    activity: {
+      title: "Diccionario de una tabla real",
+      instructions: `Descarga una tabla pequeña de datos abiertos o usa un registro de tu casa o trabajo sin datos personales.
+
+- Haz el diccionario de al menos ocho columnas.
+- Escribe dos cálculos con sentido y dos sin sentido, y explica por qué.
+- Encuentra una columna cuyo vacío sea ambiguo y propón una regla.
+- Pide a otra persona que interprete tres columnas solo con tu diccionario.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué tipo de variable es el número de cédula?",
+        "Cualitativa nominal",
+        ["Cuantitativa continua", "Cuantitativa discreta", "Ordinal"],
+        "Identifica a alguien; no expresa cantidad.",
+      ),
+      opcion(
+        '"Primaria, bachillerato, técnico" es una variable…',
+        "Ordinal",
+        ["Continua", "Discreta", "Sin tipo"],
+        "Tiene un orden, pero no una distancia exacta.",
+      ),
+      opcion(
+        "¿Cuál se mide y puede tener decimales?",
+        "El tiempo de entrega",
+        ["La cantidad de hijos", "El medio de pago", "El barrio"],
+        "Es una variable continua.",
+      ),
+      opcion(
+        "Una celda de satisfacción está vacía. ¿Qué haces?",
+        'La dejo como "no respondió" y lo informo',
+        ["La cambio por 0", "La cambio por 5", "Borro la columna"],
+        "Poner cero bajaría el promedio con una opinión que no existe.",
+      ),
+      vf(
+        "Dos grupos pueden tener el mismo promedio y opiniones muy distintas.",
+        true,
+        "Por eso conviene mirar también la distribución.",
+      ),
+    ],
+    resources: [["Datos abiertos de Colombia", "https://www.datos.gov.co/"]],
+  }),
+
+  "Archivos CSV sin sorpresas": clase({
+    description: "Abres, revisas y exportas un CSV sin dañar tildes, ceros ni fechas.",
+    durationMinutes: 30,
+    objectives: [
+      "Explicar la estructura de un CSV",
+      "Importarlo con el formato correcto",
+      "Detectar daños antes de analizar",
+    ],
+    topics: ["Estructura", "Separador y codificación", "Importar en Excel", "Verificación"],
+    concepts: [
+      [
+        "CSV",
+        "Archivo de texto donde cada renglón es un registro y un separador divide las columnas.",
+      ],
+      ["Separador", "Signo que divide los datos, usualmente coma o punto y coma."],
+      ["UTF-8", "Codificación que representa tildes, eñes y otros símbolos."],
+      ["Delimitador de texto", "Comillas que protegen un dato que contiene el separador."],
+    ],
+    theory: `Haces doble clic en \`clientes.csv\`. "Muñoz" aparece como "MuÃ±oz", el teléfono perdió su cero y el código \`3-4\` se volvió 3 de abril. El archivo estaba bien. Lo dañó la forma de abrirlo.
+
+## Qué hay adentro
+
+Un **CSV** es texto. Ábrelo con un editor: verás un renglón por registro. No guarda colores, fórmulas, anchos ni varias hojas. Por eso casi todos los programas lo entienden.
+
+## Tres decisiones
+
+- **Separador**: coma en unos, punto y coma en otros. Donde la coma es decimal, como en Colombia, es frecuente el punto y coma.
+- **Codificación**: elige **UTF-8** para conservar tildes.
+- **Comillas**: si un dato contiene el separador, va entre comillas: \`"Calle 5, casa 2"\`.
+
+## Importar en vez de abrir
+
+En Excel usa **Datos** y la opción para obtener datos desde texto o CSV. Verás una vista previa para escoger codificación, separador y tipo de cada columna. Declara como **texto** cédulas, teléfonos y códigos: no los vas a sumar y sus ceros importan. Revisa el orden de las fechas: \`03/04/2026\` puede ser marzo o abril.
+
+## Comprobar
+
+Antes de analizar:
+
+- ¿Coincide el número de registros con el original?
+- ¿Hay la misma cantidad de columnas en cada renglón?
+- ¿El total de una columna numérica es igual?
+- ¿Se ven bien las tildes?
+
+Conserva el archivo original sin tocar y trabaja en una copia. Guarda tu trabajo como libro de Excel: si guardas en CSV, pierdes fórmulas y las demás hojas.
+
+Y piensa antes de enviarlo: un CSV no tiene contraseña.`,
+    example: `clientes.csv (inventado, UTF-8, separador punto y coma)
+
+codigo;nombre;telefono;direccion;ultima_compra;total
+007;Íngrid Muñoz;0300000000;"Calle 5; casa 2";2026-04-03;48500,50
+012;Óscar Peña;0311111111;Carrera 9;2026-04-11;120000
+
+AL ABRIR CON DOBLE CLIC          AL IMPORTAR
+codigo 7                         codigo 007  (tipo texto)
+Ã“scar PeÃ±a                     Óscar Peña  (UTF-8)
+"Calle 5" | "casa 2"             Calle 5; casa 2  (comillas respetadas)
+
+CONTROL
+Registros: 2 en el original, 2 importados
+Suma de total: 168.500,50 en ambos`,
+    exampleLanguage: "text",
+    slidesTitle: "Texto simple, problemas conocidos",
+    slides: [
+      {
+        title: "El archivo estaba bien",
+        diagram: {
+          kind: "flujo",
+          steps: ["Doble clic", "El programa adivina", "Tildes, ceros y fechas dañadas"],
+        },
+      },
+      {
+        title: "Un CSV por dentro",
+        code: {
+          language: "text",
+          source: `codigo;nombre;total
+007;Íngrid Muñoz;48500,50`,
+        },
+      },
+      {
+        title: "Coma o punto y coma",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Coma separa", items: ["007,Ana,48500.50"] },
+            { title: "Punto y coma separa", items: ["007;Ana;48500,50"] },
+          ],
+        },
+      },
+      {
+        title: '"MuÃ±oz"',
+        diagram: {
+          kind: "flujo",
+          steps: [
+            "Guardado en UTF-8",
+            "Leído con otra codificación",
+            "Símbolos raros",
+            "Vuelve a importar con UTF-8",
+          ],
+        },
+      },
+      {
+        title: "¿Texto o número?",
+        diagram: {
+          kind: "tabla",
+          headers: ["Columna", "Tipo al importar"],
+          rows: [
+            ["Cédula", "Texto"],
+            ["Código 007", "Texto"],
+            ["Total", "Número"],
+            ["Fecha", "Fecha con orden conocido"],
+          ],
+        },
+      },
+      {
+        title: "Lo que pierde un CSV",
+        points: ["Fórmulas.", "Colores y anchos.", "Las demás hojas."],
+      },
+      {
+        title: "Control de llegada",
+        points: [
+          "Mismo número de registros.",
+          "Misma suma.",
+          "Tildes correctas.",
+          "Original guardado.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Rescate de un archivo dañado",
+      instructions: `Crea en un editor de texto un CSV de diez registros con tildes, un código que empiece en cero, una dirección con coma y fechas.
+
+- Ábrelo con doble clic y documenta cada daño.
+- Impórtalo eligiendo codificación, separador y tipos.
+- Haz el control de cuatro puntos y muestra los resultados.
+- Exporta otra vez y compara los dos archivos en el editor.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué codificación conserva tildes y eñes de forma más compatible?",
+        "UTF-8",
+        ["PDF", "ZIP", "COP"],
+        "Es la opción recomendada para intercambiar textos.",
+      ),
+      opcion(
+        "Una dirección contiene el separador. ¿Cómo se protege?",
+        "Con comillas alrededor del dato",
+        ["Con un color", "Borrando la dirección", "Con un espacio al final"],
+        "Las comillas indican que todo es un solo dato.",
+      ),
+      opcion(
+        "¿Con qué tipo importas el código 007?",
+        "Texto",
+        ["Número", "Fecha", "Moneda"],
+        "Como número perdería los ceros.",
+      ),
+      opcion(
+        "Guardaste como CSV un libro con fórmulas y tres hojas. ¿Qué se conserva?",
+        "Solo los valores de una hoja",
+        ["Todo", "Las fórmulas", "Los colores"],
+        "Es texto simple sin formato ni varias hojas.",
+      ),
+      vf(
+        "Si la cantidad de registros importados es menor, se puede continuar sin revisar.",
+        false,
+        "Faltan datos y cualquier total sería incorrecto.",
+      ),
+    ],
+    resources: [
+      [
+        "Microsoft: importar o exportar archivos de texto o CSV",
+        "https://support.microsoft.com/es-es/office/importar-o-exportar-archivos-de-texto-txt-o-csv-5250ac4c-663c-47ce-937b-339e391393ba",
+      ],
+    ],
+  }),
+
+  "Python para datos: primeros pasos": clase({
+    description:
+      "Escribes tus primeras líneas de Python para calcular, repetir y resumir una lista de ventas.",
+    durationMinutes: 45,
+    objectives: [
+      "Usar variables, listas y diccionarios",
+      "Recorrer datos con un ciclo",
+      "Decidir cuándo conviene Python",
+    ],
+    topics: [
+      "Por qué Python",
+      "Variables, listas y diccionarios",
+      "Ciclos y condiciones",
+      "Funciones",
+    ],
+    concepts: [
+      ["Python", "Lenguaje de programación muy usado para analizar datos."],
+      ["Diccionario (Python)", "Colección de parejas clave y valor, útil para agrupar."],
+      ["Sangría", "Espacios al inicio de una línea que indican a qué bloque pertenece."],
+      ["Cuaderno", "Documento que mezcla código, resultados y texto; por ejemplo, Google Colab."],
+    ],
+    theory: `Cada lunes copias doce archivos en una hoja, corriges las mismas tildes y sacas el mismo total. Lo haces bien, hasta el lunes en que olvidas uno. **Python** convierte esa rutina en instrucciones que se repiten igual.
+
+## ¿Reemplaza a Excel?
+
+No. Para explorar cien filas, la hoja es más rápida. Python conviene si la tarea se repite, hay muchos archivos, los pasos deben quedar escritos o los datos no caben cómodos en una hoja.
+
+## Empezar sin instalar
+
+Un **cuaderno** como Google Colab funciona en el navegador: escribes en una celda, la ejecutas y ves el resultado debajo. No subas datos personales.
+
+## Lo básico
+
+- **Variable**: \`total = 0\`. Sin \`let\` ni punto y coma.
+- **Lista**: \`ventas = [12000, 30000]\`. La primera posición es 0.
+- **Diccionario**: \`{"barrio": "Centro", "valor": 12000}\`.
+- **Condición**: \`if valor > 20000:\`.
+- **Ciclo**: \`for v in ventas:\`.
+
+Los dos puntos abren un bloque y la **sangría** lo define: cuatro espacios. Si no están alineados, aparece \`IndentationError\`.
+
+## Agrupar
+
+El truco que usarás siempre: un diccionario que acumula por categoría. \`totales.get(barrio, 0)\` significa "lo que lleva ese barrio o cero si es nuevo".
+
+## Funciones
+
+\`def\` guarda un cálculo con nombre. Así lo pruebas una vez con datos cuya respuesta conoces y lo usas muchas.
+
+## Leer el error
+
+Empieza por la última línea: \`KeyError: 'barrio'\` dice que esa clave no existe. Suele ser una tilde o una mayúscula.`,
+    example: `ventas = [
+    {"barrio": "Centro", "valor": 12000},
+    {"barrio": "Manga", "valor": 30000},
+    {"barrio": "Centro", "valor": 8000},
+    {"barrio": "Manga", "valor": None},  # dato faltante
+]
+
+
+def resumir(filas):
+    """Devuelve el total por barrio y cuántas filas no tenían valor."""
+    totales = {}
+    sin_valor = 0
+    for fila in filas:
+        if fila["valor"] is None:
+            sin_valor += 1
+            continue
+        barrio = fila["barrio"]
+        totales[barrio] = totales.get(barrio, 0) + fila["valor"]
+    return totales, sin_valor
+
+
+totales, sin_valor = resumir(ventas)
+for barrio, total in sorted(totales.items()):
+    print(f"{barrio}: \${total:,}")
+print("Filas sin valor:", sin_valor)
+# Centro: $20,000
+# Manga: $30,000
+# Filas sin valor: 1`,
+    exampleLanguage: "python",
+    slidesTitle: "Cuando la hoja de cálculo se queda corta",
+    slides: [
+      {
+        title: "El lunes de los doce archivos",
+        diagram: {
+          kind: "flujo",
+          steps: ["Copiar", "Corregir", "Sumar", "Repetir", "Olvidar uno"],
+        },
+      },
+      {
+        title: "¿Hoja o Python?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Hoja de cálculo", items: ["Pocas filas", "Explorar", "Una sola vez"] },
+            { title: "Python", items: ["Muchos archivos", "Se repite", "Pasos escritos"] },
+          ],
+        },
+      },
+      {
+        title: "Tres formas de guardar",
+        code: {
+          language: "python",
+          source: `total = 0
+ventas = [12000, 30000]
+fila = {"barrio": "Centro", "valor": 12000}`,
+        },
+      },
+      {
+        title: "La sangría manda",
+        code: {
+          language: "python",
+          source: `for v in ventas:
+    if v > 20000:
+        print("Venta grande:", v)
+print("Fin")`,
+        },
+      },
+      {
+        title: "Acumular por categoría",
+        diagram: {
+          kind: "flujo",
+          steps: ["Centro 12.000", "Centro: 12.000", "Centro 8.000", "Centro: 20.000"],
+        },
+      },
+      {
+        title: "Lee el error desde el final",
+        diagram: {
+          kind: "tabla",
+          headers: ["Mensaje", "Pista"],
+          rows: [
+            ["IndentationError", "Espacios desalineados"],
+            ["KeyError: 'barrio'", "Esa clave no existe"],
+            ["TypeError", "Mezclaste texto y número"],
+          ],
+        },
+      },
+      {
+        title: "Antes de confiar en tu resumen",
+        points: [
+          "Pruébalo con tres filas y suma a mano.",
+          "Cuenta lo que dejaste por fuera.",
+          "Escribe qué hace cada función.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Un resumen que se repite solo",
+      instructions: `Escribe en un cuaderno una lista de quince registros propios: gastos, entrenamientos o cosechas. Incluye dos datos faltantes.
+
+- Calcula total y cantidad por categoría con un diccionario.
+- Encuentra el registro mayor sin usar una función ya hecha y luego con \`max\`.
+- Convierte el cálculo en función y pruébala con tres filas de resultado conocido.
+- Provoca un \`KeyError\`, explícalo y corrígelo.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué define en Python qué líneas pertenecen a un ciclo?",
+        "La sangría",
+        ["Las llaves", "El color", "Los paréntesis"],
+        "Los espacios al inicio forman el bloque.",
+      ),
+      opcion("`[5, 9, 2][1]` devuelve…", "9", ["5", "2", "1"], "Las posiciones comienzan en cero."),
+      opcion(
+        '¿Qué hace `totales.get("Centro", 0)`?',
+        "Entrega el valor de Centro o 0 si no existe",
+        ["Borra Centro", "Suma cero filas", "Ordena los barrios"],
+        "Permite acumular sin fallar la primera vez.",
+      ),
+      opcion(
+        "¿En qué caso conviene Python antes que una hoja?",
+        "Una limpieza igual cada semana en muchos archivos",
+        ["Sumar cinco números una vez", "Escribir una carta", "Dibujar un logo"],
+        "Los pasos quedan escritos y se repiten igual.",
+      ),
+      vf(
+        "Es buena práctica informar cuántas filas se dejaron por fuera del cálculo.",
+        true,
+        "Quien lee el resultado debe conocer lo que falta.",
+      ),
+    ],
+    resources: [
+      ["Tutorial oficial de Python en español", "https://docs.python.org/es/3/tutorial/index.html"],
+    ],
+  }),
+
+  "Pandas: tablas con código": clase({
+    description:
+      "Cargas un archivo, revisas su calidad, lo limpias y lo resumes con pandas, dejando cada paso escrito.",
+    durationMinutes: 50,
+    objectives: [
+      "Cargar y revisar una tabla",
+      "Filtrar, limpiar y crear columnas",
+      "Agrupar y exportar resultados",
+    ],
+    topics: ["DataFrame", "Revisar", "Limpiar y filtrar", "Agrupar"],
+    concepts: [
+      ["Pandas", "Biblioteca de Python para trabajar con tablas."],
+      ["DataFrame", "Tabla de pandas con filas, columnas y tipos."],
+      ["Valor faltante", "Dato ausente que pandas suele mostrar como NaN o NaT."],
+      ["groupby", "Operación que separa por categoría, calcula y reúne el resultado."],
+    ],
+    theory: `En una hoja alguien borra una fila, ordena mal una columna y guarda. Nadie sabe qué pasó. Con **pandas**, el archivo original queda intacto y cada cambio es una línea que otra persona puede leer, discutir y repetir.
+
+## Cargar
+
+\`import pandas as pd\` y \`df = pd.read_csv("ventas.csv")\`. Lo que obtienes es un **DataFrame**. Indica separador, decimal y tipos cuando haga falta: \`sep=";"\`, \`decimal=","\`, \`dtype={"codigo": "string"}\`.
+
+## Mirar antes de tocar
+
+- \`df.head()\`: primeras filas.
+- \`df.info()\`: columnas, tipos y cuántos datos no están vacíos.
+- \`df.isna().sum()\`: faltantes por columna.
+- \`df.duplicated().sum()\`: filas repetidas.
+
+## Limpiar
+
+\`df["barrio"].str.strip().str.title()\` unifica textos. \`pd.to_numeric(..., errors="coerce")\` convierte y deja como faltante lo que no se pudo: **cuenta** cuántos fueron. No rellenes faltantes por costumbre; decide según lo que significan.
+
+## Filtrar y crear
+
+\`df[df["valor"] > 20000]\` conserva las filas que cumplen. Con dos condiciones, paréntesis y \`&\`. Una columna nueva: \`df["total"] = df["precio"] * df["cantidad"]\`, sin ciclos.
+
+## Resumir
+
+\`groupby("barrio")["total"].agg(["sum", "count"])\` equivale al GROUP BY de SQL y a la tabla dinámica de Excel. Es la misma idea con tres vestidos. Muestra también el conteo: un promedio de dos ventas no pesa igual que uno de doscientas.
+
+## Entregar
+
+\`to_csv("resumen.csv", index=False)\`. Reinicia el cuaderno y ejecútalo completo: si falla, faltaba un paso que solo vivía en tu memoria.`,
+    example: `from io import StringIO
+
+import pandas as pd
+
+archivo = StringIO(
+    """codigo;barrio;precio;cantidad
+007; centro ;12000;2
+008;Manga;30000;1
+008;Manga;30000;1
+009;CENTRO;sin dato;3
+"""
+)  # en tu proyecto: pd.read_csv("ventas.csv", ...)
+
+df = pd.read_csv(archivo, sep=";", dtype={"codigo": "string"})
+print("Filas:", len(df), "Repetidas:", df.duplicated().sum())  # 4 y 1
+
+df = df.drop_duplicates()
+df["barrio"] = df["barrio"].str.strip().str.title()
+df["precio"] = pd.to_numeric(df["precio"], errors="coerce")
+print("Precios que no se pudieron leer:", df["precio"].isna().sum())  # 1
+
+df["total"] = df["precio"] * df["cantidad"]
+resumen = df.groupby("barrio")["total"].agg(["sum", "count"])
+print(resumen)
+#             sum  count
+# barrio
+# Centro  24000.0      1
+# Manga   30000.0      1`,
+    exampleLanguage: "python",
+    slidesTitle: "Una hoja de cálculo que deja huella",
+    slides: [
+      {
+        title: "¿Quién cambió esta celda?",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Hoja editada a mano", items: ["Nadie sabe"] },
+            { title: "Pandas", items: ["Original intacto", "Cada cambio es una línea"] },
+          ],
+        },
+      },
+      {
+        title: "Cuatro miradas antes de tocar",
+        diagram: {
+          kind: "tabla",
+          headers: ["Instrucción", "Responde"],
+          rows: [
+            ["df.head()", "¿Cómo se ve?"],
+            ["df.info()", "¿Qué tipos hay?"],
+            ["df.isna().sum()", "¿Qué falta?"],
+            ["df.duplicated().sum()", "¿Qué se repite?"],
+          ],
+        },
+      },
+      {
+        title: '" centro ", "CENTRO" y "Centro"',
+        diagram: { kind: "flujo", steps: ["strip", "title", '"Centro"', "Un solo grupo"] },
+      },
+      {
+        title: "Filtrar con dos condiciones",
+        code: {
+          language: "python",
+          source: 'grandes = df[(df["total"] > 20000) & (df["barrio"] == "Manga")]',
+        },
+      },
+      {
+        title: "La misma idea, tres vestidos",
+        diagram: {
+          kind: "tabla",
+          headers: ["Herramienta", "Se llama"],
+          rows: [
+            ["Excel", "Tabla dinámica"],
+            ["SQL", "GROUP BY"],
+            ["Pandas", "groupby"],
+          ],
+        },
+      },
+      {
+        title: "Un promedio de dos ventas",
+        diagram: {
+          kind: "comparacion",
+          columns: [
+            { title: "Manga", items: ["Promedio 30.000", "2 ventas"] },
+            { title: "Centro", items: ["Promedio 24.000", "200 ventas"] },
+          ],
+        },
+        note: "Datos inventados. Muestra siempre el conteo.",
+      },
+      {
+        title: "Prueba final",
+        points: [
+          "Reinicia el cuaderno.",
+          "Ejecuta todo en orden.",
+          "Compara el total con la fuente.",
+        ],
+      },
+    ],
+    activity: {
+      title: "Informe reproducible",
+      instructions: `Usa un CSV de datos abiertos con al menos 200 filas y sin datos personales.
+
+- Escribe lo que encontraste en las cuatro miradas antes de limpiar.
+- Limpia textos, tipos y repetidos; anota cuántas filas afectó cada paso.
+- Responde una pregunta con \`groupby\` y muestra suma y conteo.
+- Comprueba un grupo a mano o con Excel.
+- Exporta el resumen y ejecuta el cuaderno desde cero.`,
+    },
+    questions: [
+      opcion(
+        "¿Qué instrucción muestra cuántos datos faltan por columna?",
+        "df.isna().sum()",
+        ["df.head()", "df.groupby()", "df.to_csv()"],
+        "Cuenta los valores ausentes.",
+      ),
+      opcion(
+        '¿Qué hace `errors="coerce"` al convertir a número?',
+        "Deja como faltante lo que no se puede convertir",
+        ["Borra la tabla", "Convierte todo en cero", "Detiene el programa"],
+        "Después debes contar cuántos quedaron así.",
+      ),
+      opcion(
+        "¿A qué se parece `groupby` en Excel?",
+        "A una tabla dinámica",
+        ["A un comentario", "A combinar celdas", "A la vista previa de impresión"],
+        "Resume por categoría.",
+      ),
+      opcion(
+        "Filtras con dos condiciones que deben cumplirse. ¿Cómo las unes en pandas?",
+        "Con & y paréntesis",
+        ["Con una coma", "Con punto y coma", "Con =="],
+        "Cada condición va entre paréntesis.",
+      ),
+      vf(
+        "Todos los faltantes deben llenarse con cero.",
+        false,
+        "Cero es un valor; faltante significa que no se conoce.",
+      ),
+    ],
+    resources: [
+      ["Pandas en 10 minutos (en inglés)", "https://pandas.pydata.org/docs/user_guide/10min.html"],
+    ],
+  }),
 };
 
 export default content;
