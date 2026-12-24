@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, Bot, Check, CircleDollarSign, Laptop2, Lightbulb, MapPin, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
-import { FaqList, ProgramTile, Section, SectionHeader, type Faq } from "@/components/ds";
+import { FaqList, Section, SectionHeader, type Faq } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { courses, programs } from "@/data/catalog";
 import { virtualTeachers } from "@/data/people";
 import { usePublishedPosts } from "@/lib/blog";
-import { courseToTile, programToTile } from "@/lib/catalog-tiles";
 
 export function IntroSection() {
   const benefits = [
@@ -36,53 +35,52 @@ export function IntroSection() {
   );
 }
 
-export function ProgramsSection() {
-  return (
-    <Section tone="dark" id="carreras">
-      <SectionHeader
-        label="Carreras"
-        title="Elige una ruta. Construye tu futuro."
-        lead="Recorridos organizados para pasar de los fundamentos a proyectos cada vez más completos."
-        action={
-          <Button asChild variant="outline" className="min-h-11">
-            <Link to="/programas">
-              Ver las {programs.length} carreras
-              <ArrowRight />
-            </Link>
-          </Button>
-        }
-      />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {programs.map((program, index) => (
-          <ProgramTile key={program.slug} item={programToTile(program)} index={index} />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-export function CoursesSection() {
-  const featured = courses.filter((course) => course.featured);
+/** Curso o carrera, lado a lado. Las cifras salen del catálogo. */
+export function FormatsSection() {
+  const formats = [
+    {
+      title: "Curso",
+      tagline: "Una habilidad concreta",
+      points: ["De 2 a 6 semanas", "Un solo tema, con práctica en cada clase", "Certificado al completarlo"],
+      to: "/cursos" as const,
+      action: `Ver los ${courses.length} cursos`,
+    },
+    {
+      title: "Carrera",
+      tagline: "Un área completa, desde cero",
+      points: ["De 6 a 18 meses", "Varias etapas que avanzan de lo básico a lo completo", "Proyecto final y certificado al completarla"],
+      to: "/programas" as const,
+      action: `Ver las ${programs.length} carreras`,
+    },
+  ];
   return (
     <Section>
-      <SectionHeader
-        label="Cursos"
-        title="Una habilidad nueva empieza con una clase"
-        lead="Cursos enfocados para aprender algo útil sin comprometerte con una ruta larga."
-        action={
-          <Button asChild variant="outline" className="min-h-11">
-            <Link to="/cursos">
-              Ver los {courses.length} cursos
-              <ArrowRight />
-            </Link>
-          </Button>
-        }
-      />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {featured.map((course, index) => (
-          <ProgramTile key={course.slug} item={courseToTile(course)} index={index} />
+      <SectionHeader label="Curso o carrera" title="Dos formas de aprender, las dos gratis" />
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {formats.map(({ title, tagline, points, to, action }) => (
+          <article key={title} className="flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <h3 className="text-2xl font-extrabold text-foreground sm:text-3xl">{title}</h3>
+            <p className="mt-1 text-muted-foreground">{tagline}</p>
+            <ul className="mb-7 mt-6 space-y-3 border-t border-border pt-6">
+              {points.map((point) => (
+                <li key={point} className="flex gap-3 text-sm leading-6 text-foreground">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-teal" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="outline" size="cta" className="mt-auto w-full sm:w-fit">
+              <Link to={to}>
+                {action}
+                <ArrowRight />
+              </Link>
+            </Button>
+          </article>
         ))}
       </div>
+      <p className="mt-5 rounded-xl border-l-4 border-gold bg-mist px-4 py-3 text-sm leading-6 text-foreground">
+        Elige con calma: cada persona puede inscribirse una sola vez, en una carrera o en un curso.
+      </p>
     </Section>
   );
 }
@@ -110,9 +108,9 @@ export function AiSection() {
             </Link>
           </Button>
         </div>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-2 gap-3">
           {items.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-xl border border-border bg-card p-5">
+            <li key={title} className="rounded-xl border border-border bg-card p-4 sm:p-5">
               <Icon className="h-5 w-5 text-teal" aria-hidden="true" />
               <h3 className="mt-3 font-bold text-foreground">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
@@ -155,9 +153,13 @@ export function TeachersSection() {
         title="Una guía para cada área de conocimiento"
         lead="Personajes educativos creados por NODOTECH para acompañar los contenidos. No son personas reales ni docentes contratados."
       />
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul
+        tabIndex={0}
+        aria-label="Profesores virtuales"
+        className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
+      >
         {virtualTeachers.slice(0, 4).map((teacher) => (
-          <li key={teacher.name} className="rounded-xl border border-border bg-card p-5">
+          <li key={teacher.name} className="w-64 shrink-0 snap-start sm:w-auto rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-4">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy font-heading text-base font-extrabold text-white" aria-hidden="true">
                 {teacher.initials}
@@ -182,6 +184,12 @@ const faqs: Faq[] = [
     category: "Inscripción",
     question: "¿Quién puede inscribirse?",
     answer: "Personas que residen en Cartagena de Indias y puedan presentar un soporte de residencia junto con sus datos de identificación.",
+  },
+  {
+    id: "una-vez",
+    category: "Inscripción",
+    question: "¿Puedo inscribirme en más de una carrera o curso?",
+    answer: "No. Cada persona puede inscribirse una sola vez, en una carrera o en un curso, y la solicitud queda asociada a su documento. Revisa el temario antes de elegir.",
   },
   {
     id: "titulo",
@@ -242,6 +250,7 @@ export function RequirementsFaqSection() {
 
 export function BlogSection() {
   const posts = usePublishedPosts().data ?? [];
+  if (posts.length === 0) return null;
   return (
     <Section tone="muted">
       <SectionHeader

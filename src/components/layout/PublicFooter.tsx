@@ -27,13 +27,16 @@ const groups = [
 export function PublicFooter() {
   return (
     <footer className="dark border-t border-border bg-background text-foreground">
+      <p className="container-site text-balance border-b border-border py-12 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:py-16 sm:text-6xl lg:text-7xl">
+        El conocimiento <span className="text-teal">abre caminos.</span>
+      </p>
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.15fr_0.65fr_0.65fr_1.25fr]">
         <div>
           <Link to="/" aria-label="NODOTECH, ir al inicio">
             <Logo />
           </Link>
           <p className="mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
-            El conocimiento abre caminos. Formación digital gratuita para personas que residen en Cartagena de Indias.
+            Formación digital gratuita para personas que residen en Cartagena de Indias.
           </p>
           <p className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="h-4 w-4 text-gold" />

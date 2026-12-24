@@ -28,7 +28,7 @@ export function HomeHero() {
               </Link>
             </Button>
             <Button asChild size="cta" variant="outline">
-              <Link to="/cursos">Ver los cursos</Link>
+              <a href="#para-mi">Encuentra tu ruta</a>
             </Button>
           </div>
           <dl className="mt-12 grid max-w-lg grid-cols-3 gap-5 border-t border-border pt-7">
