@@ -304,6 +304,7 @@ function Signers() {
   const [role, setRole] = useState("");
   const [scope, setScope] = useState("todos");
   const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const signers = useQuery({
     queryKey: ["admin-signers"],
     queryFn: async () => {
@@ -316,7 +317,8 @@ function Signers() {
     },
   });
   async function add() {
-    setMessage("");
+    setMessage("Guardando la firma… no cierres esta página.");
+    setSaving(true);
     try {
       let fileId: string | null = null;
       if (file) fileId = (await uploadFile("signatures", file.name, file)).replace(/^neon:/, "");
@@ -336,6 +338,8 @@ function Signers() {
       await queryClient.invalidateQueries({ queryKey: ["admin-signers"] });
     } catch (error) {
       setMessage(`No se pudo guardar: ${describeDbError(error)}`);
+    } finally {
+      setSaving(false);
     }
   }
   async function toggle(s: Signer) {
@@ -418,7 +422,7 @@ function Signers() {
             </select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="firma-imagen">Imagen de la firma (PNG o JPG, opcional)</Label>
+            <Label htmlFor="firma-imagen">Imagen o foto de la firma (opcional; las fotos grandes se achican solas)</Label>
             <Input
               id="firma-imagen"
               type="file"
@@ -431,10 +435,15 @@ function Signers() {
         <Button
           className="mt-4 min-h-11"
           onClick={add}
-          disabled={name.trim().length < 3 || role.trim().length < 3}
+          disabled={saving || name.trim().length < 3 || role.trim().length < 3}
         >
-          Guardar firma
+          {saving ? "Guardando…" : "Guardar firma"}
         </Button>
+        {(name.trim().length < 3 || role.trim().length < 3) && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Escribe el nombre y el cargo para poder guardar.
+          </p>
+        )}
         {message && (
           <p role="status" className="mt-3 text-sm font-semibold text-foreground">
             {message}
