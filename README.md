@@ -46,7 +46,7 @@ Pruebas reales contra la vista previa: `tests/e2e/*.cjs` (Playwright). Ver el en
 
 ## Base de datos
 
-- Esquema base: `docs/neon/esquema-nodotech.sql`. Migraciones versionadas: `docs/neon/migraciones/002…011`.
+- Esquema base: `docs/neon/esquema-nodotech.sql`. Migraciones versionadas: `docs/neon/migraciones/002…012`.
   Todas son idempotentes y no borran datos; cada una trae su reversión comentada.
 - Después de aplicar una migración en Neon hay que refrescar la caché de la Data API.
 - `supabase/` y `drizzle/` pertenecen al sitio original de Lovable: no se tocan desde aquí.

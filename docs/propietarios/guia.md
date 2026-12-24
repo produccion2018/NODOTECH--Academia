@@ -25,9 +25,9 @@ El detalle está en el historial de la rama `fase-0-preparacion` y en los inform
 
 ## 3. Migraciones realizadas
 
-`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `011`, todas aplicadas en Neon:
+`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `012`, todas aplicadas en Neon:
 inscripción única, correos, repaso/trabajo final/certificados, doble factor, docentes por área, blog y
-entregas, oferta cerrada, biblioteca y notas internas protegidas. Ninguna borra datos.
+entregas, oferta cerrada, biblioteca, notas internas protegidas y diapositivas y material por clase. Ninguna borra datos.
 
 ## 4. Variables de entorno (sin valores)
 
@@ -88,6 +88,18 @@ intentos, nota mínima) y recursos.
 ordenarlos por carpeta y marcar «Solo para estudiantes aprobados». Para usarlos en una clase: pestaña
 Recursos → «Elegir de la biblioteca», y guardar el temario.
 
+**Diapositivas y material de una clase (pestaña «Diapositivas y material»):** sirve para todas las carreras
+y todos los cursos. Panel → Académico → elegir la carrera o el curso → elegir la clase → pestaña
+«Diapositivas y material». Se sube un archivo de hasta 20 MB: diapositivas en PDF, PowerPoint (PPT o PPTX),
+guías, documentos y ejercicios (Word, Excel o imágenes). Se elige el tipo, el nombre que verá el estudiante y
+si se publica ya. Cada material se puede publicar o despublicar, subir o bajar en el orden, cambiar de
+nombre o tipo, reemplazar por un archivo nuevo, ver, descargar y eliminar. Todo se guarda al momento (no
+hace falta el botón Guardar del temario) y queda en la actividad reciente con quién lo hizo.
+El estudiante lo ve en su aula, dentro de la clase, solo si está publicado y su inscripción en esa carrera
+o curso está aprobada. Los PDF se ven en un visor dentro de la página (también en celulares Android) y se
+pueden descargar; los PowerPoint y Word se descargan. Los archivos no tienen enlaces públicos: cada vez
+que alguien los abre, la base revisa su permiso. Una clase nueva primero se guarda en el temario.
+
 ## 11. Gestionar inscripciones
 
 Panel → Inscripciones: buscar, filtrar por estado, ver ficha (solo últimos 4 dígitos del documento),
@@ -103,8 +115,9 @@ Regla fija: un documento = una sola inscripción para siempre. No existe funció
 
 ## 13. Aprobar certificados
 
-1. Panel → Certificados → Agregar firma: nombre completo real, cargo real en NODOTECH e imagen de la firma
-   (opcional). Sin firmas cargadas no se puede emitir.
+1. Panel → Certificados → botón «firmas» → Agregar firma: nombre completo real, cargo real en NODOTECH e
+   imagen o foto de la firma (opcional; una foto grande del celular se achica sola antes de guardar).
+   Tocar «Guardar firma» y esperar el aviso «Firma guardada.». Sin firmas cargadas no se puede emitir.
 2. Cuando un estudiante cumple los requisitos y lo solicita, aparece en la lista: revisar y «Emitir».
 3. Cualquiera verifica un certificado por su código en `/verificar`, sin ver datos personales innecesarios.
 El certificado dice que es de finalización de NODOTECH, no un título oficial.

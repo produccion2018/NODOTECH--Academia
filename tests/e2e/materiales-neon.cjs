@@ -221,7 +221,7 @@ async function download(page, button) {
     await stu.page.reload();
     check("Aula: aparece «Diapositivas y material de la clase»", await visible(stu.page, "Diapositivas y material de la clase", 40000));
     check("Aula: el visor muestra el PDF (hoja 1 de 2)", await visible(stu.page, "Hoja 1 de 2", 90000));
-    await stu.page.getByRole("button", { name: /Siguiente/ }).first().click();
+    await stu.page.locator("[data-pdf-viewer]").getByRole("button", { name: /Siguiente/ }).click();
     check("Aula: pasar a la hoja 2", await visible(stu.page, "Hoja 2 de 2", 20000));
     const canvasOk = await stu.page.locator("[data-pdf-viewer] canvas").evaluate((c) => c.width > 100 && c.height > 50).catch(() => false);
     check("Aula: la hoja se dibuja en la página", canvasOk);
@@ -289,6 +289,7 @@ async function download(page, button) {
 
     // 9. Firma con una foto grande del celular.
     await page.goto(`${BASE}/admin/certificados`);
+    await page.getByRole("tab", { name: "firmas" }).click();
     await visible(page, "Agregar firma", 30000);
     const photo = await page.evaluate(() => {
       const c = document.createElement("canvas");
@@ -314,6 +315,74 @@ async function download(page, button) {
     check("Sin errores de página", allErrors.length === 0, allErrors.slice(0, 3).join(" | "));
     await stu.context.close();
     await anon.context.close();
+    await context.close();
+  }
+
+
+  // Fase de repaso: hoja 2 del visor y la firma (después de «panel», con la inscripción ya aprobada).
+  if (PHASE === "visor-firma") {
+    const state = JSON.parse(fs.readFileSync(STATE, "utf8"));
+    const tag = String(state.ts).slice(-6) + "b";
+    const { page, context, errors } = await newPage(browser);
+    const stu = await newPage(browser);
+    await login(page, state.owner.email, state.owner.password);
+    await page.goto(`${BASE}/admin/academico/course/${COURSE}`);
+    await passMfa(page, state);
+    await login(stu.page, state.student.email, state.student.password);
+    await stu.page.goto(`${BASE}/campus/course/${COURSE}`);
+    const firstLink = stu.page.locator(`a[href^="/campus/course/${COURSE}/"]`).first();
+    if (!(await firstLink.waitFor({ timeout: 40000 }).then(() => true, () => false))) {
+      console.log("  aula sin enlaces todavía:", stu.page.url(), (await stu.page.locator("main").innerText().catch(() => "")).slice(0, 200));
+      await stu.page.reload();
+      await firstLink.waitFor({ timeout: 40000 }).catch(() => {});
+    }
+    const href = await firstLink.getAttribute("href");
+    await stu.page.goto(`${BASE}${href}`);
+    const classTitle = (await stu.page.locator("h1").first().innerText()).trim();
+    await page.goto(`${BASE}/admin/academico/course/${COURSE}`);
+    await visible(page, classTitle, 40000);
+    await page.locator("ul li button").filter({ hasText: classTitle }).first().click();
+    await page.getByRole("tab", { name: "Diapositivas y material" }).click();
+    await page.locator('input[name="mat-file"]').setInputFiles({ name: `diapositivas-${tag}.pdf`, mimeType: "application/pdf", buffer: makePdf(`Diapositivas ${tag}`) });
+    await page.locator('input[name="mat-title"]').fill(`Diapositivas ${tag}`);
+    await page.locator("#mat-upload").click();
+    check("Subir y publicar diapositivas", await visible(page, "Material subido y publicado en el aula.", 60000));
+    await stu.page.reload();
+    check("Aula: hoja 1 de 2", await visible(stu.page, "Hoja 1 de 2", 90000));
+    await stu.page.locator("[data-pdf-viewer]").getByRole("button", { name: /Siguiente/ }).click();
+    check("Aula: pasar a la hoja 2", await visible(stu.page, "Hoja 2 de 2", 20000));
+    await stu.page.screenshot({ path: `${SHOTS}/3-aula-hoja-2.png`, fullPage: true });
+    const r = page.locator("[data-material-row]").filter({ hasText: `Diapositivas ${tag}` }).first();
+    await r.getByRole("button", { name: "Eliminar" }).click();
+    await r.getByRole("button", { name: "Sí, eliminar" }).click();
+    check("Eliminar el material de prueba", await visible(page, "Esta clase todavía no tiene archivos.", 20000));
+    // 9. Firma con una foto grande del celular.
+    await page.goto(`${BASE}/admin/certificados`);
+    await page.getByRole("tab", { name: "firmas" }).click();
+    await visible(page, "Agregar firma", 30000);
+    const photo = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 3000; c.height = 2200;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(c.width, c.height);
+      for (let i = 0; i < img.data.length; i += 4) { const v = (Math.random() * 255) | 0; img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255; }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL("image/jpeg", 0.98).split(",")[1];
+    });
+    const photoBuf = Buffer.from(photo, "base64");
+    await page.locator("#firma-nombre").fill(`Prueba automática ${tag} (no usar)`);
+    await page.locator("#firma-cargo").fill("Prueba automática");
+    await page.locator("#firma-imagen").setInputFiles({ name: `IMG_${tag}.jpg`, mimeType: "image/jpeg", buffer: photoBuf });
+    await page.getByRole("button", { name: "Guardar firma" }).click();
+    check(`Firma: guardar con una foto de ${(photoBuf.length / 1048576).toFixed(1)} MB`, await visible(page, "Firma guardada.", 60000), await page.locator("[role=status]").first().innerText().catch(() => ""));
+    const signerRow = page.locator("li, tr").filter({ hasText: `Prueba automática ${tag}` }).first();
+    await signerRow.getByRole("button", { name: /desactivar/ }).click().catch(() => {});
+    await page.waitForTimeout(2000);
+    check("Firma de prueba desactivada (no sale en certificados)", (await signerRow.innerText().catch(() => "")).includes("Inactiva"));
+
+    const allErrors = [...errors, ...stu.errors];
+    check("Sin errores de página", allErrors.length === 0, allErrors.slice(0, 3).join(" | "));
+    await stu.context.close();
     await context.close();
   }
 
