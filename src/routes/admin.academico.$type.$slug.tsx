@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { usesNeon } from "@/integrations/db/client";
 import { ClassEditor } from "@/components/admin/ClassEditor";
 import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
@@ -746,6 +747,7 @@ function ItemEditor() {
               key={current.value.id}
               value={current.value}
               storagePrefix={`${itemType}/${slug}`}
+              {...(usesNeon ? { materialsFor: { itemType, itemSlug: slug } } : {})}
               onChange={(next) =>
                 update((c) => {
                   const [s, m, u, k] = current.path;

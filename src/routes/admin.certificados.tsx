@@ -422,7 +422,7 @@ function Signers() {
             <Input
               id="firma-imagen"
               type="file"
-              accept="image/png,image/jpeg"
+              accept="image/*"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               className="min-h-11"
             />

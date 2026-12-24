@@ -1,4 +1,5 @@
 import { db, usesNeon } from "@/integrations/db/client";
+import { readFileChunked } from "@/lib/class-materials";
 import { OFFICE_TYPES } from "@/lib/library";
 
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -17,6 +18,37 @@ function toBase64(file: File): Promise<string> {
  * Sube un archivo. En Neon va a la base con la función upload_file (la base decide quién puede);
  * devuelve "neon:<id>". En Supabase usa el bucket de Storage como antes y devuelve la ruta.
  */
+/**
+ * Las fotos del celular suelen pesar más de 4 MB (por ejemplo, la foto de una firma). Si la imagen es grande
+ * o viene en un formato que la base no acepta, se reduce a 1600 px y se guarda como JPG (o PNG si es PNG).
+ */
+export async function shrinkImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || typeof document === "undefined") return file;
+  const accepted = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+  if (accepted && file.size <= 1.5 * 1024 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    const type = file.type === "image/png" ? "image/png" : "image/jpeg";
+    if (type === "image/jpeg") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.88));
+    if (!blob) return file;
+    const name = file.name.replace(/\.[^.]+$/, "") + (type === "image/png" ? ".png" : ".jpg");
+    return new File([blob], name, { type });
+  } catch {
+    return file; // El navegador no pudo abrir la imagen: se intenta subir tal cual y la base decide.
+  }
+}
+
 export type Bucket =
   | "residence-documents"
   | "academic-resources"
@@ -30,6 +62,7 @@ export async function uploadFile(bucket: Bucket, path: string, file: File): Prom
     if (error) throw error;
     return path;
   }
+  file = await shrinkImage(file);
   const allowed = bucket === "academic-resources" ? [...ALLOWED, ...OFFICE_TYPES] : ALLOWED;
   if (!allowed.includes(file.type))
     throw new Error(
@@ -67,11 +100,6 @@ export async function openStoredFile(bucket: Bucket, stored: string) {
 }
 
 export async function readStoredFile(id: string): Promise<Blob> {
-  const { data, error } = await db.rpc("read_file", { _id: id });
-  if (error) throw error;
-  const row = (Array.isArray(data) ? data[0] : data) as
-    { file_name: string; mime_type: string; content_base64: string } | undefined;
-  if (!row) throw new Error("El archivo no existe o no tienes permiso para verlo");
-  const bytes = Uint8Array.from(atob(row.content_base64), (c) => c.charCodeAt(0));
-  return new Blob([bytes], { type: row.mime_type });
+  // Por partes: sirve para archivos chicos y para los de hasta 20 MB.
+  return (await readFileChunked(id)).blob;
 }

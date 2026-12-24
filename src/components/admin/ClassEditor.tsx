@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { SlideDeck } from "@/components/academic/SlideDeck";
+import { ClassMaterialsManager } from "@/components/admin/ClassMaterialsManager";
 import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ const tabs = [
   "Actividad",
   "Evaluación",
   "Recursos",
+  "Diapositivas y material",
 ] as const;
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 const lines = (text: string) =>
@@ -133,12 +135,15 @@ export function ClassEditor({
   onChange,
   storagePrefix,
   demo = false,
+  materialsFor,
 }: {
   value: CurriculumClass;
   onChange: (next: CurriculumClass) => void;
   storagePrefix: string;
   /** Recorrido de muestra: no sube archivos. */
   demo?: boolean;
+  /** Formación de la clase, para subir sus diapositivas y material (se guarda al momento). */
+  materialsFor?: { itemType: "program" | "course"; itemSlug: string };
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Datos");
   const [preview, setPreview] = useState(false);
@@ -202,7 +207,7 @@ export function ClassEditor({
   return (
     <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Partes de la clase">
-        {tabs.map((t) => (
+        {tabs.filter((t) => t !== "Diapositivas y material" || (materialsFor && !demo)).map((t) => (
           <button
             key={t}
             type="button"
@@ -993,6 +998,9 @@ export function ClassEditor({
               </p>
             )}
           </>
+        )}
+        {tab === "Diapositivas y material" && materialsFor && !demo && (
+          <ClassMaterialsManager itemType={materialsFor.itemType} itemSlug={materialsFor.itemSlug} classId={value.id} />
         )}
       </div>
     </div>
