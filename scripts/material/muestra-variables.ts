@@ -54,7 +54,7 @@ const slides: Draft[] = [
     "¿Dónde estamos?",
     ["Clase anterior", "Qué es JavaScript y cómo mostrar un mensaje en la consola."],
     ["Hoy", "Variables: guardar datos con un nombre y volver a usarlos."],
-    ["Próxima clase", "Tipos de datos: textos, números y operaciones."],
+    ["Próxima clase", "Constantes: datos que no cambian y cómo nombrarlos."],
   ),
   frase(
     "Antes de empezar",
@@ -312,7 +312,7 @@ const slides: Draft[] = [
   frase(
     "Nos vemos en la próxima clase",
     "próxima clase",
-    "Vamos a ver los tipos de datos: textos, números y operaciones.",
+    "Vamos a ver las constantes con más detalle y con más ejemplos.",
   ),
 ];
 
