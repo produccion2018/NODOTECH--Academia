@@ -25,9 +25,10 @@ El detalle está en el historial de la rama `fase-0-preparacion` y en los inform
 
 ## 3. Migraciones realizadas
 
-`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `012`, todas aplicadas en Neon:
+`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `013`, todas aplicadas en Neon:
 inscripción única, correos, repaso/trabajo final/certificados, doble factor, docentes por área, blog y
-entregas, oferta cerrada, biblioteca, notas internas protegidas y diapositivas y material por clase. Ninguna borra datos.
+entregas, oferta cerrada, biblioteca, notas internas protegidas, diapositivas y material por clase, y (013) material generado compartido,
+borradores y versiones del temario y fechas límite de guías y preentregas. Ninguna borra datos.
 
 ## 4. Variables de entorno (sin valores)
 
@@ -100,6 +101,32 @@ o curso está aprobada. Los PDF se ven en un visor dentro de la página (tambié
 pueden descargar; los PowerPoint y Word se descargan. Los archivos no tienen enlaces públicos: cada vez
 que alguien los abre, la base revisa su permiso. Una clase nueva primero se guarda en el temario.
 
+**Bienvenida, módulos, preentregas y proyecto (recuadro debajo de «Datos generales»):** con «Parte a
+editar» se elige la bienvenida, la introducción, cada módulo (presentación del módulo, guía de actividades y
+parcial), las preentregas (agregar, quitar, ordenar, consigna, criterios, módulo después del cual se
+entregan) o el proyecto final (consigna, requisitos, entregables y criterios). Cada presentación tiene su
+pestaña «Diapositivas y material» para reemplazar o agregar el PDF.
+
+**Fechas de entrega (misma lista, «Fechas de entrega»):** para cada guía y preentrega se elige una fecha fija
+o una cantidad de días desde que se aprueba la inscripción, y si se aceptan entregas tarde (quedan marcadas
+«Tarde»). Se guarda al momento con «Guardar fecha». Si no se aceptan entregas tarde, el aula deja de mostrar
+el formulario al vencer.
+
+**Borrador y publicación:** «Guardar borrador» guarda los cambios sin que los vean los estudiantes. Al volver
+al editor aparece el aviso del borrador con «Abrir borrador» o «Descartar». «Publicar cambios» los pasa al
+aula. **Versiones anteriores** (al final del editor): cada publicación y cada borrador quedan guardados;
+«Abrir en el editor» carga una versión y no cambia nada hasta publicar.
+
+**Material generado automáticamente:** los PDF que prepara la plataforma se cargan con
+`scripts/carga/cargar-material.mjs` (instrucciones dentro del archivo). Si un propietario reemplaza o
+cambia uno desde el panel, la carga siguiente lo respeta y no lo pisa. La misma carga habilita la corrección
+de todas las evaluaciones y parciales.
+
+**Control de cumplimiento (Panel → Control de cumplimiento):** por cada carrera y curso publicados muestra
+módulos, clases con diapositivas, PDF cargados, videos vinculados, actividades, evaluaciones, guías,
+parciales, preentregas, proyecto final y si está publicado. Solo dice «Completa» si no falta nada; «Ver qué
+falta» lista lo pendiente. «Descargar informe (Excel)» baja el detalle.
+
 ## 11. Gestionar inscripciones
 
 Panel → Inscripciones: buscar, filtrar por estado, ver ficha (solo últimos 4 dígitos del documento),
@@ -111,6 +138,7 @@ Regla fija: un documento = una sola inscripción para siempre. No existe funció
 ## 12. Revisar trabajos
 
 - Panel → Entregas de actividades: revisar, devolver con comentario (obligatorio) o aprobar con nota 0–5.
+  Se filtra por tipo (actividad de clase, guía, preentrega) y muestra la fecha límite y si llegó tarde.
 - Panel → Trabajos finales: abrir el archivo, «Marcar en revisión», «Aprobar» o «Devolver con observaciones».
 
 ## 13. Aprobar certificados
