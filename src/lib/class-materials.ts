@@ -14,6 +14,9 @@ export type ClassMaterial = {
   mime_type: string;
   size_bytes: number;
   position: number;
+  /** «generado»: lo cargó la plataforma; «panel»: lo subió o cambió un propietario. */
+  source?: "panel" | "generado";
+  scope?: "programa" | "modulo" | "clase";
   published: boolean;
   published_at: string | null;
   uploaded_by: string;

@@ -30,6 +30,7 @@ import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminCertificadosRouteImport } from './routes/admin.certificados'
 import { Route as AdminConfiguracionRouteImport } from './routes/admin.configuracion'
 import { Route as AdminCorreosRouteImport } from './routes/admin.correos'
+import { Route as AdminCumplimientoRouteImport } from './routes/admin.cumplimiento'
 import { Route as AdminDocentesRouteImport } from './routes/admin.docentes'
 import { Route as AdminEntregasRouteImport } from './routes/admin.entregas'
 import { Route as AdminEstudiantesRouteImport } from './routes/admin.estudiantes'
@@ -188,6 +189,11 @@ const AdminConfiguracionRoute = AdminConfiguracionRouteImport.update({
 const AdminCorreosRoute = AdminCorreosRouteImport.update({
   id: '/admin/correos',
   path: '/admin/correos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCumplimientoRoute = AdminCumplimientoRouteImport.update({
+  id: '/admin/cumplimiento',
+  path: '/admin/cumplimiento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDocentesRoute = AdminDocentesRouteImport.update({
@@ -495,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
   '/admin/correos': typeof AdminCorreosRoute
+  '/admin/cumplimiento': typeof AdminCumplimientoRoute
   '/admin/docentes': typeof AdminDocentesRoute
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
@@ -569,6 +576,7 @@ export interface FileRoutesByTo {
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
   '/admin/correos': typeof AdminCorreosRoute
+  '/admin/cumplimiento': typeof AdminCumplimientoRoute
   '/admin/docentes': typeof AdminDocentesRoute
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
@@ -647,6 +655,7 @@ export interface FileRoutesById {
   '/admin/certificados': typeof AdminCertificadosRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
   '/admin/correos': typeof AdminCorreosRoute
+  '/admin/cumplimiento': typeof AdminCumplimientoRoute
   '/admin/docentes': typeof AdminDocentesRoute
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
@@ -726,6 +735,7 @@ export interface FileRouteTypes {
     | '/admin/certificados'
     | '/admin/configuracion'
     | '/admin/correos'
+    | '/admin/cumplimiento'
     | '/admin/docentes'
     | '/admin/entregas'
     | '/admin/estudiantes'
@@ -800,6 +810,7 @@ export interface FileRouteTypes {
     | '/admin/certificados'
     | '/admin/configuracion'
     | '/admin/correos'
+    | '/admin/cumplimiento'
     | '/admin/docentes'
     | '/admin/entregas'
     | '/admin/estudiantes'
@@ -877,6 +888,7 @@ export interface FileRouteTypes {
     | '/admin/certificados'
     | '/admin/configuracion'
     | '/admin/correos'
+    | '/admin/cumplimiento'
     | '/admin/docentes'
     | '/admin/entregas'
     | '/admin/estudiantes'
@@ -955,6 +967,7 @@ export interface RootRouteChildren {
   AdminCertificadosRoute: typeof AdminCertificadosRoute
   AdminConfiguracionRoute: typeof AdminConfiguracionRoute
   AdminCorreosRoute: typeof AdminCorreosRoute
+  AdminCumplimientoRoute: typeof AdminCumplimientoRoute
   AdminDocentesRoute: typeof AdminDocentesRoute
   AdminEntregasRoute: typeof AdminEntregasRoute
   AdminEstudiantesRoute: typeof AdminEstudiantesRoute
@@ -1123,6 +1136,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/correos'
       fullPath: '/admin/correos'
       preLoaderRoute: typeof AdminCorreosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/cumplimiento': {
+      id: '/admin/cumplimiento'
+      path: '/admin/cumplimiento'
+      fullPath: '/admin/cumplimiento'
+      preLoaderRoute: typeof AdminCumplimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/docentes': {
@@ -1626,6 +1646,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCertificadosRoute: AdminCertificadosRoute,
   AdminConfiguracionRoute: AdminConfiguracionRoute,
   AdminCorreosRoute: AdminCorreosRoute,
+  AdminCumplimientoRoute: AdminCumplimientoRoute,
   AdminDocentesRoute: AdminDocentesRoute,
   AdminEntregasRoute: AdminEntregasRoute,
   AdminEstudiantesRoute: AdminEstudiantesRoute,

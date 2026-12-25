@@ -78,6 +78,7 @@ select case when pg_temp.intento($q$select public.submit_activity('curso-abierto
 select public.submit_activity('curso-abierto-009', 'preentrega:p2', 'preentrega:p2', 'Preentrega 2', 'mi trabajo', null, null);
 select case when (select kind = 'preentrega' and due_at > now() and not late from public.activity_submissions where activity_key = 'preentrega:p2')
   and (select count(*) from public.practice_deadlines) = 2
+  and (select count(*) from public.my_practice_deadlines('curso-abierto-009') where due_at is not null) = 2
   then 'OK MG14 la preentrega guarda tipo y fecha límite, y la estudiante ve las fechas de su curso' else 'FALLA MG14' end;
 reset role;
 select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000001'); set role authenticated;

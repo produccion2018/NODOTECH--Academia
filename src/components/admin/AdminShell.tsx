@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/admin", label: "Resumen", teacher: true },
   { to: "/admin/academico", label: "Gestión académica", teacher: false },
+  { to: "/admin/cumplimiento", label: "Control de cumplimiento", teacher: false },
   { to: "/admin/biblioteca", label: "Biblioteca", teacher: false },
   { to: "/admin/inscripciones", label: "Inscripciones", teacher: false },
   { to: "/admin/estudiantes", label: "Estudiantes y progreso", teacher: true },

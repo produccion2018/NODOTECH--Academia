@@ -33,8 +33,18 @@ type Row = {
   feedback: string | null;
   grade: number | null;
   updated_at: string;
+  kind: "actividad" | "guia" | "preentrega" | "proyecto_final";
+  due_at: string | null;
+  late: boolean;
 };
 type Student = { enrollment_id: string; full_name: string; item_title: string };
+
+const kindText = {
+  actividad: "Actividad de clase",
+  guia: "Guía de actividades",
+  preentrega: "Preentrega",
+  proyecto_final: "Proyecto final",
+} as const;
 
 const statusText = {
   entregada: "Por revisar",
@@ -46,6 +56,7 @@ const statusText = {
 function SubmissionsAdmin() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<"entregada" | "todas">("entregada");
+  const [kind, setKind] = useState<"todas" | Row["kind"]>("todas");
   const [openId, setOpenId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const rows = useQuery({
@@ -54,7 +65,7 @@ function SubmissionsAdmin() {
       const { data, error } = await db
         .from("activity_submissions")
         .select(
-          "id,enrollment_id,item_slug,class_id,activity_title,answer_text,link_url,file_id,status,version,feedback,grade,updated_at",
+          "id,enrollment_id,item_slug,class_id,activity_title,answer_text,link_url,file_id,status,version,feedback,grade,updated_at,kind,due_at,late",
         )
         .order("updated_at", { ascending: false });
       if (error) throw error;
@@ -70,7 +81,8 @@ function SubmissionsAdmin() {
     },
   });
   const who = (r: Row) => students.data?.find((s) => s.enrollment_id === r.enrollment_id);
-  const visible = (rows.data ?? []).filter((r) => filter === "todas" || r.status === "entregada");
+  const visible = (rows.data ?? []).filter((r) => filter === "todas" || r.status === "entregada")
+    .filter((r) => kind === "todas" || r.kind === kind);
   const columns: Column<Row>[] = [
     {
       key: "actividad",
@@ -78,12 +90,23 @@ function SubmissionsAdmin() {
       primary: true,
       cell: (r) => `${r.activity_title} (v${r.version})`,
     },
+    { key: "tipo", header: "Tipo", cell: (r) => kindText[r.kind] ?? r.kind },
     { key: "persona", header: "Estudiante", cell: (r) => who(r)?.full_name ?? "—" },
     { key: "programa", header: "Programa", cell: (r) => who(r)?.item_title ?? r.item_slug },
     {
       key: "fecha",
       header: "Última entrega",
-      cell: (r) => new Date(r.updated_at).toLocaleDateString("es-CO"),
+      cell: (r) => (
+        <span>
+          {new Date(r.updated_at).toLocaleDateString("es-CO")}
+          {r.late && <span className="ml-2 font-semibold text-destructive">Tarde</span>}
+        </span>
+      ),
+    },
+    {
+      key: "limite",
+      header: "Fecha límite",
+      cell: (r) => (r.due_at ? new Date(r.due_at).toLocaleDateString("es-CO") : "Sin fecha"),
     },
     { key: "estado", header: "Estado", cell: (r) => statusText[r.status] },
     {
@@ -120,6 +143,23 @@ function SubmissionsAdmin() {
         >
           Todas
         </Button>
+        <label className="sr-only" htmlFor="tipo-entrega">
+          Tipo de entrega
+        </label>
+        <select
+          id="tipo-entrega"
+          name="tipo-entrega"
+          className="h-11 rounded-md border border-input bg-background px-3 text-sm"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as typeof kind)}
+        >
+          <option value="todas">Todos los tipos</option>
+          {Object.entries(kindText).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
       {message && (
         <p role="status" className="mb-4 text-sm font-semibold text-foreground">
@@ -185,7 +225,11 @@ function Review({ row, onDone }: { row: Row; onDone: (text: string) => Promise<v
       className="mt-8 rounded-2xl border bg-card p-5 sm:p-6"
     >
       <h2 className="text-lg font-bold text-foreground">{row.activity_title}</h2>
-      <p className="text-sm text-muted-foreground">Versión {row.version}</p>
+      <p className="text-sm text-muted-foreground">
+        {kindText[row.kind] ?? row.kind} · Versión {row.version}
+        {row.due_at && ` · Fecha límite ${new Date(row.due_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}`}
+        {row.late && " · Entregada tarde"}
+      </p>
       {row.answer_text && <p className="mt-3 whitespace-pre-wrap text-sm">{row.answer_text}</p>}
       {row.link_url && (
         <a

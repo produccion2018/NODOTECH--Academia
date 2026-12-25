@@ -220,6 +220,20 @@ returns timestamptz language sql stable security definer set search_path = publi
 $$;
 revoke all on function public.practice_due_for(uuid, text) from public, anonymous;
 
+
+-- Fechas límite que ve el estudiante en su aula, ya calculadas para su inscripción.
+create or replace function public.my_practice_deadlines(_item_slug text)
+returns table (practice_key text, kind text, due_at timestamptz, accepts_late boolean)
+language sql stable security definer set search_path = public as $$
+  select d.practice_key, d.kind, coalesce(d.due_at, coalesce(e.decided_at, e.created_at) + make_interval(days => d.due_days)),
+         d.accepts_late
+  from public.enrollments e
+  join public.practice_deadlines d on d.item_type = e.item_type and d.item_slug = e.item_slug
+  where e.user_id = public.request_uid() and e.item_slug = _item_slug and public.is_enrollment_approved(e.status)
+$$;
+revoke all on function public.my_practice_deadlines(text) from public, anonymous;
+grant execute on function public.my_practice_deadlines(text) to authenticated;
+
 alter table public.activity_submissions add column if not exists kind text not null default 'actividad';
 alter table public.activity_submissions drop constraint if exists activity_submissions_kind_check;
 alter table public.activity_submissions add constraint activity_submissions_kind_check

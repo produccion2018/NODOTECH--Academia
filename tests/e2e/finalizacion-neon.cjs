@@ -196,8 +196,8 @@ async function noOverflow(page) {
     await page.locator("label").filter({ hasText: /^Curso/ }).locator("select").selectOption({ label: "Curso de prueba dentro de la etapa" });
     await page.getByRole("button", { name: "Unidad", exact: true }).click();
     await page.getByRole("button", { name: "Clase", exact: true }).click();
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
-    check("Editor: etapa → curso → módulo → unidad → clase guardado", await visible(page, "Cambios guardados en la base de datos"));
+    await page.getByRole("button", { name: "Publicar cambios" }).click();
+    check("Editor: etapa → curso → módulo → unidad → clase guardado", await visible(page, "Cambios publicados en la base de datos"));
     await page.reload();
     check("Editor: el curso de la etapa sigue después de recargar", (await page.getByLabel("Nombre del curso de la etapa").inputValue().catch(() => "")) === "Curso de prueba dentro de la etapa");
     await page.goto(`${BASE}/admin/academico`);

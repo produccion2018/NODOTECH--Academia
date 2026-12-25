@@ -34,7 +34,11 @@ export function ClassMaterials({
   const { data } = useClassMaterials(itemType, itemSlug, classId);
   const list = (data ?? []).filter((m) => m.published);
   if (!list.length) return null;
-  const firstPdf = list.find((m) => m.kind === "diapositivas" && m.mime_type === "application/pdf");
+  // Si un propietario subió sus propias diapositivas en PDF, se abren solas. Las generadas ya se ven
+  // en la presentación de la clase: su PDF queda para ver o descargar con un toque.
+  const firstPdf = list.find(
+    (m) => m.kind === "diapositivas" && m.mime_type === "application/pdf" && m.source !== "generado",
+  );
   return (
     <section
       aria-labelledby="material-clase"

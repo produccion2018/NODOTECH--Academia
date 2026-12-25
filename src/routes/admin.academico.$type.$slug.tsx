@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { usesNeon } from "@/integrations/db/client";
 import { ClassEditor } from "@/components/admin/ClassEditor";
+import { ContentVersions, formatWhen, useContentDraft } from "@/components/admin/ContentHistory";
+import { ProgramPartsEditor } from "@/components/admin/ProgramPartsEditor";
 import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -189,6 +191,8 @@ function ItemEditor() {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const savedDraft = useContentDraft(itemType, slug);
+  const [draftHandled, setDraftHandled] = useState(false);
 
   useEffect(() => {
     if (draft || overrides.isLoading || !content.ready || !resolved) return;
@@ -280,9 +284,27 @@ function ItemEditor() {
         "editar temario",
       );
       setDirty(false);
-      setMessage("Cambios guardados en la base de datos.");
+      // Lo publicado reemplaza al borrador; el borrador sigue en las versiones anteriores.
+      if (savedDraft.data) await savedDraft.discard().catch(() => undefined);
+      setDraftHandled(true);
+      setMessage("Cambios publicados en la base de datos.");
     } catch (error) {
       setMessage(`No se pudo guardar: ${describeDbError(error)}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onSaveDraft() {
+    setSaving(true);
+    setMessage("");
+    try {
+      await savedDraft.save(draft!);
+      setDirty(false);
+      setDraftHandled(true);
+      setMessage("Borrador guardado. Los estudiantes siguen viendo la versión publicada.");
+    } catch (error) {
+      setMessage(`No se pudo guardar el borrador: ${describeDbError(error)}`);
     } finally {
       setSaving(false);
     }
@@ -318,9 +340,66 @@ function ItemEditor() {
           />
           Publicado
         </label>
-        <Button className="ml-auto min-h-11" onClick={onSave} disabled={saving || !dirty}>
-          {saving ? "Guardando…" : dirty ? "Guardar cambios" : "Sin cambios"}
+        {usesNeon && (
+          <Button
+            variant="outline"
+            name="guardar-borrador"
+            className="ml-auto min-h-11"
+            onClick={onSaveDraft}
+            disabled={saving || !dirty}
+          >
+            Guardar borrador
+          </Button>
+        )}
+        <Button
+          name="publicar-cambios"
+          className={usesNeon ? "min-h-11" : "ml-auto min-h-11"}
+          onClick={onSave}
+          disabled={saving || !dirty}
+        >
+          {saving ? "Guardando…" : dirty ? "Publicar cambios" : "Sin cambios"}
         </Button>
+        {savedDraft.data && !draftHandled && (
+          <div
+            role="status"
+            data-draft-banner
+            className="flex w-full flex-wrap items-center gap-2 rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm"
+          >
+            <span className="flex-1">
+              Hay un borrador sin publicar del {formatWhen(savedDraft.data.saved_at)}.
+            </span>
+            <Button
+              type="button"
+              name="abrir-borrador"
+              className="min-h-11"
+              onClick={() => {
+                setDraft(structuredClone(savedDraft.data!.data));
+                setDirty(true);
+                setDraftHandled(true);
+                setMessage("Borrador abierto. Publícalo o sigue editándolo.");
+              }}
+            >
+              Abrir borrador
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={async () => {
+                if (!window.confirm("¿Descartar el borrador? Queda guardado en las versiones anteriores.")) return;
+                try {
+                  await savedDraft.discard();
+                  setDraftHandled(true);
+                  setMessage("Borrador descartado.");
+                } catch (error) {
+                  setMessage(`No se pudo descartar: ${describeDbError(error)}`);
+                }
+              }}
+            >
+              Descartar
+            </Button>
+          </div>
+        )}
         {message && (
           <p role="status" className="w-full text-sm font-semibold text-foreground">
             {message}
@@ -395,6 +474,8 @@ function ItemEditor() {
           />
         </FormField>
       </section>
+
+      <ProgramPartsEditor curriculum={curriculum} update={update} itemType={itemType} slug={slug} />
 
       <FichaEditor
         itemType={itemType}
@@ -763,6 +844,17 @@ function ItemEditor() {
           )}
         </section>
       </div>
+      <ContentVersions
+        itemType={itemType}
+        slug={slug}
+        onOpen={(data, label) => {
+          setDraft({ ...structuredClone(data), curriculum: data.curriculum ?? curriculum });
+          setDirty(true);
+          setSelected(null);
+          setMessage(`Abierta la versión «${label}». No cambia nada hasta que publiques o guardes el borrador.`);
+          window.scrollTo({ top: 0 });
+        }}
+      />
     </AdminShell>
   );
 }
