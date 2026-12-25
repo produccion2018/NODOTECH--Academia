@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useClassContent } from "@/hooks/use-class-content";
 import { db, useContentOverrides } from "@/lib/admin";
-import { findOverride } from "@/lib/content-overrides";
+import { baseCurriculum, findOverride } from "@/lib/content-overrides";
+import {
+  FinalProjectBrief,
+  MilestoneBlock,
+  ModuleExtras,
+  ProgramIntro,
+  useMyDeadlines,
+} from "@/components/academic/ProgramExtras";
 import { useCampus } from "@/lib/campus";
 import { getLearningPath, isApproved, type PathClass } from "@/lib/learning-path";
 
@@ -31,9 +38,27 @@ function CampusItem() {
   const allowed = Boolean(enrollment && isApproved(enrollment.status));
   const done = new Set(progress.filter((p) => p.course_slug === slug).map((p) => p.lesson_id));
 
-  const modules = new Map<string, PathClass[]>();
-  for (const cls of path?.classes ?? [])
-    modules.set(cls.moduleTitle, [...(modules.get(cls.moduleTitle) ?? []), cls]);
+  const curriculum = override?.data.curriculum ?? baseCurriculum(type, slug);
+  const deadlines = useMyDeadlines(slug).data;
+  const byId = new Map((path?.classes ?? []).map((c) => [c.id, c]));
+  // Módulos del temario con sus clases del recorrido. Si una clase no está en el recorrido, no se muestra.
+  const curriculumModules = (curriculum?.stages ?? []).flatMap((st) => st.modules);
+  const modules: { key: string; title: string; module?: (typeof curriculumModules)[number]; classes: PathClass[] }[] =
+    curriculumModules.length
+      ? curriculumModules.map((m) => ({
+          key: m.id,
+          title: m.title,
+          module: m,
+          classes: m.units.flatMap((u) => u.classes).flatMap((c) => byId.get(c.id) ?? []),
+        }))
+      : [];
+  if (!modules.length || modules.every((m) => !m.classes.length)) {
+    modules.length = 0;
+    const grouped = new Map<string, PathClass[]>();
+    for (const cls of path?.classes ?? []) grouped.set(cls.moduleTitle, [...(grouped.get(cls.moduleTitle) ?? []), cls]);
+    for (const [title, classes] of grouped) modules.push({ key: title, title, classes });
+  }
+  let milestoneNumber = 0;
   const completed = path?.classes.filter((c) => done.has(c.id)).length ?? 0;
   const total = path?.classes.length ?? 0;
   const attempts = useQuery({
@@ -97,15 +122,20 @@ function CampusItem() {
               hint={`de ${evaluations.length}`}
             />
           </div>
+          <ProgramIntro curriculum={curriculum} itemType={type} itemSlug={slug} />
           <div className="mt-10 space-y-6">
-            {[...modules.entries()].map(([moduleTitle, classes], i) => (
-              <section key={moduleTitle} className="rounded-xl border border-border bg-card">
+            {modules.map(({ key: moduleKey, title: moduleTitle, module, classes }, i) => (
+              <div key={moduleKey} className="space-y-6">
+              <section className="rounded-xl border border-border bg-card">
                 <h2 className="border-b border-border px-5 py-4 text-base font-bold text-foreground">
                   <span className="label-mono mr-3 text-teal">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {moduleTitle}
                 </h2>
+                {module && (
+                  <ModuleExtras module={module} itemType={type} itemSlug={slug} deadlines={deadlines} position="start" />
+                )}
                 <ol className="divide-y divide-border">
                   {classes.map((cls) => (
                     <li key={cls.id}>
@@ -133,9 +163,28 @@ function CampusItem() {
                     </li>
                   ))}
                 </ol>
+                {module && (
+                  <ModuleExtras module={module} itemType={type} itemSlug={slug} deadlines={deadlines} position="end" />
+                )}
               </section>
+              {(curriculum?.milestones ?? [])
+                .filter((ms) => module && ms.moduleId === module.id)
+                .map((ms) => (
+                  <MilestoneBlock
+                    key={ms.id}
+                    milestone={ms}
+                    itemType={type}
+                    itemSlug={slug}
+                    deadlines={deadlines}
+                    number={++milestoneNumber}
+                  />
+                ))}
+              </div>
             ))}
           </div>
+          {curriculum?.finalProject && (
+            <FinalProjectBrief project={curriculum.finalProject} itemType={type} itemSlug={slug} />
+          )}
           <FinalStage itemSlug={slug} completed={completed} total={total} />
         </>
       )}

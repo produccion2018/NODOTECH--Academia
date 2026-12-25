@@ -164,8 +164,8 @@ const visible = (page, text, timeout = 10000) =>
     await page.getByRole("tab", { name: "Video" }).click();
     await page.getByLabel("URL del video").fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
     await page.getByLabel("Estado del video").selectOption("publicado");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
-    check("Guardar desde el panel envía el cambio a la base", await visible(page, "Cambios guardados en la base de datos"));
+    await page.getByRole("button", { name: "Publicar cambios" }).click();
+    check("Guardar desde el panel envía el cambio a la base", await visible(page, "Cambios publicados en la base de datos"));
     const saved = db.academic_content.find((r) => r.item_slug === "javascript-desde-cero");
     check("La fila guardada tiene el nuevo nombre", saved?.data?.title === "JavaScript desde cero (editado)");
     check("Se habilita la clave de la evaluación en la base", db.evaluation_keys.some((k) => k.item_slug === "javascript-desde-cero"));

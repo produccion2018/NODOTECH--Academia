@@ -6,7 +6,7 @@ import { FormField } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { CurriculumClass, PublishStatus, Question, Slide } from "@/data/curriculum-types";
+import type { Activity, CurriculumClass, PublishStatus, Question, Slide } from "@/data/curriculum-types";
 import { errorMessage } from "@/lib/admin";
 import { publicFileUrl, uploadFile } from "@/lib/files";
 import { OFFICE_TYPES, fileKind, libraryUrl, useLibrary, type LibraryFile } from "@/lib/library";
@@ -33,6 +33,7 @@ const tabs = [
   "Recursos",
   "Diapositivas y material",
 ] as const;
+export type ClassEditorTab = (typeof tabs)[number];
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 const lines = (text: string) =>
   text
@@ -136,6 +137,7 @@ export function ClassEditor({
   storagePrefix,
   demo = false,
   materialsFor,
+  only,
 }: {
   value: CurriculumClass;
   onChange: (next: CurriculumClass) => void;
@@ -144,8 +146,10 @@ export function ClassEditor({
   demo?: boolean;
   /** Formación de la clase, para subir sus diapositivas y material (se guarda al momento). */
   materialsFor?: { itemType: "program" | "course"; itemSlug: string };
+  /** Pestañas a mostrar, para partes que no son clases (bienvenida, módulo, guía, parcial). */
+  only?: readonly ClassEditorTab[];
 }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Datos");
+  const [tab, setTab] = useState<ClassEditorTab>(only?.[0] ?? "Datos");
   const [preview, setPreview] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const set = (patch: Loose<CurriculumClass>) =>
@@ -185,6 +189,12 @@ export function ClassEditor({
     setEvaluation({ questions: evaluation.questions.map((q, j) => (j === i ? next : q)) });
 
   const resources = value.resources ?? [];
+  /** Cambia un campo de la actividad; un campo vacío se quita. */
+  const setActivity = (patch: Loose<Activity>) => {
+    const next = { ...value.activity!, ...patch } as Record<string, unknown>;
+    for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+    set({ activity: next as Activity });
+  };
 
   async function upload(file: File, onDone: (url: string) => void) {
     if (demo) {
@@ -207,7 +217,10 @@ export function ClassEditor({
   return (
     <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Partes de la clase">
-        {tabs.filter((t) => t !== "Diapositivas y material" || (materialsFor && !demo)).map((t) => (
+        {tabs
+          .filter((t) => !only || only.includes(t))
+          .filter((t) => t !== "Diapositivas y material" || (materialsFor && !demo))
+          .map((t) => (
           <button
             key={t}
             type="button"
@@ -682,6 +695,57 @@ export function ClassEditor({
                 }
               />
             </FormField>
+            {value.activity && (
+              <>
+                <FormField label="Objetivo (opcional)">
+                  <Input
+                    className="h-11"
+                    value={value.activity.objective ?? ""}
+                    onChange={(e) =>
+                      setActivity({ objective: e.target.value || undefined })
+                    }
+                  />
+                </FormField>
+                <FormField label="Qué necesita el estudiante" hint="Uno por línea.">
+                  <StructuredTextarea
+                    value={value.activity.resources ?? []}
+                    parse={lines}
+                    format={joinLines}
+                    onValue={(next) =>
+                      setActivity({ resources: next.length ? next : undefined })
+                    }
+                  />
+                </FormField>
+                <FormField label="Qué entrega (opcional)">
+                  <Input
+                    className="h-11"
+                    value={value.activity.deliverable ?? ""}
+                    onChange={(e) =>
+                      setActivity({ deliverable: e.target.value || undefined })
+                    }
+                  />
+                </FormField>
+                <FormField label="Cómo se evalúa" hint="Un criterio por línea.">
+                  <StructuredTextarea
+                    value={value.activity.criteria ?? []}
+                    parse={lines}
+                    format={joinLines}
+                    onValue={(next) =>
+                      setActivity({ criteria: next.length ? next : undefined })
+                    }
+                  />
+                </FormField>
+                <FormField label="Devolución que verá el estudiante (opcional)">
+                  <Textarea
+                    rows={3}
+                    value={value.activity.feedback ?? ""}
+                    onChange={(e) =>
+                      setActivity({ feedback: e.target.value || undefined })
+                    }
+                  />
+                </FormField>
+              </>
+            )}
             {value.activity && (
               <Button
                 type="button"

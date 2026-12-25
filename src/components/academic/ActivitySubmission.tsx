@@ -42,14 +42,24 @@ export function ActivitySubmission({
   itemSlug,
   classId,
   activityTitle,
+  activityKey = "actividad",
+  dueAt,
+  acceptsLate = true,
+  heading,
 }: {
   itemSlug: string;
   classId: string;
   activityTitle: string;
+  /** «actividad» (clase), «guia:<módulo>», «preentrega:<id>» o «proyecto-final». */
+  activityKey?: string;
+  /** Fecha límite ya calculada para esta inscripción. */
+  dueAt?: string | null;
+  acceptsLate?: boolean;
+  heading?: string;
 }) {
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();
-  const key = ["activity-submission", user?.id, itemSlug, classId];
+  const key = ["activity-submission", user?.id, itemSlug, classId, activityKey];
   const current = useQuery({
     queryKey: key,
     enabled: Boolean(user),
@@ -60,7 +70,7 @@ export function ActivitySubmission({
         .eq("user_id", user!.id)
         .eq("item_slug", itemSlug)
         .eq("class_id", classId)
-        .eq("activity_key", "actividad")
+        .eq("activity_key", activityKey)
         .maybeSingle();
       if (error) throw error;
       return (data ?? null) as Submission | null;
@@ -74,6 +84,9 @@ export function ActivitySubmission({
   const [error, setError] = useState("");
 
   const sub = current.data;
+  const domId = `${classId}-${activityKey}`.replace(/[^\w-]/g, "-");
+  const due = dueAt ? new Date(dueAt) : null;
+  const overdue = Boolean(due && due.getTime() < Date.now());
   const canSubmit = !sub || sub.status !== "aprobada";
 
   async function submit(e: FormEvent) {
@@ -90,7 +103,7 @@ export function ActivitySubmission({
       const { error: rpcError } = await db.rpc("submit_activity", {
         _item_slug: itemSlug,
         _class_id: classId,
-        _activity_key: "actividad",
+        _activity_key: activityKey,
         _activity_title: activityTitle,
         _answer: answer,
         _link: link,
@@ -111,12 +124,21 @@ export function ActivitySubmission({
 
   return (
     <section
-      aria-labelledby={`entrega-${classId}`}
+      aria-labelledby={`entrega-${domId}`}
       className="mt-8 rounded-xl border border-border p-4 sm:p-6"
     >
-      <h2 id={`entrega-${classId}`} className="text-lg font-bold text-foreground">
-        Entrega de la actividad
+      <h2 id={`entrega-${domId}`} className="text-lg font-bold text-foreground">
+        {heading ?? "Entrega de la actividad"}
       </h2>
+      {due && (
+        <p className="mt-1 text-sm" data-due>
+          Fecha límite:{" "}
+          <strong>
+            {due.toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short" })}
+          </strong>
+          {overdue && (acceptsLate ? " · ya pasó: si entregas ahora queda como tarde" : " · ya pasó: no se aceptan entregas")}
+        </p>
+      )}
       {current.isLoading ? (
         <p className="mt-2 text-sm text-muted-foreground">Cargando tu entrega…</p>
       ) : current.error ? (
@@ -161,25 +183,25 @@ export function ActivitySubmission({
         <p className="mt-2 text-sm text-muted-foreground">Todavía no entregaste esta actividad.</p>
       )}
 
-      {canSubmit && !current.isLoading && !current.error && (
+      {canSubmit && !(overdue && !acceptsLate) && !current.isLoading && !current.error && (
         <form onSubmit={(e) => void submit(e)} className="mt-4 space-y-3">
           <div className="space-y-1">
-            <Label htmlFor={`respuesta-${classId}`}>
+            <Label htmlFor={`respuesta-${domId}`}>
               {sub ? "Nueva versión: tu respuesta" : "Tu respuesta"}
             </Label>
             <Textarea
-              id={`respuesta-${classId}`}
+              id={`respuesta-${domId}`}
               rows={5}
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`enlace-${classId}`}>
+            <Label htmlFor={`enlace-${domId}`}>
               Enlace (opcional, por ejemplo tu repositorio)
             </Label>
             <Input
-              id={`enlace-${classId}`}
+              id={`enlace-${domId}`}
               type="url"
               inputMode="url"
               placeholder="https://"
@@ -189,11 +211,11 @@ export function ActivitySubmission({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`archivo-${classId}`}>
+            <Label htmlFor={`archivo-${domId}`}>
               Archivo (opcional, PDF o imagen de hasta 4 MB)
             </Label>
             <Input
-              id={`archivo-${classId}`}
+              id={`archivo-${domId}`}
               type="file"
               accept="application/pdf,image/png,image/jpeg,image/webp"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}

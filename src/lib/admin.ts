@@ -129,6 +129,12 @@ export function useSaveContent() {
     // Las respuestas correctas van a evaluation_keys (privada) para que la base corrija las evaluaciones.
     const classes = getLearningPath(row.item_type, row.item_slug, row.data.curriculum)?.classes;
     if (classes) await syncEvaluationKeys(row.item_slug, classes);
+    // Parciales de módulo: se corrigen con la misma tabla, con la clave «parcial:<módulo>».
+    const exams = (row.data.curriculum?.stages ?? [])
+      .flatMap((s) => s.modules)
+      .filter((m) => m.exam)
+      .map((m) => ({ id: `parcial:${m.id}`, evaluation: m.exam }));
+    if (exams.length) await syncEvaluationKeys(row.item_slug, exams);
     await db.from("admin_audit_log").insert({
       actor_id: user.id,
       action,

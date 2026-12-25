@@ -176,8 +176,8 @@ async function passMfa(page, state) {
     await name.waitFor({ timeout: 20000 });
     state.originalTitle = state.originalTitle || (await name.inputValue());
     await name.fill(edited);
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
-    check("Guardar desde el panel", await visible(page, "Cambios guardados en la base de datos"));
+    await page.getByRole("button", { name: "Publicar cambios" }).click();
+    check("Guardar desde el panel", await visible(page, "Cambios publicados en la base de datos"));
     await page.screenshot({ path: `${SHOTS}/2-panel-guardado.png` });
 
     // 3. Recargar
@@ -235,8 +235,8 @@ async function passMfa(page, state) {
     // 7. Dejar el nombre original
     await page.goto(`${BASE}/admin/academico/course/${COURSE}`);
     await page.getByLabel("Nombre", { exact: true }).fill(state.originalTitle);
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
-    check("Se restauró el nombre original del curso", await visible(page, "Cambios guardados en la base de datos"));
+    await page.getByRole("button", { name: "Publicar cambios" }).click();
+    check("Se restauró el nombre original del curso", await visible(page, "Cambios publicados en la base de datos"));
     if (errors.length) console.log("Errores de página:", errors.slice(0, 3).join(" | "));
     await context.close();
     fs.writeFileSync(STATE, JSON.stringify(state));
