@@ -848,11 +848,16 @@ async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
     ) ?? 24;
   const lines = title.lines(size, width);
   const [first = "", ...rest] = (slide.points ?? []).filter(Boolean);
-  let body = 17;
+  // Una fotografía dentro de la presentación acompaña una lista con marcas.
+  const check = slide.id === "portada" || !rest.length ? null : await studio.check();
+  const indent = check ? 32 : 0;
+  let body = check ? 20 : 17;
   let blocks: Piece[][][] = [];
   let height = 0;
   for (; body >= 11; body -= 1) {
-    blocks = [first, ...rest].filter(Boolean).map((p) => w.wrap(inline(p), body, width - 20));
+    blocks = [first, ...rest]
+      .filter(Boolean)
+      .map((p) => w.wrap(inline(p), body, width - 20 - indent));
     height =
       26 +
       lines.length * size * 1.14 +
@@ -877,8 +882,9 @@ async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
   }
   w.y += 18;
   blocks.forEach((block, i) => {
+    if (check) w.doc.addImage(check, "PNG", left, w.y + 2, body, body, "marca", "FAST");
     for (const line of block) {
-      w.drawLine(line, left, w.y, body, i ? w.theme.soft : w.theme.text);
+      w.drawLine(line, left + indent, w.y, body, i && !check ? w.theme.soft : w.theme.text);
       w.y += w.lineHeight(body);
     }
     w.y += 8;
@@ -909,7 +915,7 @@ async function drawSlide(
     w.y = Math.max(w.y + size * 0.6, PRESENTER);
   };
   w.nextPage = () => open(22);
-  open(slide.title.length > 60 ? 30 : 38);
+  open(slide.title.length > 60 ? 30 : slide.title.length > 30 ? 38 : 46);
   w.y += shift;
 
   await drawPoints(w, studio, slide, scale);
@@ -946,7 +952,7 @@ async function drawSlide(
   }
   if (slide.code) w.code(slide.code.source, 13 * scale);
   if (slide.note) {
-    const size = slide.image ? 13 : 13 * Math.min(scale, 1.2);
+    const size = slide.image ? 13 : 13 * Math.min(scale, 1.45);
     w.y += 6;
     w.need(w.lineHeight(size));
     const from = w.y;
@@ -966,7 +972,16 @@ async function fitSlide(w: Writer, studio: Studio, slide: Slide, index: number, 
   if (look === "portada") await drawCover(w, studio, slide, tag);
   else if (isStatement(slide, look)) await drawStatement(w, studio, slide);
   else {
-    const scales = [1.5, 1.32, 1.16, 1, 0.9];
+    // Un ejemplo corto va con letra más grande, mientras ningún renglón se parta.
+    const longest = Math.max(
+      0,
+      ...(slide.code?.source.split("\n") ?? []).map(({ length }) => length),
+    );
+    const large = slide.code && !slide.diagram ? [2.1, 1.9, 1.7] : [];
+    const scales = [
+      ...large.filter((scale) => longest * 0.6 * 13 * scale <= w.width - 26),
+      ...[1.5, 1.32, 1.16, 1, 0.9],
+    ];
     for (const scale of scales) {
       const end = await drawSlide(w, studio, slide, look, scale, 0);
       const fits = w.doc.getNumberOfPages() === before + 1;
