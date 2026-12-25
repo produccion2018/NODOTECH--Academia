@@ -160,19 +160,23 @@ export function SlideDeck({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-3 sm:gap-3 sm:px-4">
         <Button
           variant="outline"
-          className="min-h-11"
+          className="min-h-11 px-3 max-[359px]:[&_svg]:hidden sm:px-4"
           onClick={() => go(-1)}
           disabled={index === 0}
         >
           <ChevronLeft /> Anterior
         </Button>
-        <p className="text-sm tabular-nums text-muted-foreground">
+        <p className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
           {index + 1} de {total}
         </p>
-        <Button className="min-h-11" onClick={() => go(1)} disabled={index === total - 1}>
+        <Button
+          className="min-h-11 px-3 max-[359px]:[&_svg]:hidden sm:px-4"
+          onClick={() => go(1)}
+          disabled={index === total - 1}
+        >
           Siguiente <ChevronRight />
         </Button>
       </div>
