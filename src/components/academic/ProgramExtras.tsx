@@ -180,6 +180,7 @@ export function ProgramIntro({
       )}
       <ClassMaterials itemType={itemType} itemSlug={itemSlug} classId="bienvenida" />
       <ClassMaterials itemType={itemType} itemSlug={itemSlug} classId="introduccion" />
+      <ClassMaterials itemType={itemType} itemSlug={itemSlug} classId="temario" />
     </section>
   );
 }

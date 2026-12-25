@@ -144,6 +144,7 @@ async function download(page, button) {
     check("Aula: «Para empezar» lista los PDF de bienvenida e introducción", (await intro.locator("[data-material]").count()) >= 2);
     const firstIntro = intro.locator("[data-material]").first();
     await firstIntro.getByRole("button", { name: "Ver" }).click();
+    check("Aula: «Para empezar» incluye el temario numerado", (await intro.locator("[data-material]").count()) >= 3 && /temario/i.test(await intro.innerText().catch(() => "")));
     check("Aula: el visor abre el PDF de bienvenida", await visible(stu.page, "Hoja 1 de", 90000));
     const welcome = await download(stu.page, firstIntro.getByRole("button", { name: "Descargar" }));
     check("Aula: descargar la bienvenida trae un PDF", welcome.subarray(0, 5).toString() === "%PDF-" && welcome.length > 10000, String(welcome.length));
