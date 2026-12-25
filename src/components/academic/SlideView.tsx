@@ -357,6 +357,8 @@ export function SlideView({
   const light = look === "clara";
   const ref = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
+  /** La imagen ocupa su lugar al terminar de descargarse: entonces se vuelve a medir. */
+  const [loaded, setLoaded] = useState("");
 
   useLayoutEffect(() => setStep(0), [slide]);
   useLayoutEffect(() => {
@@ -364,7 +366,7 @@ export function SlideView({
     if (!el || step >= sizes.length - 1) return;
     const tall = el.offsetWidth >= 640 && el.offsetHeight > (el.offsetWidth * 9) / 16 + 2;
     if (tall) setStep((s) => s + 1);
-  }, [step, slide]);
+  }, [step, slide, loaded]);
 
   return (
     <div className="[container-type:inline-size]">
@@ -424,8 +426,9 @@ export function SlideView({
                     <img
                       src={slide.image}
                       alt={slide.imageAlt ?? ""}
+                      onLoad={() => setLoaded(slide.image ?? "")}
                       className={cn(
-                        "h-auto max-w-full sm:max-h-[33cqw]",
+                        "h-auto max-w-full sm:max-h-[29cqw]",
                         slide.image.startsWith("/material/") && "min-w-[34rem] sm:min-w-0",
                       )}
                     />

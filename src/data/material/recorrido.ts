@@ -61,9 +61,13 @@ function withPlace(cls: CurriculumClass, all: CurriculumClass[], index: number):
   };
 }
 
-/** Numera las clases y les agrega la anterior y la siguiente de este temario. */
+/** Numera las clases de un recorrido y les agrega la anterior y la siguiente. */
+export const placeInOrder = <T extends CurriculumClass>(classes: T[]): T[] =>
+  classes.map((cls, i) => ({ ...cls, ...withPlace(cls, classes, i) }));
+
+/** Lo mismo, dentro del temario. */
 export function placeClasses(curriculum: ProgramCurriculum): ProgramCurriculum {
-  const all = classesOf(curriculum);
+  const placed = placeInOrder(classesOf(curriculum));
   let index = 0;
   return {
     ...curriculum,
@@ -73,7 +77,7 @@ export function placeClasses(curriculum: ProgramCurriculum): ProgramCurriculum {
         ...mod,
         units: mod.units.map((unit) => ({
           ...unit,
-          classes: unit.classes.map((cls) => withPlace(cls, all, index++)),
+          classes: unit.classes.map(() => placed[index++]!),
         })),
       })),
     })),

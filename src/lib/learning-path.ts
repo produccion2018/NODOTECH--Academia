@@ -6,6 +6,7 @@ import {
   javascriptVariablesActivity,
   javascriptVariablesEvaluation,
 } from "@/data/evaluations/javascript-variables";
+import { placeInOrder } from "@/data/material/recorrido";
 import { javascriptVariables } from "@/data/presentations/javascript-variables";
 
 export type ItemType = "program" | "course";
@@ -59,7 +60,7 @@ export function getLearningPath(
       for (const mod of stage.modules)
         for (const unit of mod.units)
           for (const cls of unit.classes) push(withClassContent(cls), mod.title, unit.title);
-    return { type, slug, title: program.title, classes };
+    return { type, slug, title: program.title, classes: placeInOrder(classes) };
   }
   if (type === "course") {
     const course = getCourse(slug);
@@ -78,7 +79,7 @@ export function getLearningPath(
           mod.title,
           mod.title,
         );
-    return { type, slug, title: course.title, classes };
+    return { type, slug, title: course.title, classes: placeInOrder(classes) };
   }
   return undefined;
 }
