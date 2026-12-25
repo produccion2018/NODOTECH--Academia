@@ -343,10 +343,22 @@ class Writer {
       const columns = Math.max(diagram.headers.length, ...diagram.rows.map((r) => r.length), 1);
       const weights = Array.from({ length: columns }, (_, i) => {
         const cells = [diagram.headers[i] ?? "", ...diagram.rows.map((r) => r[i] ?? "")];
-        return Math.min(42, Math.max(9, ...cells.map((c) => plain(c).length)));
+        return Math.min(42, Math.max(2, ...cells.map((c) => plain(c).length)));
       });
+      // Ninguna columna queda más angosta que la palabra más larga de su encabezado.
+      const least = weights.map((_, i) =>
+        Math.max(
+          40,
+          ...(diagram.headers[i] ?? "")
+            .split(" ")
+            .map((word) => this.measure({ text: word, font: "bold" }, size) + 18),
+        ),
+      );
+      const spare = this.width - least.reduce((a, b) => a + b, 0);
       const total = weights.reduce((a, b) => a + b, 0);
-      const widths = weights.map((w) => (w / total) * this.width);
+      const widths = weights.map((w, i) =>
+        spare > 0 ? least[i]! + (w / total) * spare : (w / total) * this.width,
+      );
       const header = () => this.row(diagram.headers, widths, size, true);
       const firstRow = diagram.rows[0] ? this.row(diagram.rows[0], widths, size, false, true) : 0;
       this.need(this.row(diagram.headers, widths, size, true, true) + firstRow);

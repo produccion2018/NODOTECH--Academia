@@ -94,7 +94,7 @@ function guideActivity(spec: ModuleSpec): Activity {
   return {
     title: guide.title,
     kind: "ejercicio",
-    objective: guide.objective,
+    objective: guide.objective.charAt(0).toUpperCase() + guide.objective.slice(1),
     durationMinutes: guide.minutes,
     instructions: numbered(guide.steps),
     ...(guide.needs ? { resources: guide.needs } : {}),
