@@ -2,7 +2,13 @@ import { getCourse } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { CurriculumClass } from "@/data/curriculum-types";
 import { isMaterialReady, loadMaterial } from "@/data/material";
-import { completeClass, type ClassCores, type ClassImages, type CourseGuides } from "./complete";
+import {
+  completeClass,
+  type ClassCores,
+  type ClassImages,
+  type ClassRhythms,
+  type CourseGuides,
+} from "./complete";
 import type { ClassContent } from "./define";
 
 /**
@@ -50,17 +56,21 @@ const guideLoaders = import.meta.glob<{ default: CourseGuides }>("./guias/*.ts")
 /** Qué es, cómo se hace y por qué se usa el tema de cada clase. */
 const coreLoaders = import.meta.glob<{ default: ClassCores }>("./nucleo/*.ts");
 
+/** Ejemplos de la vida diaria y preguntas para pensar de cada clase. */
+const rhythmLoaders = import.meta.glob<{ default: ClassRhythms }>("./ritmo/*.ts");
+
 /** Imagen educativa de cada clase. */
 const imageLoaders = import.meta.glob<{ default: ClassImages }>("./imagenes/*.ts");
 
 async function loadSource(source: string): Promise<CourseContent | undefined> {
   const load = loaders[source] ?? libraryLoaders[source];
   if (!load) return undefined;
-  const [content, guides, images, cores] = await Promise.all([
+  const [content, guides, images, cores, rhythms] = await Promise.all([
     load(),
     guideLoaders[`./guias/${source}.ts`]?.(),
     imageLoaders[`./imagenes/${source}.ts`]?.(),
     coreLoaders[`./nucleo/${source}.ts`]?.(),
+    rhythmLoaders[`./ritmo/${source}.ts`]?.(),
   ]);
   return Object.fromEntries(
     Object.entries(content.default).map(([title, cls]) => [
@@ -72,6 +82,7 @@ async function loadSource(source: string): Promise<CourseContent | undefined> {
         images?.default[title],
         source,
         cores?.default[title],
+        rhythms?.default[title],
       ),
     ]),
   );

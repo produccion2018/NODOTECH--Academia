@@ -9,6 +9,7 @@ import type {
 } from "@/data/curriculum-types";
 import { certification, completionRules, courseDetails, programDetails } from "@/data/fichas";
 import { teacherOf, type Teacher } from "./docentes";
+import { classNumbers, placeClasses } from "./recorrido";
 import type { Idea, MilestoneSpec, ModuleSpec, ProgramMaterial } from "./define";
 
 /**
@@ -45,12 +46,29 @@ function chunks<T>(items: T[], max: number) {
   return Array.from({ length: count }, (_, i) => items.slice(i * size, (i + 1) * size));
 }
 
-function moduleSlides(mod: CurriculumModule, spec: ModuleSpec): Slide[] {
+/** Clases de un módulo con el número que tienen en el temario. */
+const numberedClasses = (mod: CurriculumModule, numbers: Map<string, string>) =>
+  mod.units.flatMap((unit) => unit.classes.map((cls) => [numbers.get(cls.id) ?? "", cls.title]));
+
+/** El temario de un curso, un módulo por diapositiva. */
+const syllabusSlides = (modules: CurriculumModule[], numbers: Map<string, string>): Slide[] =>
+  modules.flatMap((mod, m) => {
+    const parts = chunks(numberedClasses(mod, numbers), 7);
+    return parts.map((rows, i) => ({
+      id: `temario-${m + 1}-${i + 1}`,
+      title: `Módulo ${m + 1}: ${mod.title}`,
+      highlight: `Módulo ${m + 1}`,
+      diagram: { kind: "tabla" as const, headers: ["Clase", "Tema"], rows },
+    }));
+  });
+
+function moduleSlides(
+  mod: CurriculumModule,
+  spec: ModuleSpec,
+  numbers: Map<string, string>,
+): Slide[] {
   const titles = classTitles(mod);
-  const parts = chunks(
-    titles.map((title, i) => [String(i + 1), title]),
-    7,
-  );
+  const parts = chunks(numberedClasses(mod, numbers), 7);
   return [
     { id: "portada", title: mod.title, photo: spec.photo, points: [spec.lead] },
     { id: "por-que", title: spec.why[0], points: [spec.why[1]] },
@@ -61,7 +79,7 @@ function moduleSlides(mod: CurriculumModule, spec: ModuleSpec): Slide[] {
           ? "La clase de este módulo"
           : `Las ${titles.length} clases del módulo${parts.length > 1 ? ` (${i + 1} de ${parts.length})` : ""}`,
       highlight: titles.length === 1 ? "clase" : `${titles.length} clases`,
-      diagram: { kind: "tabla", headers: ["N.º", "Clase"], rows },
+      diagram: { kind: "tabla", headers: ["Clase", "Tema"], rows },
     })),
     ...spec.ideas.map((item, i) => idea(`idea-${i + 1}`, item)),
     { id: "antes", title: "Antes de empezar, asegúrate", highlight: "Antes", points: spec.before },
@@ -134,6 +152,7 @@ function welcomeSlides(
   spec: ProgramMaterial["welcome"],
   modules: string[],
   teacher: Teacher | undefined,
+  syllabus: Slide[],
 ): Slide[] {
   return [
     {
@@ -173,6 +192,7 @@ function welcomeSlides(
           }
         : {}),
     },
+    ...syllabus,
     {
       id: "clase",
       title: "Así se estudia una clase",
@@ -253,14 +273,16 @@ function introSlides(
   title: string,
   curriculum: ProgramCurriculum,
   spec: ProgramMaterial,
+  numbers: Map<string, string>,
   details: { skills: string[]; entry: string[]; goals: string[] },
 ): Slide[] {
   const several = curriculum.stages.length > 1;
   const route = curriculum.stages.flatMap((stage, s) => {
     const parts = chunks(
       stage.modules.map((mod) => {
-        const titles = classTitles(mod);
-        return [mod.title, titles.length > 3 ? `${titles.length} clases` : titles.join(" · ")];
+        const titles = numberedClasses(mod, numbers).map(([number]) => number);
+        const [first = "", last = ""] = [titles[0], titles.at(-1)];
+        return [mod.title, first === last ? `Clase ${first}` : `Clases ${first} a ${last}`];
       }),
       6,
     );
@@ -330,10 +352,13 @@ function introSlides(
 export function withMaterial(
   type: string,
   title: string,
-  curriculum: ProgramCurriculum,
+  base: ProgramCurriculum,
   spec: ProgramMaterial | undefined,
 ): ProgramCurriculum {
+  const curriculum = placeClasses(base);
   if (!spec) return curriculum;
+  const numbers = classNumbers(curriculum);
+  const modules = curriculum.stages.flatMap((stage) => stage.modules);
   const slug = curriculum.programSlug;
   const program = type === "program" ? programDetails[slug] : undefined;
   const course = type === "course" ? courseDetails[slug] : undefined;
@@ -349,14 +374,16 @@ export function withMaterial(
       curriculum.welcome ??
       deck(
         `Bienvenida a ${title}`,
-        "Bienvenida",
+        "Clase 00",
         [],
         welcomeSlides(
           title,
           rules,
           spec.welcome,
-          curriculum.stages.flatMap((stage) => stage.modules.map((mod) => mod.title)),
+          modules.map((mod) => mod.title),
           teacherOf(type, slug),
+          // El de una carrera es largo: va en la introducción y en la hoja del temario.
+          type === "course" ? syllabusSlides(modules, numbers) : [],
         ),
       ),
     intro:
@@ -365,13 +392,13 @@ export function withMaterial(
         `Introducción a ${title}`,
         "Introducción",
         details.skills,
-        introSlides(title, curriculum, spec, details),
+        introSlides(title, curriculum, spec, numbers, details),
       ),
     milestones: curriculum.milestones ?? spec.milestones.map((item, i) => milestone(slug, item, i)),
     finalProject: { ...spec.project, ...curriculum.finalProject },
     stages: curriculum.stages.map((stage) => ({
       ...stage,
-      modules: stage.modules.map((mod, i) => {
+      modules: stage.modules.map((mod) => {
         const key = mod.id.slice(slug.length + 1);
         const own = spec.modules[key];
         const test = spec.exams[key];
@@ -380,9 +407,9 @@ export function withMaterial(
             ? {
                 presentation: deck(
                   mod.title,
-                  `Módulo ${curriculum.stages.slice(0, curriculum.stages.indexOf(stage)).reduce((n, s) => n + s.modules.length, i + 1)}`,
+                  `Módulo ${modules.indexOf(mod) + 1}`,
                   [],
-                  moduleSlides(mod, own),
+                  moduleSlides(mod, own, numbers),
                 ),
                 guide: guideActivity(own),
               }

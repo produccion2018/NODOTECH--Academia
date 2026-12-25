@@ -3,10 +3,9 @@ import type {
   ReviewMode,
   ReviewQuestion,
   ScriptPart,
-  Slide,
 } from "@/data/curriculum-types";
-import { coverPhoto } from "@/data/material/portadas";
 import { stablePosition, type ClassContent } from "./define";
+import { buildSlides } from "./slides";
 
 /**
  * Guía de una clase: lo que acompaña a la teoría y a las diapositivas. Vive en `guias/`, un archivo
@@ -52,30 +51,24 @@ export type ClassCore = {
 
 export type ClassCores = Record<string, ClassCore>;
 
+/**
+ * Lo que marca el ritmo de una clase: dónde aparece el tema en la vida diaria y dos preguntas para
+ * pausar el video y pensar. Vive en `ritmo/`, con los mismos títulos como claves. Las preguntas no
+ * son las de la evaluación.
+ */
+export type ClassRhythm = {
+  uses: [place: string, example: string][];
+  think: [question: string, answer: string, code?: string][];
+};
+
+export type ClassRhythms = Record<string, ClassRhythm>;
+
 export type CourseGuides = Record<string, ClassGuide>;
 
 /** Imagen educativa de una clase. Se dibuja con scripts/imagenes y vive en `imagenes/`. */
 export type ClassImage = { src: string; title: string; note: string; alt: string };
 
 export type ClassImages = Record<string, ClassImage>;
-
-const codeLanguages = [
-  "javascript",
-  "typescript",
-  "jsx",
-  "tsx",
-  "html",
-  "css",
-  "scss",
-  "sql",
-  "python",
-  "bash",
-  "json",
-  "php",
-  "java",
-];
-/** Más líneas no caben cómodas en una diapositiva; el ejemplo completo sigue en el material. */
-const maxCodeLines = 16;
 
 /** Quita las marcas de formato para que el texto se pueda leer en voz alta. */
 function spoken(text: string) {
@@ -167,119 +160,6 @@ function buildReview(guide: ClassGuide): ReviewQuestion[] {
   });
 }
 
-/** Lo que va en color en una pregunta: el tema en «¿Qué es una variable?», la razón en «¿Por qué se usa?». */
-function questionHighlight(question: string) {
-  const topic =
-    /^¿(?:Qué (?:es|son|hace|hacen)(?: (?:un|una|el|la|los|las))?|Por qué) (.{3,26})\?$/.exec(
-      question,
-    )?.[1];
-  return topic ? { highlight: topic } : {};
-}
-
-/**
- * Presentación completa: apertura, qué es, conceptos, cómo se hace, desarrollo, por qué se usa,
- * errores, buenas prácticas y repaso.
- */
-function buildSlides(
-  title: string,
-  cls: ClassContent,
-  guide: ClassGuide,
-  source: string,
-  image?: ClassImage,
-  core?: ClassCore,
-): Slide[] {
-  const own = cls.presentation?.slides ?? [];
-  const example = cls.example ?? "";
-  const showExample =
-    codeLanguages.includes(cls.exampleLanguage ?? "") && example.split("\n").length <= maxCodeLines;
-  return [
-    {
-      id: "portada",
-      title,
-      photo: coverPhoto(source, title),
-      points: [cls.description ?? "", `Hoy: ${cls.topics.join(" · ")}`],
-    },
-    {
-      id: "objetivo",
-      title: "Al terminar vas a poder",
-      highlight: "vas a poder",
-      points: cls.objectives ?? [],
-    },
-    ...(core
-      ? [
-          {
-            id: "que-es",
-            title: core.what[0],
-            ...questionHighlight(core.what[0]),
-            look: "oscura" as const,
-            points: [core.what[1]],
-          },
-        ]
-      : []),
-    {
-      id: "conceptos",
-      title: "Palabras que necesitas",
-      highlight: "Palabras",
-      points: (cls.concepts ?? []).map((c) => `**${c.term}**: ${c.definition}`),
-    },
-    ...(image
-      ? [
-          {
-            id: "imagen",
-            title: image.title,
-            image: image.src,
-            imageAlt: image.alt,
-            note: image.note,
-          },
-        ]
-      : []),
-    ...(core
-      ? [{ id: "como", title: core.how[0], look: "clara" as const, points: core.how.slice(1) }]
-      : []),
-    ...own.slice(0, -1),
-    ...(showExample
-      ? [
-          {
-            id: "ejemplo",
-            title: "El ejemplo completo",
-            code: { language: cls.exampleLanguage!, source: example },
-          },
-        ]
-      : []),
-    ...(core
-      ? [
-          {
-            id: "por-que",
-            title: core.why[0],
-            ...questionHighlight(core.why[0]),
-            look: "oscura" as const,
-            points: [core.why[1]],
-          },
-        ]
-      : []),
-    {
-      id: "errores",
-      title: "Errores comunes",
-      diagram: {
-        kind: "tabla",
-        headers: ["Error", "Cómo evitarlo"],
-        rows: guide.mistakes.map((row) => [...row]),
-      },
-    },
-    { id: "practicas", title: "Buenas prácticas", points: guide.practices },
-    ...(guide.summary
-      ? [{ id: "resumen", title: "Resumen de la clase", points: guide.summary }]
-      : []),
-    ...own.slice(-1),
-    {
-      id: "repaso",
-      title: "Preguntas de preparación",
-      points: guide.review.map((q) => (Array.isArray(q) ? q[0] : q.open)),
-      note: "¿Quedó alguna duda? Vuelve al material de apoyo de esta clase. Estas preguntas regresan en el repaso con el que empieza la siguiente.",
-    },
-  ];
-}
-
 export function completeClass(
   title: string,
   cls: ClassContent,
@@ -288,6 +168,7 @@ export function completeClass(
   /** Archivo del que sale la clase: decide la fotografía de la portada. */
   source = "",
   core?: ClassCore,
+  rhythm?: ClassRhythm,
 ): ClassContent {
   if (!guide) return cls;
   const { activity } = guide;
@@ -297,7 +178,7 @@ export function completeClass(
       ? {
           presentation: {
             ...cls.presentation,
-            slides: buildSlides(title, cls, guide, source, image, core),
+            slides: buildSlides(title, cls, guide, source, image, core, rhythm),
           },
         }
       : {}),

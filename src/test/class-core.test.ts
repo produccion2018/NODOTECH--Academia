@@ -1,15 +1,65 @@
 import { describe, expect, it } from "vitest";
-import type { ClassCores } from "@/data/classes/complete";
-import type { CourseContent } from "@/data/classes";
+import type { ClassCores, ClassRhythms } from "@/data/classes/complete";
+import { loadClassContent, type CourseContent } from "@/data/classes";
 import { teacherOf } from "@/data/material/docentes";
+import { baseCurriculum } from "@/lib/content-overrides";
 
 const cores = import.meta.glob<{ default: ClassCores }>("../data/classes/nucleo/*.ts", {
   eager: true,
 });
 const classes = import.meta.glob<{ default: CourseContent }>(
-  ["../data/classes/*.ts", "!../data/classes/{index,define,complete}.ts"],
+  ["../data/classes/*.ts", "!../data/classes/{index,define,complete,slides}.ts"],
   { eager: true },
 );
+
+const rhythms = import.meta.glob<{ default: ClassRhythms }>("../data/classes/ritmo/*.ts", {
+  eager: true,
+});
+
+describe("ritmo de las clases", () => {
+  const own = Object.entries(rhythms).flatMap(([path, { default: all }]) =>
+    Object.entries(all).map(([title, rhythm]) => ({ path, title, ...rhythm })),
+  );
+
+  it("cada clase tiene tres ejemplos de la vida diaria y dos preguntas para pensar", () => {
+    for (const { path, title, uses, think } of own) {
+      expect(classes[path.replace("ritmo/", "")]?.default[title], title).toBeTruthy();
+      expect(uses, title).toHaveLength(3);
+      expect(think, title).toHaveLength(2);
+      for (const [place, example] of uses) {
+        expect(place.length, place).toBeLessThanOrEqual(32);
+        expect(example.length, example).toBeLessThanOrEqual(90);
+      }
+    }
+  });
+
+  it("no repite ejemplos ni preguntas entre clases", () => {
+    const texts = own.flatMap(({ uses, think }) => [
+      ...uses.map(([, example]) => example),
+      ...think.map(([question, answer]) => `${question} ${answer}`),
+    ]);
+    expect(new Set(texts).size).toBe(texts.length);
+  });
+});
+
+describe("temario numerado", () => {
+  it("sigue el orden del temario desde la clase 00", async () => {
+    await loadClassContent("javascript-desde-cero");
+    const curriculum = baseCurriculum("course", "javascript-desde-cero")!;
+    const all = curriculum.stages.flatMap((s) =>
+      s.modules.flatMap((m) => m.units.flatMap((u) => u.classes)),
+    );
+    expect(curriculum.welcome!.tag).toBe("Clase 00");
+    expect(all[0]!.presentation!.tag).toBe("Clase 01");
+    all.forEach((cls, i) => {
+      const slides = cls.presentation!.slides;
+      const place = JSON.stringify(slides.find((s) => s.id === "donde-estamos")?.diagram);
+      expect(place).toContain(cls.title);
+      expect(place).toContain(all[i - 1]?.title ?? "Bienvenida");
+      expect(slides.at(-1)!.points![0]).toContain(all[i + 1]?.title ?? "proyecto final");
+    });
+  });
+});
 
 describe("orden de cada clase", () => {
   for (const [path, { default: content }] of Object.entries(classes))

@@ -72,11 +72,29 @@ const bySource: Record<string, Key[]> = {
   "carrera-ux": ["lapices", "fachada", "pizarra"],
 };
 
+const hashOf = (title: string) => {
+  let hash = 7;
+  for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash >>> 3;
+};
+
 export function coverPhoto(source: string, title: string): string {
   const match = byWord.find(([words]) => words.test(title));
   if (match) return match[1];
   const options = bySource[source] ?? ["escritorio"];
-  let hash = 7;
-  for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return options[(hash >>> 3) % options.length]!;
+  return options[hashOf(title) % options.length]!;
+}
+
+/** Lugares de estudio y trabajo, que acompañan cualquier tema. */
+const anywhere: Key[] = ["escritorio", "cafe", "biblioteca", "puesto", "calendario", "aula"];
+
+/** Fotografías de los objetivos y de la actividad, distintas entre sí y de la portada. */
+export function classPhotos(source: string, title: string): [objectives: string, activity: string] {
+  const cover = coverPhoto(source, title);
+  const pick = (options: string[], used: string[]) => {
+    const free = options.filter((key) => !used.includes(key));
+    return free[hashOf(title) % free.length];
+  };
+  const objectives = pick(bySource[source] ?? [], [cover]) ?? pick(anywhere, [cover])!;
+  return [objectives, pick(anywhere, [cover, objectives])!];
 }

@@ -42,8 +42,9 @@ describe("imagen educativa y preguntas de preparación", () => {
         expect(image!.note, title).toBeTruthy();
         expect(seen.has(image!.image!), title).toBe(false);
         seen.add(image!.image!);
-        expect(slides.at(-1)?.title, title).toBe("Preguntas de preparación");
-        expect(slides.at(-1)?.points?.length, title).toBe(3);
+        const review = slides.find((s) => s.id === "repaso");
+        expect(review?.title, title).toBe("Preguntas de preparación");
+        expect(review?.points?.length, title).toBe(3);
         expect(cls.presentation?.pdfDownloadEnabled, title).toBe(true);
       }
     },

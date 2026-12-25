@@ -255,6 +255,8 @@ function Statement({ slide }: { slide: Slide }) {
 function Cover({ slide, presentation }: { slide: Slide; presentation: Presentation }) {
   const photo = slide.photo ? photos[slide.photo] : undefined;
   const [first, ...rest] = (slide.points ?? []).filter(Boolean);
+  // Una fotografía dentro de la presentación acompaña una lista con marcas.
+  const checks = slide.id !== "portada" && first && rest.length ? [first, ...rest] : null;
   return (
     <div className="flex flex-1 flex-col sm:flex-row">
       {photo && (
@@ -295,16 +297,31 @@ function Cover({ slide, presentation }: { slide: Slide; presentation: Presentati
                 : "text-[2em] sm:text-[2.8em]"
             }
           />
-          {first && (
-            <p className="leading-normal">
-              <InlineText text={first} />
-            </p>
+          {checks ? (
+            <ul className="space-y-[0.6em]">
+              {checks.map((point, i) => (
+                <li key={i} className="flex min-w-0 gap-[0.7em]">
+                  <Check />
+                  <span className="min-w-0 leading-normal">
+                    <InlineText text={point} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              {first && (
+                <p className="leading-normal">
+                  <InlineText text={first} />
+                </p>
+              )}
+              {rest.map((point, i) => (
+                <p key={i} className="leading-normal" style={{ color: "var(--slide-soft)" }}>
+                  <InlineText text={point} />
+                </p>
+              ))}
+            </>
           )}
-          {rest.map((point, i) => (
-            <p key={i} className="leading-normal" style={{ color: "var(--slide-soft)" }}>
-              <InlineText text={point} />
-            </p>
-          ))}
         </div>
         <div className="flex justify-end">
           <Brand light={false} />
@@ -313,6 +330,12 @@ function Cover({ slide, presentation }: { slide: Slide; presentation: Presentati
     </div>
   );
 }
+
+/** Un ejemplo corto se muestra con letra más grande, como en el PDF. */
+const shortCode = (source: string) => {
+  const lines = source.split("\n");
+  return lines.length <= 7 && lines.every((line) => line.length <= 52);
+};
 
 /** Tamaño de la letra, en porcentaje del ancho, desde el más grande. */
 const sizes = [2.35, 2.1, 1.9, 1.7, 1.55, 1.4];
@@ -371,7 +394,14 @@ export function SlideView({
         ) : (
           <div className="flex flex-1 flex-col px-6 py-6 sm:px-[2.6em] sm:py-[1.6em]">
             <div className="min-w-0 sm:min-h-[calc(var(--presenter)-1.6em)] sm:pr-(--presenter)">
-              <Title slide={slide} light={light} className="text-[1.65em] sm:text-[2.1em]" />
+              <Title
+                slide={slide}
+                light={light}
+                className={cn(
+                  "text-[1.65em]",
+                  slide.title.length > 60 ? "sm:text-[1.75em]" : "sm:text-[2.1em]",
+                )}
+              />
             </div>
             <div className="flex flex-1 flex-col justify-center gap-[1.1em] py-[1.4em]">
               <Points slide={slide} light={light} />
@@ -409,7 +439,10 @@ export function SlideView({
               )}
               {slide.code && (
                 <pre
-                  className="overflow-x-auto rounded-xl border p-[1.1em] font-mono text-[0.85em] leading-relaxed [font-variant-ligatures:none]"
+                  className={cn(
+                    "overflow-x-auto rounded-xl border p-[1.1em] font-mono text-[0.85em] leading-relaxed [font-variant-ligatures:none]",
+                    shortCode(slide.code.source) && "sm:text-[1.15em]",
+                  )}
                   style={{
                     borderColor: "var(--slide-border)",
                     backgroundColor: "var(--slide-panel)",

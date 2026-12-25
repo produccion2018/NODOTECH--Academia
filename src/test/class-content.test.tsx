@@ -27,11 +27,15 @@ function expectComplete(cls: ClassContent, at: string) {
   expect(words(cls.theory), at).toBeGreaterThanOrEqual(180);
   expect(words(cls.example), at).toBeGreaterThanOrEqual(10);
   expect(cls.presentation!.slides.length, at).toBeGreaterThanOrEqual(7);
-  for (const s of cls.presentation!.slides)
-    expect(
-      Boolean(s.points?.length || s.code || s.diagram || (s.image && s.imageAlt && s.note)),
-      `${at}: ${s.title}`,
-    ).toBe(true);
+  const { slides } = cls.presentation!;
+  const hasContent = (s: (typeof slides)[number] | undefined) =>
+    Boolean(s?.points?.length || s?.code || s?.diagram || (s?.image && s.imageAlt && s.note));
+  // Un título solo es la entrada a un tema: va en negro y la respuesta viene enseguida.
+  slides.forEach((s, i) => {
+    if (!hasContent(s))
+      expect(s.look === "oscura" && hasContent(slides[i + 1]), `${at}: ${s.title}`).toBe(true);
+  });
+  expect(slides.filter(hasContent).length / slides.length, at).toBeGreaterThan(0.75);
   expect(words(cls.activity!.instructions), at).toBeGreaterThanOrEqual(35);
   expect(cls.evaluation!.questions.length, at).toBeGreaterThanOrEqual(5);
   expect(cls.resources!.length, at).toBeGreaterThanOrEqual(1);

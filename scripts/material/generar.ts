@@ -41,7 +41,7 @@ const { baseCurriculum } = await load<typeof import("../../src/lib/content-overr
 );
 const { buildClassPdf, buildSheetPdf, pdfFileName } =
   await load<typeof import("../../src/lib/class-pdf")>("/src/lib/class-pdf.ts");
-const { guideSheet, milestoneSheet, projectSheet } = await load<
+const { guideSheet, milestoneSheet, projectSheet, syllabusSheet } = await load<
   typeof import("../../src/data/material/sheets")
 >("/src/data/material/sheets.ts");
 const { diskAssets } = await load<typeof import("./recursos")>("/scripts/material/recursos.ts");
@@ -100,6 +100,13 @@ for (const { type, slug, title } of items) {
   if (!curriculum) throw new Error(`Sin temario: ${slug}`);
   const program = { type, slug, scope: "programa" as const };
 
+  const syllabus = syllabusSheet(title, curriculum);
+  await save(
+    { ...program, scopeId: "temario", kind: "guia", title: `Temario: ${title}` },
+    syllabus,
+    () => buildSheetPdf(syllabus, diskAssets),
+  );
+
   for (const [scopeId, deck] of [
     ["bienvenida", curriculum.welcome],
     ["introduccion", curriculum.intro],
@@ -130,8 +137,10 @@ for (const { type, slug, title } of items) {
       const lesson = { type, slug, scope: "clase" as const, scopeId: cls.id };
       const slides = cls.presentation;
       if (slides?.slides.length)
-        await save({ ...lesson, kind: "diapositivas", title: cls.title }, slides, () =>
-          buildClassPdf(slides, undefined, diskAssets),
+        await save(
+          { ...lesson, kind: "diapositivas", title: `${slides.tag}: ${cls.title}` },
+          slides,
+          () => buildClassPdf(slides, undefined, diskAssets),
         );
       const { id: _id, topics: _topics, script: _script, ...study } = cls;
       if (cls.theory)

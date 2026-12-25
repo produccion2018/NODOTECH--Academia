@@ -5,6 +5,7 @@ import type {
   ProgramCurriculum,
 } from "@/data/curriculum-types";
 import type { PdfSheet } from "@/lib/class-pdf";
+import { classNumbers } from "./recorrido";
 
 /** Hojas para descargar de las guías, las preentregas y el proyecto final. */
 export const guideSheet = (program: string, mod: CurriculumModule, guide: Activity): PdfSheet => ({
@@ -52,5 +53,33 @@ export function projectSheet(program: string, curriculum: ProgramCurriculum): Pd
         text: "El proyecto es tuyo: puedes pedir opiniones y consultar documentación, pero debes poder explicar cada parte y cambiarla cuando te lo pidan. Si usaste un asistente de IA, cuenta en qué y qué revisaste.",
       },
     ].filter((section) => section.text || section.items?.length),
+  };
+}
+
+/** Temario completo, con el número que cada clase tiene en sus diapositivas. */
+export function syllabusSheet(program: string, curriculum: ProgramCurriculum): PdfSheet {
+  const numbers = classNumbers(curriculum);
+  const several = curriculum.stages.length > 1;
+  let count = 0;
+  return {
+    kind: "Temario",
+    title: program,
+    context: `${numbers.size} clases y la bienvenida`,
+    sections: [
+      {
+        title: "Para empezar",
+        items: ["**00. Bienvenida:** quién te acompaña y qué se va a aprender"],
+      },
+      ...curriculum.stages.flatMap((stage) =>
+        stage.modules.map((mod) => ({
+          title: `${several ? `${stage.title} · ` : ""}Módulo ${++count}: ${mod.title}`,
+          items: mod.units.flatMap((unit) =>
+            unit.classes.map(
+              (cls) => `**${numbers.get(cls.id)}. ${cls.title}:** ${cls.topics.join(" · ")}`,
+            ),
+          ),
+        })),
+      ),
+    ],
   };
 }
