@@ -149,6 +149,7 @@ async function download(page, button) {
     const welcome = await download(stu.page, firstIntro.getByRole("button", { name: "Descargar" }));
     check("Aula: descargar la bienvenida trae un PDF", welcome.subarray(0, 5).toString() === "%PDF-" && welcome.length > 10000, String(welcome.length));
     const mod = stu.page.locator("[data-module-start] [data-material]").first();
+    await mod.waitFor({ timeout: 30000 }).catch(() => {});
     check("Aula: cada módulo muestra el PDF de su presentación", (await mod.count()) === 1 && (await stu.page.locator("[data-module-start]").count()) >= 1);
     await stu.page.screenshot({ path: `${SHOTS}/1-aula.png`, fullPage: true });
 
