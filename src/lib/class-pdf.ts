@@ -14,15 +14,21 @@ import {
   iconCircles,
   pointIcons,
   pointsInColumns,
-  coverFade,
+  presenterSpace,
+  columnIcons,
+  comparisonInCircles,
+  coverPhotoWidth,
   coverTag,
+  isNumbered,
+  isStatement,
   slideColors,
   slideLook,
   slideTexture,
-  splitTitle,
+  statementWidth,
+  titleLines,
   type PointIcon,
 } from "./slide-theme";
-import { iconSvg } from "./slide-icons";
+import { checkSvg, iconSvg } from "./slide-icons";
 
 /**
  * PDF del material. Las diapositivas son las mismas que se ven en pantalla (16:9, estilo de
@@ -33,8 +39,7 @@ import { iconSvg } from "./slide-icons";
 
 type Color = [number, number, number];
 type FontKey = "regular" | "bold" | "mono";
-/** `mark` pinta el texto como con un resaltador. */
-type Run = { text: string; font: FontKey; color?: Color; mark?: boolean };
+type Run = { text: string; font: FontKey; color?: Color };
 type Piece = Run & { width: number };
 
 const FONTS: Record<FontKey, { file: string; family: string; style: "normal" | "bold" }> = {
@@ -82,7 +87,7 @@ const LIGHT: Theme = {
   accent: c(slideColors.ink),
   accentText: c(slideColors.ink),
   code: c(slideColors.lightCode),
-  bar: c(iconCircles[1].fill),
+  bar: c(slideColors.lightBar),
   headFill: c(slideColors.ink),
   headText: c(slideColors.white),
 };
@@ -95,10 +100,10 @@ export type PdfAssets = {
   /** Contenido de cada tipografía en base64. */
   fonts: Record<FontKey, string>;
   /**
-   * Convierte una imagen en un JPEG, o null si no se puede leer. Con `fade`, funde el lado
-   * izquierdo con el fondo de la portada.
+   * Convierte una imagen en un JPEG, o null si no se puede leer. Con `ratio` (ancho entre alto), la
+   * recorta por el centro a esa proporción.
    */
-  image: (src: string, fade?: boolean) => Promise<Picture | null>;
+  image: (src: string, ratio?: number) => Promise<Picture | null>;
   /** Dibuja un SVG como PNG transparente. Sin esta función los puntos van numerados. */
   icon?: (svg: string) => Promise<string | null>;
 };
@@ -210,14 +215,6 @@ class Writer {
 
   drawLine(pieces: Piece[], x: number, top: number, size: number, color: Color) {
     let cursor = x;
-    const marked = pieces.filter((piece) => piece.mark);
-    if (marked.length) {
-      const before = pieces.slice(0, pieces.indexOf(marked[0]!)).reduce((s, p) => s + p.width, 0);
-      const trailing = marked.at(-1)!.text.trim() ? 0 : marked.at(-1)!.width;
-      const width = marked.reduce((s, p) => s + p.width, 0) - trailing;
-      this.doc.setFillColor(...c(slideColors.lime));
-      this.doc.rect(x + before - size * 0.1, top + size * 0.2, width + size * 0.2, size, "F");
-    }
     for (const piece of pieces) {
       this.font(piece.font);
       this.doc.setFontSize(size);
@@ -523,8 +520,9 @@ const plain = (text: string) =>
 
 const SLIDE = { width: 960, height: 540, margin: 56, top: 40, bottom: 50 };
 const SHEET = { width: 595, height: 842, margin: 52, top: 74, bottom: 56 };
-/** La fotografía de la portada ocupa la mitad derecha. */
-const PHOTO = { x: 480, width: 480 };
+/** Hasta dónde llega el espacio del docente, desde el borde de arriba y desde el derecho. */
+const PRESENTER = SLIDE.width * (presenterSpace.size + presenterSpace.margin) + 8;
+const PHOTO_WIDTH = SLIDE.width * coverPhotoWidth;
 
 const lineWidth = (line: Piece[]) => line.reduce((sum, piece) => sum + piece.width, 0);
 
@@ -554,26 +552,26 @@ function logo(w: Writer, x: number, y: number, size: number, light: boolean) {
   w.drawLine(line, x + size + size * 0.25, y + size * 0.5 - text * 0.65, text, w.theme.text);
 }
 
-function footer(w: Writer, left: string, right: string) {
+/** En las diapositivas el logo va abajo a la derecha, así que el número acompaña al título. */
+function footer(w: Writer, left: string, right: string, slide: boolean) {
   const y = w.page.height - 30;
-  const [line = []] = w.wrap([{ text: right, font: "regular" }], 9, 90);
+  const write = (text: string, max: number) => w.wrap([{ text, font: "regular" }], 9, max)[0] ?? [];
+  if (slide) {
+    w.drawLine(write(`${right} · ${left}`, w.width - 130), w.left, y, 9, w.theme.soft);
+    return;
+  }
+  const line = write(right, 90);
   w.drawLine(line, w.left + w.width - lineWidth(line), y, 9, w.theme.soft);
-  if (left)
-    w.drawLine(
-      w.wrap([{ text: left, font: "regular" }], 9, w.width - 90)[0] ?? [],
-      w.left,
-      y,
-      9,
-      w.theme.soft,
-    );
+  w.drawLine(write(left, w.width - 90), w.left, y, 9, w.theme.soft);
 }
 
 /** Imágenes y aspecto de cada página, compartidos por todo el documento. */
 type Studio = {
   assets: PdfAssets;
   pages: { look: SlideLook | "hoja"; number: number }[];
-  picture: (src: string, fade?: boolean) => Promise<Picture | null>;
+  picture: (src: string, ratio?: number) => Promise<Picture | null>;
   icon: (icon: PointIcon) => Promise<string | null>;
+  check: () => Promise<string | null>;
 };
 
 function createStudio(assets: PdfAssets): Studio {
@@ -582,9 +580,9 @@ function createStudio(assets: PdfAssets): Studio {
   return {
     assets,
     pages: [],
-    picture: (src, fade) => {
-      const key = `${src}${fade ? "#fundido" : ""}`;
-      if (!pictures.has(key)) pictures.set(key, assets.image(src, fade));
+    picture: (src, ratio) => {
+      const key = `${src}#${ratio ?? ""}`;
+      if (!pictures.has(key)) pictures.set(key, assets.image(src, ratio));
       return pictures.get(key)!;
     },
     icon: async ({ icon, stroke }) => {
@@ -593,18 +591,27 @@ function createStudio(assets: PdfAssets): Studio {
       if (!icons.has(key)) icons.set(key, assets.icon(iconSvg(icon, stroke)));
       return icons.get(key)!;
     },
+    check: async () => {
+      if (!assets.icon) return null;
+      if (!icons.has("marca")) icons.set("marca", assets.icon(checkSvg(slideColors.lime)));
+      return icons.get("marca")!;
+    },
   };
 }
 
-function titleRuns(slide: Slide, light: boolean): Run[] {
-  const parts = splitTitle(slide.title.replace(/\*\*|`/g, ""), slide.highlight);
-  return parts
-    .map((text, i): Run => ({
+/** Renglones del título ya partidos para que entren en `max`. */
+function titleBlock(w: Writer, slide: Slide, light: boolean, split: boolean) {
+  const runs = titleLines(slide, split).map((line) =>
+    line.map(({ text, strong }): Run => ({
       text,
       font: "bold",
-      ...(i === 1 ? (light ? { mark: true } : { color: c(slideColors.lime) }) : {}),
-    }))
-    .filter((run) => run.text);
+      ...(strong && !light ? { color: c(slideColors.lime) } : {}),
+    })),
+  );
+  return {
+    lines: (size: number, max: number) => runs.flatMap((line) => w.wrap(line, size, max)),
+    wordsFit: (size: number, max: number) => runs.every((line) => w.wordsFit(line, size, max)),
+  };
 }
 
 async function drawCircle(
@@ -631,42 +638,71 @@ async function drawCircle(
   w.drawLine(line, x - lineWidth(line) / 2, y - size * 0.64, size, c(point.stroke));
 }
 
+/** Columnas con un círculo cada una, unidos por una línea fina. */
+async function drawCircles(
+  w: Writer,
+  studio: Studio,
+  columns: { title?: string; items: string[] }[],
+  scale: number,
+  numbered = false,
+) {
+  const icons = columnIcons(columns, numbered);
+  const size = (columns.some((column) => column.title) ? 15.5 : 17) * scale;
+  const step = w.lineHeight(size);
+  const width = w.width / columns.length;
+  const radius = 36 * Math.min(scale, 1.2);
+  const blocks = columns.map(({ title, items }) => [
+    ...(title ? [w.wrap(inline(title, true), size * 1.1, width - 28)] : []),
+    ...items.map((item) => w.wrap(inline(item), size, width - 28)),
+  ]);
+  const gap = 7 * scale;
+  const height =
+    2 * radius +
+    20 +
+    Math.max(...blocks.map((b) => b.reduce((sum, lines) => sum + lines.length * step + gap, 0))) +
+    8;
+  w.need(height);
+  const middle = (i: number) => w.left + (i + 0.5) * width;
+  w.doc.setDrawColor(...c(w.theme === DARK ? slideColors.darkBorder : "#cecece"));
+  w.doc.setLineWidth(1);
+  w.doc.line(middle(0), w.y + radius, middle(columns.length - 1), w.y + radius);
+  for (const [i, block] of blocks.entries()) {
+    await drawCircle(w, studio, icons[i]!, i, middle(i), w.y + radius, radius);
+    let y = w.y + 2 * radius + 20;
+    block.forEach((lines, k) => {
+      const letter = columns[i]!.title && k === 0 ? size * 1.1 : size;
+      for (const line of lines) {
+        w.drawLine(line, middle(i) - lineWidth(line) / 2, y, letter, w.theme.text);
+        y += step;
+      }
+      y += gap;
+    });
+  }
+  w.y += height;
+}
+
 async function drawPoints(w: Writer, studio: Studio, slide: Slide, scale: number) {
-  const points = slide.points ?? [];
+  const points = slide.points?.filter(Boolean) ?? [];
   const alone = !slide.diagram && !slide.code && !slide.image;
   if (points.length === 1 || (points.length && slide.code)) {
     for (const point of points)
       w.text(point, { size: (alone ? 22 : 16) * scale, max: 780, color: w.theme.text, gap: 8 });
     return;
   }
-  const icons = pointIcons(points, slide.id === "repaso");
-
-  if (alone && pointsInColumns(points)) {
-    const size = 17 * scale;
-    const gap = 28;
-    const width = (w.width - gap * (points.length - 1)) / points.length;
-    const radius = 34 * Math.min(scale, 1.25);
-    const blocks = points.map((point) => w.wrap(inline(point), size, width - 8));
-    const height =
-      2 * radius + 22 + Math.max(...blocks.map((b) => b.length)) * w.lineHeight(size) + 6;
-    w.need(height);
-    for (const [i, lines] of blocks.entries()) {
-      const middle = w.left + i * (width + gap) + width / 2;
-      await drawCircle(w, studio, icons[i]!, i, middle, w.y + radius, radius);
-      lines.forEach((line, j) =>
-        w.drawLine(
-          line,
-          middle - lineWidth(line) / 2,
-          w.y + 2 * radius + 20 + j * w.lineHeight(size),
-          size,
-          w.theme.text,
-        ),
-      );
-    }
-    w.y += height;
+  const numbered = isNumbered(slide);
+  if (alone && pointsInColumns(slide)) {
+    await drawCircles(
+      w,
+      studio,
+      points.map((point) => ({ items: [point] })),
+      scale,
+      numbered,
+    );
     return;
   }
 
+  const icons = pointIcons(points, numbered);
+  const check = w.theme === DARK && !numbered ? await studio.check() : null;
   const size = 15.5 * scale;
   const radius = 14 * Math.min(scale, 1.4);
   const perRow = alone && points.length >= 5 ? 2 : 1;
@@ -684,7 +720,19 @@ async function drawPoints(w: Writer, studio: Studio, slide: Slide, scale: number
     for (const [i, lines] of row.entries()) {
       const x = w.left + i * (width + gap);
       const index = from + i;
-      await drawCircle(w, studio, icons[index]!, index, x + radius, w.y + radius, radius);
+      const side = radius * 1.5;
+      if (check)
+        w.doc.addImage(
+          check,
+          "PNG",
+          x + radius - side / 2,
+          w.y + radius - side / 2,
+          side,
+          side,
+          "marca",
+          "FAST",
+        );
+      else await drawCircle(w, studio, icons[index]!, index, x + radius, w.y + radius, radius);
       const text = lines.length * w.lineHeight(size);
       const top = w.y + Math.max(0, radius - (lines.length > 1 ? w.lineHeight(size) : text) / 2);
       lines.forEach((line, j) =>
@@ -693,6 +741,67 @@ async function drawPoints(w: Writer, studio: Studio, slide: Slide, scale: number
     }
     w.y += height + 11 * scale;
   }
+}
+
+/** Logo de las diapositivas, abajo a la derecha. */
+const slideLogo = (w: Writer, light: boolean) =>
+  logo(w, w.page.width - 40 - 92, w.page.height - 44, 24, light);
+
+/** Frase sola: título centrado y texto en un recuadro de borde fino. */
+async function drawStatement(w: Writer, studio: Studio, slide: Slide) {
+  drawBackground(w, await studio.picture(slideTexture));
+  slideLogo(w, false);
+  const title = titleBlock(w, slide, false, true);
+  const text = slide.points?.find(Boolean);
+  // Centrado y con este ancho, el título no llega al espacio del docente.
+  const titleWidth = w.page.width - 2 * (PRESENTER + 8);
+  const boxWidth = text ? w.page.width * statementWidth(text) : 0;
+  const measure = (size: number, body: number) => {
+    const lines = title.lines(size, titleWidth);
+    const box = text ? w.wrap(inline(text), body, boxWidth - 2 * body * 1.4) : [];
+    const note = slide.note ? w.wrap(inline(slide.note), body * 0.75, 700) : [];
+    const boxHeight = box.length ? box.length * w.lineHeight(body) + body * 2 : 0;
+    const height =
+      lines.length * size * 1.16 +
+      (box.length ? 30 + boxHeight : 0) +
+      (note.length ? 20 + note.length * w.lineHeight(body * 0.75) : 0);
+    return { size, body, lines, box, note, boxHeight, height };
+  };
+  const options = [
+    [56, 25],
+    [50, 23],
+    [44, 21],
+    [38, 19],
+    [32, 17],
+    [28, 14.5],
+    [24, 12],
+  ].map(([size, body]) => measure(size!, body!));
+  const chosen =
+    options.find(
+      (o) => o.height <= 410 && o.lines.length <= 3 && title.wordsFit(o.size, titleWidth),
+    ) ?? options.at(-1)!;
+  const { size, body, lines, box, note, boxHeight, height } = chosen;
+  const center = (line: Piece[], y: number, letter: number, color: Color) =>
+    w.drawLine(line, (w.page.width - lineWidth(line)) / 2, y, letter, color);
+  let y = Math.max(36, (w.page.height - 24 - height) / 2);
+  for (const line of lines) {
+    center(line, y, size, w.theme.text);
+    y += size * 1.16;
+  }
+  if (box.length) {
+    y += 30;
+    w.doc.setDrawColor(...c(slideColors.lime));
+    w.doc.setLineWidth(1.2);
+    w.doc.rect((w.page.width - boxWidth) / 2, y, boxWidth, boxHeight, "S");
+    box.forEach((line, i) =>
+      center(line, y + body * 0.95 + i * w.lineHeight(body), body, w.theme.text),
+    );
+    y += boxHeight;
+  }
+  y += 20;
+  note.forEach((line, i) =>
+    center(line, y + i * w.lineHeight(body * 0.75), body * 0.75, w.theme.soft),
+  );
 }
 
 function drawBackground(w: Writer, texture: Picture | null) {
@@ -705,30 +814,41 @@ function drawBackground(w: Writer, texture: Picture | null) {
 }
 
 async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
-  // Fondo liso: la fotografía se funde con él sin que se note el borde.
-  drawBackground(w, null);
+  drawBackground(w, await studio.picture(slideTexture));
   const photo = slide.photo ? photos[slide.photo] : undefined;
-  const picture = photo && (await studio.picture(photo.src, true));
+  const ratio = PHOTO_WIDTH / w.page.height;
+  const picture = photo && (await studio.picture(photo.src, ratio));
   if (photo && picture) {
-    const alias = `${photo.src}#fundido`;
-    w.doc.addImage(picture.data, "JPEG", PHOTO.x, 0, PHOTO.width, w.page.height, alias, "FAST");
-    const [credit = []] = w.wrap([{ text: photoCredit(photo), font: "regular" }], 7.5, 440);
-    const width = lineWidth(credit);
-    const x = w.page.width - 14 - width;
+    w.doc.addImage(
+      picture.data,
+      "JPEG",
+      0,
+      0,
+      PHOTO_WIDTH,
+      w.page.height,
+      `${photo.src}#portada`,
+      "FAST",
+    );
+    const credit = w.wrap([{ text: photoCredit(photo), font: "regular" }], 7.5, PHOTO_WIDTH - 28);
+    const top = w.page.height - 12 - credit.length * 11;
     w.doc.setFillColor(...w.theme.background);
-    w.doc.rect(x - 6, w.page.height - 22, width + 12, 14, "F");
-    w.drawLine(credit, x, w.page.height - 21, 7.5, w.theme.soft);
+    w.doc.rect(8, top - 2, Math.max(...credit.map(lineWidth)) + 12, credit.length * 11 + 4, "F");
+    credit.forEach((line, i) => w.drawLine(line, 14, top + i * 11, 7.5, w.theme.soft));
   }
-  logo(w, w.left, 40, 34, false);
-  const width = picture ? 430 : w.width;
-  const runs = titleRuns(slide, false);
+  slideLogo(w, false);
+  const left = picture ? PHOTO_WIDTH + 52 : w.left;
+  const width = w.page.width - left - 44;
+  const title = titleBlock(w, slide, false, true);
   const size =
-    [50, 44, 38, 32, 27].find(
-      (s) => w.wrap(runs, s, width).length <= 4 && w.wordsFit(runs, s, width),
+    [52, 46, 40, 34, 28].find(
+      (s) =>
+        title.lines(s, width).length <= 4 &&
+        title.lines(s, width).length * s <= 190 &&
+        title.wordsFit(s, width),
     ) ?? 24;
-  const lines = w.wrap(runs, size, width);
+  const lines = title.lines(size, width);
   const [first = "", ...rest] = (slide.points ?? []).filter(Boolean);
-  let body = 15.5;
+  let body = 17;
   let blocks: Piece[][][] = [];
   let height = 0;
   for (; body >= 11; body -= 1) {
@@ -739,25 +859,26 @@ async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
       18 +
       blocks.flat().length * w.lineHeight(body) +
       blocks.length * 8;
-    if (height <= 380) break;
+    if (height <= 350) break;
   }
-  w.y = Math.max(92, 96 + (380 - height) / 2);
+  // Solo el rótulo, que es corto, queda a la altura del espacio del docente.
+  w.y = Math.max(PRESENTER - 26, (w.page.height - 24 - height) / 2);
   w.drawLine(
-    w.wrap([{ text: tag, font: "bold" }], 15, width)[0] ?? [],
-    w.left,
+    w.wrap([{ text: tag.toUpperCase(), font: "regular" }], 15, width)[0] ?? [],
+    left,
     w.y,
     15,
-    w.theme.accent,
+    w.theme.soft,
   );
   w.y += 26;
   for (const line of lines) {
-    w.drawLine(line, w.left, w.y, size, w.theme.text);
+    w.drawLine(line, left, w.y, size, w.theme.text);
     w.y += size * 1.14;
   }
   w.y += 18;
   blocks.forEach((block, i) => {
     for (const line of block) {
-      w.drawLine(line, w.left, w.y, body, i ? w.theme.soft : w.theme.text);
+      w.drawLine(line, left, w.y, body, i ? w.theme.soft : w.theme.text);
       w.y += w.lineHeight(body);
     }
     w.y += 8;
@@ -776,21 +897,26 @@ async function drawSlide(
   const texture = light ? null : await studio.picture(slideTexture);
   const open = (size: number) => {
     drawBackground(w, texture);
-    logo(w, w.page.width - w.page.margin - 92, 30, 24, light);
+    slideLogo(w, light);
     w.y = w.page.top;
-    for (const line of w.wrap(titleRuns(slide, light), size, w.width - 130)) {
+    for (const line of titleBlock(w, slide, light, false).lines(
+      size,
+      w.page.width - w.left - PRESENTER,
+    )) {
       w.drawLine(line, w.left, w.y, size, w.theme.text);
       w.y += size * 1.2;
     }
-    w.y += size * 0.6;
+    w.y = Math.max(w.y + size * 0.6, PRESENTER);
   };
   w.nextPage = () => open(22);
-  open(slide.title.length > 60 ? 29 : 35);
+  open(slide.title.length > 60 ? 30 : 38);
   w.y += shift;
 
   await drawPoints(w, studio, slide, scale);
   if (slide.points?.length && (slide.diagram || slide.code)) w.y += 8;
-  if (slide.diagram) w.diagram(slide.diagram, 16 * scale);
+  if (slide.diagram?.kind === "comparacion" && comparisonInCircles(slide.diagram.columns))
+    await drawCircles(w, studio, slide.diagram.columns, scale);
+  else if (slide.diagram) w.diagram(slide.diagram, 16 * scale);
   if (slide.image) {
     const picture = await studio.picture(slide.image);
     if (picture) {
@@ -838,6 +964,7 @@ async function fitSlide(w: Writer, studio: Studio, slide: Slide, index: number, 
   w.theme = look === "clara" ? LIGHT : DARK;
   const before = w.doc.getNumberOfPages();
   if (look === "portada") await drawCover(w, studio, slide, tag);
+  else if (isStatement(slide, look)) await drawStatement(w, studio, slide);
   else {
     const scales = [1.5, 1.32, 1.16, 1, 0.9];
     for (const scale of scales) {
@@ -1025,6 +1152,7 @@ function finish(w: Writer, studio: Studio, title: string, totalSlides: number) {
       slide
         ? `${slide.number} de ${totalSlides}`
         : `Hoja ${page - studio.pages.length} de ${sheets}`,
+      Boolean(slide),
     );
   }
   return doc;
@@ -1087,25 +1215,27 @@ function paint(width: number, height: number) {
 }
 
 /** Pasa la imagen por un lienzo: así un SVG o un PNG terminan en un formato que el PDF acepta. */
-async function rasterize(src: string, fade?: boolean): Promise<Picture | null> {
+async function rasterize(src: string, ratio?: number): Promise<Picture | null> {
   try {
     const img = await loadImage(src);
     const width = img.naturalWidth || 800;
     const height = img.naturalHeight || 450;
     const factor = src.endsWith(".svg") ? Math.min(2, 1600 / width) : Math.min(1, 1600 / width);
-    const { canvas, context } = paint(width * factor, height * factor);
+    // Sin proporción pedida se usa la imagen entera.
+    const cutWidth = Math.min(width, height * (ratio ?? width / height));
+    const cutHeight = cutWidth / (ratio ?? width / height);
+    const { canvas, context } = paint(cutWidth * factor, cutHeight * factor);
     if (!context) return null;
     context.fillStyle = slideColors.dark;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(img, 0, 0, canvas.width, canvas.height);
-    if (fade) {
-      const gradient = context.createLinearGradient(0, 0, canvas.width, 0);
-      for (const [at, opacity] of coverFade)
-        gradient.addColorStop(at, `rgba(${c(slideColors.dark).join(",")},${opacity})`);
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    return { data: canvas.toDataURL("image/jpeg", 0.85), width, height };
+    context.drawImage(
+      img,
+      ((cutWidth - width) / 2) * factor,
+      ((cutHeight - height) / 2) * factor,
+      width * factor,
+      height * factor,
+    );
+    return { data: canvas.toDataURL("image/jpeg", 0.85), width: cutWidth, height: cutHeight };
   } catch {
     // Una imagen de otro sitio puede no permitir la copia: el PDF lleva su descripción.
     return null;

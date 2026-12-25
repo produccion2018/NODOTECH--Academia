@@ -39,6 +39,19 @@ export type ClassGuide = {
   reviewMode: ReviewMode;
 };
 
+/**
+ * El centro de una clase, en el orden en que se explica: qué es, cómo se hace y por qué se usa. Vive
+ * en `nucleo/`, con los mismos títulos como claves. Va en las diapositivas y en el guion.
+ */
+export type ClassCore = {
+  what: [question: string, answer: string];
+  /** Tres o cuatro pasos cortos, de hasta 64 letras: van en columnas. */
+  how: [question: string, ...steps: string[]];
+  why: [question: string, answer: string];
+};
+
+export type ClassCores = Record<string, ClassCore>;
+
 export type CourseGuides = Record<string, ClassGuide>;
 
 /** Imagen educativa de una clase. Se dibuja con scripts/imagenes y vive en `imagenes/`. */
@@ -96,13 +109,49 @@ function explanationParts(theory: string): ScriptPart[] {
     });
 }
 
-function buildScript(cls: ClassContent, guide: ClassGuide): ScriptPart[] {
+const supportLine =
+  "Si te quedó alguna duda, en esta misma clase tienes el material de apoyo para volver a verlo con calma.";
+
+function buildScript(cls: ClassContent, guide: ClassGuide, core?: ClassCore): ScriptPart[] {
+  const slide = (question: string) => `Diapositiva «${question}»`;
+  const [howQuestion = "", ...steps] = core?.how ?? [];
   return [
     { section: "apertura", text: guide.opening, screen: "Avatar en primer plano" },
+    ...(core
+      ? [
+          {
+            section: "explicacion" as const,
+            text: spoken(core.what.join(" ")),
+            screen: slide(core.what[0]),
+          },
+        ]
+      : []),
     ...explanationParts(cls.theory ?? ""),
+    ...(core
+      ? [
+          {
+            section: "demostracion" as const,
+            text: spoken(`${howQuestion} ${steps.map((step) => `${step}.`).join(" ")}`),
+            screen: slide(howQuestion),
+          },
+        ]
+      : []),
     ...guide.demo.map(([screen, text]) => ({ section: "demostracion" as const, screen, text })),
+    ...(core
+      ? [
+          {
+            section: "explicacion" as const,
+            text: spoken(core.why.join(" ")),
+            screen: slide(core.why[0]),
+          },
+        ]
+      : []),
     { section: "ejemplo", text: guide.realCase, screen: "Avatar con el caso en pantalla" },
-    { section: "resumen", text: guide.closing, screen: "Diapositiva de cierre" },
+    {
+      section: "resumen",
+      text: `${guide.closing} ${supportLine}`,
+      screen: "Diapositiva de cierre",
+    },
   ];
 }
 
@@ -118,13 +167,26 @@ function buildReview(guide: ClassGuide): ReviewQuestion[] {
   });
 }
 
-/** Presentación completa: apertura, conceptos, desarrollo, errores, buenas prácticas y repaso. */
+/** Lo que va en color en una pregunta: el tema en «¿Qué es una variable?», la razón en «¿Por qué se usa?». */
+function questionHighlight(question: string) {
+  const topic =
+    /^¿(?:Qué (?:es|son|hace|hacen)(?: (?:un|una|el|la|los|las))?|Por qué) (.{3,26})\?$/.exec(
+      question,
+    )?.[1];
+  return topic ? { highlight: topic } : {};
+}
+
+/**
+ * Presentación completa: apertura, qué es, conceptos, cómo se hace, desarrollo, por qué se usa,
+ * errores, buenas prácticas y repaso.
+ */
 function buildSlides(
   title: string,
   cls: ClassContent,
   guide: ClassGuide,
   source: string,
   image?: ClassImage,
+  core?: ClassCore,
 ): Slide[] {
   const own = cls.presentation?.slides ?? [];
   const example = cls.example ?? "";
@@ -143,6 +205,17 @@ function buildSlides(
       highlight: "vas a poder",
       points: cls.objectives ?? [],
     },
+    ...(core
+      ? [
+          {
+            id: "que-es",
+            title: core.what[0],
+            ...questionHighlight(core.what[0]),
+            look: "oscura" as const,
+            points: [core.what[1]],
+          },
+        ]
+      : []),
     {
       id: "conceptos",
       title: "Palabras que necesitas",
@@ -160,6 +233,9 @@ function buildSlides(
           },
         ]
       : []),
+    ...(core
+      ? [{ id: "como", title: core.how[0], look: "clara" as const, points: core.how.slice(1) }]
+      : []),
     ...own.slice(0, -1),
     ...(showExample
       ? [
@@ -167,6 +243,17 @@ function buildSlides(
             id: "ejemplo",
             title: "El ejemplo completo",
             code: { language: cls.exampleLanguage!, source: example },
+          },
+        ]
+      : []),
+    ...(core
+      ? [
+          {
+            id: "por-que",
+            title: core.why[0],
+            ...questionHighlight(core.why[0]),
+            look: "oscura" as const,
+            points: [core.why[1]],
           },
         ]
       : []),
@@ -188,7 +275,7 @@ function buildSlides(
       id: "repaso",
       title: "Preguntas de preparación",
       points: guide.review.map((q) => (Array.isArray(q) ? q[0] : q.open)),
-      note: "Respóndelas antes de ver el video y sin mirar el material. Vuelven en el repaso con el que empieza la clase siguiente.",
+      note: "¿Quedó alguna duda? Vuelve al material de apoyo de esta clase. Estas preguntas regresan en el repaso con el que empieza la siguiente.",
     },
   ];
 }
@@ -200,6 +287,7 @@ export function completeClass(
   image?: ClassImage,
   /** Archivo del que sale la clase: decide la fotografía de la portada. */
   source = "",
+  core?: ClassCore,
 ): ClassContent {
   if (!guide) return cls;
   const { activity } = guide;
@@ -209,7 +297,7 @@ export function completeClass(
       ? {
           presentation: {
             ...cls.presentation,
-            slides: buildSlides(title, cls, guide, source, image),
+            slides: buildSlides(title, cls, guide, source, image, core),
           },
         }
       : {}),
@@ -226,7 +314,7 @@ export function completeClass(
           },
         }
       : {}),
-    script: buildScript(cls, guide),
+    script: buildScript(cls, guide, core),
     commonMistakes: guide.mistakes.map(([mistake, fix]): CommonMistake => ({ mistake, fix })),
     goodPractices: guide.practices,
     review: buildReview(guide),

@@ -8,6 +8,7 @@ import type {
   Slide,
 } from "@/data/curriculum-types";
 import { certification, completionRules, courseDetails, programDetails } from "@/data/fichas";
+import { teacherOf, type Teacher } from "./docentes";
 import type { Idea, MilestoneSpec, ModuleSpec, ProgramMaterial } from "./define";
 
 /**
@@ -127,7 +128,13 @@ const milestone = (slug: string, spec: MilestoneSpec, index: number): Milestone 
   suggestedDays: spec.days,
 });
 
-function welcomeSlides(title: string, rules: string[], spec: ProgramMaterial["welcome"]): Slide[] {
+function welcomeSlides(
+  title: string,
+  rules: string[],
+  spec: ProgramMaterial["welcome"],
+  modules: string[],
+  teacher: Teacher | undefined,
+): Slide[] {
   return [
     {
       id: "portada",
@@ -136,7 +143,36 @@ function welcomeSlides(title: string, rules: string[], spec: ProgramMaterial["we
       photo: spec.photo,
       points: [spec.hello],
     },
+    ...(teacher
+      ? [
+          {
+            id: "docente",
+            title: `Hola, soy ${teacher.name}`,
+            highlight: teacher.name,
+            look: "oscura" as const,
+            points: teacher.about,
+          },
+          {
+            id: "meta",
+            title: teacher.promise[0],
+            highlight: teacher.highlight,
+            points: [teacher.promise[1]],
+          },
+        ]
+      : []),
     { id: "gancho", title: spec.hook[0], points: [spec.hook[1]] },
+    {
+      id: "aprender",
+      title: "Lo que vamos a aprender",
+      highlight: "aprender",
+      look: "oscura",
+      points: modules.slice(0, 8),
+      ...(modules.length > 8
+        ? {
+            note: `Son ${modules.length} módulos. Estos son los primeros; el recorrido completo está en la introducción.`,
+          }
+        : {}),
+    },
     {
       id: "clase",
       title: "Así se estudia una clase",
@@ -151,7 +187,14 @@ function welcomeSlides(title: string, rules: string[], spec: ProgramMaterial["we
           "Evaluación",
         ],
       },
-      note: "No hay clases en vivo. Entras a la hora que puedas y vuelves a ver lo que necesites.",
+    },
+    {
+      id: "grabadas",
+      title: "Tus clases son grabadas",
+      highlight: "grabadas",
+      points: [
+        "El video se activa en el turno que elegiste al inscribirte. Después lo repites cuando lo necesites. No hay clases en vivo.",
+      ],
     },
     {
       id: "practica",
@@ -304,7 +347,18 @@ export function withMaterial(
     ...curriculum,
     welcome:
       curriculum.welcome ??
-      deck(`Bienvenida a ${title}`, "Bienvenida", [], welcomeSlides(title, rules, spec.welcome)),
+      deck(
+        `Bienvenida a ${title}`,
+        "Bienvenida",
+        [],
+        welcomeSlides(
+          title,
+          rules,
+          spec.welcome,
+          curriculum.stages.flatMap((stage) => stage.modules.map((mod) => mod.title)),
+          teacherOf(type, slug),
+        ),
+      ),
     intro:
       curriculum.intro ??
       deck(

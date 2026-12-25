@@ -4,6 +4,9 @@
  */
 export type IconNode = [tag: string, attrs: Record<string, string | number>][];
 
+/** Marca de verificación de las listas sobre fondo oscuro. */
+export const checkPath = "m5 12.5 4.5 4.5L19 7.5";
+
 export const slideIcons = {
   error: [
     ["path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }],
@@ -376,6 +379,11 @@ export const slideIcons = {
     ["path", { d: "M6.453 15h11.094" }],
     ["path", { d: "M8.5 2h7" }],
   ],
+  no: [
+    ["circle", { cx: "12", cy: "12", r: "10" }],
+    ["path", { d: "m15 9-6 6" }],
+    ["path", { d: "m9 9 6 6" }],
+  ],
   ok: [
     ["circle", { cx: "12", cy: "12", r: "10" }],
     ["path", { d: "m9 12 2 2 4-4" }],
@@ -475,6 +483,9 @@ export const slideIcons = {
 
 /** Principio de palabra → ícono. Gana la palabra que aparece antes en el texto. */
 const rules: [icon: string, words: RegExp][] = [
+  ["editar", /^actividad(?:es)? de clase/],
+  ["objetivo", /^guia de actividades/],
+  ["entregar", /^pre-?entrega/],
   [
     "error",
     /(?:^|[^a-z0-9$])(?:error|fall[ao]|equivoc|riesgo|peligro|cuidado|alerta|problema|nunca|evita|trampa)/,
@@ -605,3 +616,6 @@ export function iconSvg(name: string, color: string) {
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 }
+
+export const checkSvg = (color: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${checkPath}"/></svg>`;
