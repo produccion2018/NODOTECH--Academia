@@ -1,15 +1,40 @@
 import type { jsPDF } from "jspdf";
-import type { CurriculumClass, Presentation, Slide, SlideDiagram } from "@/data/curriculum-types";
+import type {
+  Activity,
+  CurriculumClass,
+  Presentation,
+  Slide,
+  SlideDiagram,
+  SlideLook,
+} from "@/data/curriculum-types";
+
+import { photoCredit, photos } from "@/data/material/fotos";
+import {
+  hexToRgb,
+  iconCircles,
+  pointIcons,
+  pointsInColumns,
+  coverFade,
+  coverTag,
+  slideColors,
+  slideLook,
+  slideTexture,
+  splitTitle,
+  type PointIcon,
+} from "./slide-theme";
+import { iconSvg } from "./slide-icons";
 
 /**
- * PDF de una clase: las mismas diapositivas que se ven en pantalla, con fondo oscuro, y después el
- * material de estudio en hojas A4 blancas para imprimir. Se arma en el navegador con el contenido
- * vigente, así que incluye lo que los propietarios hayan editado en el panel.
+ * PDF del material. Las diapositivas son las mismas que se ven en pantalla (16:9, estilo de
+ * slide-theme.ts); el material de estudio, las guías y las preentregas van en hojas A4 blancas para
+ * imprimir. Se arma con el contenido vigente, así que incluye lo que los propietarios hayan editado.
+ * Funciona en el navegador y fuera de él: lo que cambia es de dónde salen los archivos (`PdfAssets`).
  */
 
 type Color = [number, number, number];
 type FontKey = "regular" | "bold" | "mono";
-type Run = { text: string; font: FontKey; color?: Color };
+/** `mark` pinta el texto como con un resaltador. */
+type Run = { text: string; font: FontKey; color?: Color; mark?: boolean };
 type Piece = Run & { width: number };
 
 const FONTS: Record<FontKey, { file: string; family: string; style: "normal" | "bold" }> = {
@@ -24,40 +49,64 @@ type Theme = {
   border: Color;
   text: Color;
   soft: Color;
+  /** Rellenos y trazos destacados. */
   accent: Color;
-  gold: Color;
+  /** Texto destacado: el lima no se lee sobre blanco. */
+  accentText: Color;
+  code: Color;
+  bar: Color;
+  headFill: Color;
+  headText: Color;
 };
 
+const c = hexToRgb;
 const DARK: Theme = {
-  background: [11, 19, 34],
-  panel: [20, 32, 54],
-  border: [52, 71, 106],
-  text: [238, 242, 248],
-  soft: [180, 192, 211],
-  accent: [53, 201, 184],
-  gold: [226, 187, 98],
+  background: c(slideColors.dark),
+  panel: c(slideColors.darkPanel),
+  border: c(slideColors.darkBorder),
+  text: c(slideColors.white),
+  soft: c(slideColors.darkSoft),
+  accent: c(slideColors.lime),
+  accentText: c(slideColors.lime),
+  code: c(slideColors.lime),
+  bar: c(slideColors.lime),
+  headFill: c(slideColors.lime),
+  headText: c(slideColors.ink),
 };
 const LIGHT: Theme = {
-  background: [255, 255, 255],
-  panel: [243, 246, 250],
-  border: [205, 214, 226],
-  text: [20, 32, 48],
-  soft: [84, 99, 120],
-  accent: [0, 118, 108],
-  gold: [150, 100, 10],
+  background: c(slideColors.light),
+  panel: c(slideColors.lightPanel),
+  border: c(slideColors.lightBorder),
+  text: c(slideColors.ink),
+  soft: c(slideColors.lightSoft),
+  accent: c(slideColors.ink),
+  accentText: c(slideColors.ink),
+  code: c(slideColors.lightCode),
+  bar: c(iconCircles[1].fill),
+  headFill: c(slideColors.ink),
+  headText: c(slideColors.white),
 };
 
 const LINE = 1.42;
 
+export type Picture = { data: string; width: number; height: number };
+
 export type PdfAssets = {
   /** Contenido de cada tipografía en base64. */
   fonts: Record<FontKey, string>;
-  /** Convierte la imagen de una diapositiva en un JPEG, o null si no se puede leer. */
-  image: (src: string) => Promise<{ data: string; width: number; height: number } | null>;
+  /**
+   * Convierte una imagen en un JPEG, o null si no se puede leer. Con `fade`, funde el lado
+   * izquierdo con el fondo de la portada.
+   */
+  image: (src: string, fade?: boolean) => Promise<Picture | null>;
+  /** Dibuja un SVG como PNG transparente. Sin esta función los puntos van numerados. */
+  icon?: (svg: string) => Promise<string | null>;
 };
 
 class Writer {
   y = 0;
+  /** En los bloques de código las letras van en el color del texto. */
+  private plainMono = false;
   private glyphs = {} as Record<FontKey, (code: number) => boolean>;
 
   constructor(
@@ -154,10 +203,21 @@ class Writer {
 
   drawLine(pieces: Piece[], x: number, top: number, size: number, color: Color) {
     let cursor = x;
+    const marked = pieces.filter((piece) => piece.mark);
+    if (marked.length) {
+      const before = pieces.slice(0, pieces.indexOf(marked[0]!)).reduce((s, p) => s + p.width, 0);
+      const trailing = marked.at(-1)!.text.trim() ? 0 : marked.at(-1)!.width;
+      const width = marked.reduce((s, p) => s + p.width, 0) - trailing;
+      this.doc.setFillColor(...c(slideColors.lime));
+      this.doc.rect(x + before - size * 0.1, top + size * 0.2, width + size * 0.2, size, "F");
+    }
     for (const piece of pieces) {
       this.font(piece.font);
       this.doc.setFontSize(size);
-      this.doc.setTextColor(...(piece.color ?? color));
+      this.doc.setTextColor(
+        ...(piece.color ??
+          (piece.font === "mono" && size > 9 && !this.plainMono ? this.theme.code : color)),
+      );
       this.doc.text(piece.text, cursor, top + size);
       cursor += piece.width;
     }
@@ -230,6 +290,7 @@ class Writer {
         Math.min(lines.length - start, Math.floor((this.limit - this.y - 2 * pad) / step)),
       );
       this.box(this.left, this.y, this.width, count * step + 2 * pad);
+      this.plainMono = true;
       for (let i = 0; i < count; i++)
         this.drawLine(
           lines[start + i]!,
@@ -238,6 +299,7 @@ class Writer {
           size,
           this.theme.text,
         );
+      this.plainMono = false;
       this.y += count * step + 2 * pad + 10;
       start += count;
     }
@@ -252,6 +314,10 @@ class Writer {
     const step = this.lineHeight(size);
     const height = Math.max(...wrapped.map((lines) => lines.length)) * step + 2 * pad - 2;
     if (measureOnly) return height;
+    if (bold) {
+      this.doc.setFillColor(...this.theme.headFill);
+      this.doc.rect(this.left, this.y, this.width, height, "F");
+    }
     let x = this.left;
     wrapped.forEach((lines, i) => {
       lines.forEach((line, j) =>
@@ -260,15 +326,15 @@ class Writer {
           x + pad,
           this.y + pad - 2 + j * step,
           size,
-          bold ? this.theme.accent : this.theme.text,
+          bold ? this.theme.headText : this.theme.text,
         ),
       );
       x += widths[i] ?? 60;
     });
     this.y += height;
     this.doc.setDrawColor(...this.theme.border);
-    this.doc.setLineWidth(bold ? 1 : 0.5);
-    this.doc.line(this.left, this.y, this.left + this.width, this.y);
+    this.doc.setLineWidth(0.6);
+    if (!bold) this.doc.line(this.left, this.y, this.left + this.width, this.y);
     return height;
   }
 
@@ -320,9 +386,11 @@ class Writer {
         group.forEach((column, i) => {
           const x = this.left + i * (w + 12);
           this.box(x, this.y, w, height);
+          this.doc.setFillColor(...c(iconCircles[(from + i) % iconCircles.length]!.fill));
+          this.doc.rect(x + 12, this.y - 1.5, 34, 4, "F");
           let y = this.y + 12;
           for (const line of column.title) {
-            this.drawLine(line, x + 12, y, size, this.theme.accent);
+            this.drawLine(line, x + 12, y, size, this.theme.accentText);
             y += step;
           }
           y += 4;
@@ -405,7 +473,7 @@ class Writer {
       this.doc.roundedRect(this.left, this.y + 2, this.width, 8, 4, 4, "F");
       const w = (this.width * Math.max(0, item.value)) / max;
       if (w > 8) {
-        this.doc.setFillColor(...this.theme.accent);
+        this.doc.setFillColor(...this.theme.bar);
         this.doc.roundedRect(this.left, this.y + 2, w, 8, 4, 4, "F");
       }
       this.y += 20;
@@ -434,51 +502,275 @@ const plain = (text: string) =>
     .map((run) => run.text)
     .join("");
 
-const SLIDE = { width: 960, height: 540, margin: 56, top: 52, bottom: 44 };
-const SHEET = { width: 595, height: 842, margin: 52, top: 60, bottom: 56 };
+const SLIDE = { width: 960, height: 540, margin: 56, top: 40, bottom: 50 };
+const SHEET = { width: 595, height: 842, margin: 52, top: 74, bottom: 56 };
+/** La fotografía de la portada ocupa la mitad derecha. */
+const PHOTO = { x: 480, width: 480 };
+
+const lineWidth = (line: Piece[]) => line.reduce((sum, piece) => sum + piece.width, 0);
+
+/** Isotipo de NODOTECH, con las mismas medidas que LogoMark. */
+function logo(w: Writer, x: number, y: number, size: number, light: boolean) {
+  const { doc } = w;
+  const k = size / 42;
+  doc.setFillColor(18, 40, 76);
+  doc.roundedRect(x, y, size, size, 13 * k, 13 * k, "F");
+  doc.setDrawColor(140, 152, 172);
+  doc.setLineWidth(1.8 * k);
+  doc.line(x + 12 * k, y + 29.5 * k, x + 30 * k, y + 11.5 * k);
+  doc.setFillColor(20, 184, 166);
+  doc.circle(x + 12 * k, y + 29.5 * k, 3.5 * k, "F");
+  doc.circle(x + 21 * k, y + 20.5 * k, 3.5 * k, "F");
+  doc.setFillColor(217, 164, 65);
+  doc.circle(x + 30 * k, y + 11.5 * k, 3.5 * k, "F");
+  const text = size * 0.5;
+  const [line = []] = w.wrap(
+    [
+      { text: "NODO", font: "bold", color: light ? c(slideColors.ink) : c(slideColors.white) },
+      { text: "TECH", font: "bold", color: light ? [13, 122, 112] : [45, 200, 184] },
+    ],
+    text,
+    400,
+  );
+  w.drawLine(line, x + size + size * 0.25, y + size * 0.5 - text * 0.65, text, w.theme.text);
+}
 
 function footer(w: Writer, left: string, right: string) {
   const y = w.page.height - 30;
-  w.drawLine(
-    w.wrap([{ text: left, font: "regular" }], 9, w.width - 90)[0] ?? [],
-    w.left,
-    y,
-    9,
-    w.theme.soft,
-  );
   const [line = []] = w.wrap([{ text: right, font: "regular" }], 9, 90);
-  const width = line.reduce((sum, p) => sum + p.width, 0);
-  w.drawLine(line, w.left + w.width - width, y, 9, w.theme.soft);
+  w.drawLine(line, w.left + w.width - lineWidth(line), y, 9, w.theme.soft);
+  if (left)
+    w.drawLine(
+      w.wrap([{ text: left, font: "regular" }], 9, w.width - 90)[0] ?? [],
+      w.left,
+      y,
+      9,
+      w.theme.soft,
+    );
+}
+
+/** Imágenes y aspecto de cada página, compartidos por todo el documento. */
+type Studio = {
+  assets: PdfAssets;
+  pages: { look: SlideLook | "hoja"; number: number }[];
+  picture: (src: string, fade?: boolean) => Promise<Picture | null>;
+  icon: (icon: PointIcon) => Promise<string | null>;
+};
+
+function createStudio(assets: PdfAssets): Studio {
+  const pictures = new Map<string, Promise<Picture | null>>();
+  const icons = new Map<string, Promise<string | null>>();
+  return {
+    assets,
+    pages: [],
+    picture: (src, fade) => {
+      const key = `${src}${fade ? "#fundido" : ""}`;
+      if (!pictures.has(key)) pictures.set(key, assets.image(src, fade));
+      return pictures.get(key)!;
+    },
+    icon: async ({ icon, stroke }) => {
+      if (!icon || !assets.icon) return null;
+      const key = `${icon}${stroke}`;
+      if (!icons.has(key)) icons.set(key, assets.icon(iconSvg(icon, stroke)));
+      return icons.get(key)!;
+    },
+  };
+}
+
+function titleRuns(slide: Slide, light: boolean): Run[] {
+  const parts = splitTitle(slide.title.replace(/\*\*|`/g, ""), slide.highlight);
+  return parts
+    .map((text, i): Run => ({
+      text,
+      font: "bold",
+      ...(i === 1 ? (light ? { mark: true } : { color: c(slideColors.lime) }) : {}),
+    }))
+    .filter((run) => run.text);
+}
+
+async function drawCircle(
+  w: Writer,
+  studio: Studio,
+  point: PointIcon,
+  index: number,
+  x: number,
+  y: number,
+  radius: number,
+) {
+  const { doc } = w;
+  doc.setFillColor(...c(point.fill));
+  doc.circle(x, y, radius, "F");
+  const png = await studio.icon(point);
+  if (png) {
+    const size = radius * 1.12;
+    const alias = `${point.icon}${point.stroke}`;
+    doc.addImage(png, "PNG", x - size / 2, y - size / 2, size, size, alias, "FAST");
+    return;
+  }
+  const size = radius * 0.95;
+  const [line = []] = w.wrap([{ text: String(index + 1), font: "bold" }], size, 200);
+  w.drawLine(line, x - lineWidth(line) / 2, y - size * 0.64, size, c(point.stroke));
+}
+
+async function drawPoints(w: Writer, studio: Studio, slide: Slide, scale: number) {
+  const points = slide.points ?? [];
+  const alone = !slide.diagram && !slide.code && !slide.image;
+  if (points.length === 1 || (points.length && slide.code)) {
+    for (const point of points)
+      w.text(point, { size: (alone ? 22 : 16) * scale, max: 780, color: w.theme.text, gap: 8 });
+    return;
+  }
+  const icons = pointIcons(points, slide.id === "repaso");
+
+  if (alone && pointsInColumns(points)) {
+    const size = 17 * scale;
+    const gap = 28;
+    const width = (w.width - gap * (points.length - 1)) / points.length;
+    const radius = 34 * Math.min(scale, 1.25);
+    const blocks = points.map((point) => w.wrap(inline(point), size, width - 8));
+    const height =
+      2 * radius + 22 + Math.max(...blocks.map((b) => b.length)) * w.lineHeight(size) + 6;
+    w.need(height);
+    for (const [i, lines] of blocks.entries()) {
+      const middle = w.left + i * (width + gap) + width / 2;
+      await drawCircle(w, studio, icons[i]!, i, middle, w.y + radius, radius);
+      lines.forEach((line, j) =>
+        w.drawLine(
+          line,
+          middle - lineWidth(line) / 2,
+          w.y + 2 * radius + 20 + j * w.lineHeight(size),
+          size,
+          w.theme.text,
+        ),
+      );
+    }
+    w.y += height;
+    return;
+  }
+
+  const size = 15.5 * scale;
+  const radius = 14 * Math.min(scale, 1.4);
+  const perRow = alone && points.length >= 5 ? 2 : 1;
+  const gap = 32;
+  const width = (w.width - gap * (perRow - 1)) / perRow;
+  for (let from = 0; from < points.length; from += perRow) {
+    const row = points
+      .slice(from, from + perRow)
+      .map((point) => w.wrap(inline(point), size, width - 2 * radius - 16));
+    const height = Math.max(
+      2 * radius,
+      ...row.map((lines) => lines.length * w.lineHeight(size) + 2),
+    );
+    w.need(height);
+    for (const [i, lines] of row.entries()) {
+      const x = w.left + i * (width + gap);
+      const index = from + i;
+      await drawCircle(w, studio, icons[index]!, index, x + radius, w.y + radius, radius);
+      const text = lines.length * w.lineHeight(size);
+      const top = w.y + Math.max(0, radius - (lines.length > 1 ? w.lineHeight(size) : text) / 2);
+      lines.forEach((line, j) =>
+        w.drawLine(line, x + 2 * radius + 16, top + j * w.lineHeight(size), size, w.theme.text),
+      );
+    }
+    w.y += height + 11 * scale;
+  }
+}
+
+function drawBackground(w: Writer, texture: Picture | null) {
+  const { doc, page } = w;
+  doc.addPage([page.width, page.height], "landscape");
+  doc.setFillColor(...w.theme.background);
+  doc.rect(0, 0, page.width, page.height, "F");
+  if (texture)
+    doc.addImage(texture.data, "JPEG", 0, 0, page.width, page.height, slideTexture, "FAST");
+}
+
+async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
+  // Fondo liso: la fotografía se funde con él sin que se note el borde.
+  drawBackground(w, null);
+  const photo = slide.photo ? photos[slide.photo] : undefined;
+  const picture = photo && (await studio.picture(photo.src, true));
+  if (photo && picture) {
+    const alias = `${photo.src}#fundido`;
+    w.doc.addImage(picture.data, "JPEG", PHOTO.x, 0, PHOTO.width, w.page.height, alias, "FAST");
+    const [credit = []] = w.wrap([{ text: photoCredit(photo), font: "regular" }], 7.5, 440);
+    const width = lineWidth(credit);
+    const x = w.page.width - 14 - width;
+    w.doc.setFillColor(...w.theme.background);
+    w.doc.rect(x - 6, w.page.height - 22, width + 12, 14, "F");
+    w.drawLine(credit, x, w.page.height - 21, 7.5, w.theme.soft);
+  }
+  logo(w, w.left, 40, 34, false);
+  const width = picture ? 430 : w.width;
+  const runs = titleRuns(slide, false);
+  const size = [50, 44, 38, 32, 27].find((s) => w.wrap(runs, s, width).length <= 4) ?? 24;
+  const lines = w.wrap(runs, size, width);
+  const [first = "", ...rest] = (slide.points ?? []).filter(Boolean);
+  let body = 15.5;
+  let blocks: Piece[][][] = [];
+  let height = 0;
+  for (; body >= 11; body -= 1) {
+    blocks = [first, ...rest].filter(Boolean).map((p) => w.wrap(inline(p), body, width - 20));
+    height =
+      26 +
+      lines.length * size * 1.14 +
+      18 +
+      blocks.flat().length * w.lineHeight(body) +
+      blocks.length * 8;
+    if (height <= 380) break;
+  }
+  w.y = Math.max(92, 96 + (380 - height) / 2);
+  w.drawLine(
+    w.wrap([{ text: tag, font: "bold" }], 15, width)[0] ?? [],
+    w.left,
+    w.y,
+    15,
+    w.theme.accent,
+  );
+  w.y += 26;
+  for (const line of lines) {
+    w.drawLine(line, w.left, w.y, size, w.theme.text);
+    w.y += size * 1.14;
+  }
+  w.y += 18;
+  blocks.forEach((block, i) => {
+    for (const line of block) {
+      w.drawLine(line, w.left, w.y, body, i ? w.theme.soft : w.theme.text);
+      w.y += w.lineHeight(body);
+    }
+    w.y += 8;
+  });
 }
 
 async function drawSlide(
   w: Writer,
+  studio: Studio,
   slide: Slide,
-  position: string,
-  image: PdfAssets["image"],
+  look: SlideLook,
   scale: number,
+  shift: number,
 ) {
-  const open = (title: string) => {
-    w.doc.addPage([w.page.width, w.page.height], "landscape");
-    w.doc.setFillColor(...w.theme.background);
-    w.doc.rect(0, 0, w.page.width, w.page.height, "F");
+  const light = look === "clara";
+  const texture = light ? null : await studio.picture(slideTexture);
+  const open = (size: number) => {
+    drawBackground(w, texture);
+    logo(w, w.page.width - w.page.margin - 92, 30, 24, light);
     w.y = w.page.top;
-    w.text(position, { size: 11, color: w.theme.accent, gap: 6 });
-    const big = title === slide.title;
-    for (const line of w.wrap(inline(title, true), big ? 28 : 18, w.width)) {
-      w.drawLine(line, w.left, w.y, big ? 28 : 18, w.theme.text);
-      w.y += (big ? 28 : 18) * 1.25;
+    for (const line of w.wrap(titleRuns(slide, light), size, w.width - 130)) {
+      w.drawLine(line, w.left, w.y, size, w.theme.text);
+      w.y += size * 1.2;
     }
-    w.y += 16;
+    w.y += size * 0.6;
   };
-  w.nextPage = () => open(`${slide.title} (continúa)`);
-  open(slide.title);
+  w.nextPage = () => open(22);
+  open(slide.title.length > 60 ? 29 : 35);
+  w.y += shift;
 
-  if (slide.points?.length) w.bullets(slide.points, 16 * scale, 7 * scale);
-  if (slide.points?.length && (slide.diagram || slide.code)) w.y += 6;
-  if (slide.diagram) w.diagram(slide.diagram, 14 * scale);
+  await drawPoints(w, studio, slide, scale);
+  if (slide.points?.length && (slide.diagram || slide.code)) w.y += 8;
+  if (slide.diagram) w.diagram(slide.diagram, 16 * scale);
   if (slide.image) {
-    const picture = await image(slide.image);
+    const picture = await studio.picture(slide.image);
     if (picture) {
       const noteHeight = slide.note
         ? w.wrap(inline(slide.note), 13, w.width - 14).length * w.lineHeight(13) + 18
@@ -487,131 +779,186 @@ async function drawSlide(
       const zoom = Math.min(
         w.width / picture.width,
         (w.limit - w.y - noteHeight) / picture.height,
-        1,
+        1.4,
       );
+      const width = picture.width * zoom;
+      const x = w.left + (w.width - width) / 2;
       w.doc.addImage(
         picture.data,
         "JPEG",
-        w.left,
+        x,
         w.y,
-        picture.width * zoom,
+        width,
         picture.height * zoom,
+        slide.image,
+        "FAST",
       );
       w.y += picture.height * zoom + 12;
     } else w.text(slide.imageAlt || `Imagen: ${slide.image}`, { size: 13, color: w.theme.soft });
   }
-  if (slide.code) w.code(slide.code.source, 12.5 * scale);
+  if (slide.code) w.code(slide.code.source, 13 * scale);
   if (slide.note) {
-    const size = slide.image ? 13 : 13 * scale;
-    w.y += 4;
+    const size = slide.image ? 13 : 13 * Math.min(scale, 1.2);
+    w.y += 6;
     w.need(w.lineHeight(size));
     const from = w.y;
     const page = w.doc.getNumberOfPages();
-    w.text(slide.note, { size, color: w.theme.soft, x: w.left + 14 });
-    w.doc.setDrawColor(...w.theme.gold);
-    w.doc.setLineWidth(2);
-    if (w.doc.getNumberOfPages() === page) w.doc.line(w.left + 2, from + 3, w.left + 2, w.y);
+    w.text(slide.note, { size, color: w.theme.soft, x: w.left + 16 });
+    w.doc.setFillColor(...c(slideColors.lime));
+    if (w.doc.getNumberOfPages() === page) w.doc.rect(w.left, from + 2, 4, w.y - from - 2, "F");
   }
+  return w.y;
 }
 
 /** Usa la letra más grande con la que la diapositiva entra en una página; si no entra, continúa en otra. */
-async function fitSlide(w: Writer, slide: Slide, position: string, image: PdfAssets["image"]) {
+async function fitSlide(w: Writer, studio: Studio, slide: Slide, index: number, tag: string) {
+  const look = slideLook(slide, index);
+  w.theme = look === "clara" ? LIGHT : DARK;
   const before = w.doc.getNumberOfPages();
-  for (const scale of [1.5, 1.25, 1]) {
-    await drawSlide(w, slide, position, image, scale);
-    if (scale === 1 || w.doc.getNumberOfPages() === before + 1) return;
-    while (w.doc.getNumberOfPages() > before) w.doc.deletePage(w.doc.getNumberOfPages());
+  if (look === "portada") await drawCover(w, studio, slide, tag);
+  else {
+    const scales = [1.5, 1.32, 1.16, 1, 0.9];
+    for (const scale of scales) {
+      const end = await drawSlide(w, studio, slide, look, scale, 0);
+      const fits = w.doc.getNumberOfPages() === before + 1;
+      if (!fits && scale === scales.at(-1)) break;
+      // Lo que sobra abajo se reparte, para que la hoja no quede cargada arriba.
+      const shift = fits && !slide.image ? Math.min((w.limit - end) * 0.4, 90) : 0;
+      if (fits && shift < 8) break;
+      while (w.doc.getNumberOfPages() > before) w.doc.deletePage(w.doc.getNumberOfPages());
+      if (fits) {
+        await drawSlide(w, studio, slide, look, scale, shift);
+        break;
+      }
+    }
+  }
+  for (let page = before; page < w.doc.getNumberOfPages(); page++)
+    studio.pages.push({ look, number: index + 1 });
+}
+
+/** Título de sección en una hoja, con la barra lima que identifica el material. */
+function heading(w: Writer, text: string) {
+  w.need(74);
+  w.y += 14;
+  w.doc.setFillColor(...c(slideColors.lime));
+  w.doc.rect(w.left, w.y + 3, 5, 17, "F");
+  w.text(text, { size: 15, bold: true, x: w.left + 14, gap: 7 });
+}
+
+/** Párrafos, subtítulos con «## » y listas con «- », igual que TheoryText. */
+function theory(w: Writer, text: string) {
+  for (const block of text.split(/\n\s*\n/).map((b) => b.trim())) {
+    if (!block) continue;
+    if (block.startsWith("## ")) {
+      w.need(56);
+      w.y += 6;
+      w.text(block.slice(3), { size: 12.5, bold: true, gap: 3 });
+    } else if (block.split("\n").every((row) => row.startsWith("- "))) {
+      w.bullets(
+        block.split("\n").map((row) => row.slice(2)),
+        10.5,
+        3,
+      );
+      w.y += 5;
+    } else w.text(block, { size: 10.5, gap: 8 });
   }
 }
 
-function drawStudyMaterial(w: Writer, cls: CurriculumClass) {
-  const heading = (text: string) => {
-    w.need(70);
-    w.y += 12;
-    w.text(text, { size: 15, bold: true, color: w.theme.accent, gap: 6 });
-  };
-  const theory = (text: string) => {
-    for (const block of text.split(/\n\s*\n/).map((b) => b.trim())) {
-      if (!block) continue;
-      if (block.startsWith("## ")) {
-        w.need(56);
-        w.y += 6;
-        w.text(block.slice(3), { size: 12.5, bold: true, gap: 3 });
-      } else if (block.split("\n").every((row) => row.startsWith("- "))) {
-        w.bullets(
-          block.split("\n").map((row) => row.slice(2)),
-          10.5,
-          3,
-        );
-        w.y += 5;
-      } else w.text(block, { size: 10.5, gap: 8 });
-    }
-  };
+function sheetList(w: Writer, title: string, items?: string[]) {
+  if (!items?.length) return;
+  w.need(44);
+  w.text(title, { size: 10.5, bold: true, gap: 3 });
+  w.bullets(items, 10.5, 3);
+  w.y += 5;
+}
 
+function sheetTitle(w: Writer, kind: string, title: string, context?: string) {
   w.nextPage();
-  w.text("Material de estudio", { size: 10, color: w.theme.accent });
-  w.text(cls.title, { size: 21, bold: true, gap: 6 });
-  if (cls.description) w.text(cls.description, { size: 11, color: w.theme.soft, gap: 4 });
+  w.text(kind.toUpperCase(), { size: 9.5, bold: true, color: w.theme.soft, gap: 2 });
+  w.text(title, { size: 22, bold: true, gap: 4 });
+  if (context) w.text(context, { size: 11, color: w.theme.soft, gap: 4 });
+}
+
+function drawActivity(w: Writer, activity: Partial<Activity>) {
+  if (activity.objective) w.text(`**Objetivo:** ${activity.objective}`, { size: 10.5, gap: 4 });
+  if (activity.durationMinutes)
+    w.text(`**Tiempo estimado:** ${activity.durationMinutes} min`, { size: 10.5, gap: 4 });
+  if (activity.instructions) theory(w, activity.instructions);
+  sheetList(w, "Qué necesitas", activity.resources);
+  if (activity.deliverable)
+    w.text(`**Qué entregas:** ${activity.deliverable}`, { size: 10.5, gap: 6 });
+  sheetList(w, "Cómo se evalúa", activity.criteria);
+}
+
+function drawStudyMaterial(w: Writer, cls: CurriculumClass) {
+  sheetTitle(w, "Material de estudio", cls.title, cls.description);
   if (cls.durationMinutes)
     w.text(`Duración estimada: ${cls.durationMinutes} minutos`, { size: 10, color: w.theme.soft });
 
   if (cls.concepts?.length) {
-    heading("Conceptos clave");
-    for (const c of cls.concepts) w.text(`**${c.term}:** ${c.definition}`, { size: 10.5, gap: 4 });
+    heading(w, "Conceptos clave");
+    for (const concept of cls.concepts)
+      w.text(`**${concept.term}:** ${concept.definition}`, { size: 10.5, gap: 4 });
   }
   if (cls.theory) {
-    heading("Explicación");
-    theory(cls.theory);
+    heading(w, "Explicación");
+    theory(w, cls.theory);
   }
   if (cls.example) {
-    heading("Ejemplo práctico");
+    heading(w, "Ejemplo práctico");
     if (cls.exampleLanguage) w.code(cls.example, 8.6);
-    else theory(cls.example);
+    else theory(w, cls.example);
   }
   if (cls.activity) {
-    const { activity } = cls;
-    heading(`Actividad: ${activity.title}`);
-    if (activity.objective) w.text(`**Objetivo:** ${activity.objective}`, { size: 10.5, gap: 4 });
-    if (activity.durationMinutes)
-      w.text(`**Tiempo estimado:** ${activity.durationMinutes} min`, { size: 10.5, gap: 4 });
-    theory(activity.instructions);
-    const list = (title: string, items?: string[]) => {
-      if (!items?.length) return;
-      w.need(44);
-      w.text(title, { size: 10.5, bold: true, gap: 3 });
-      w.bullets(items, 10.5, 3);
-      w.y += 5;
-    };
-    list("Qué necesitas", activity.resources);
-    if (activity.deliverable)
-      w.text(`**Qué entregas:** ${activity.deliverable}`, { size: 10.5, gap: 6 });
-    list("Cómo se evalúa", activity.criteria);
+    heading(w, `Actividad: ${cls.activity.title}`);
+    drawActivity(w, cls.activity);
   }
   if (cls.resources?.length) {
-    heading("Recursos adicionales");
+    heading(w, "Recursos adicionales");
     for (const resource of cls.resources) {
       w.need(36);
       w.text(resource.title || resource.url, { size: 10.5, bold: true });
       const top = w.y;
       const page = w.doc.getNumberOfPages();
-      w.text(resource.url, { size: 9, color: w.theme.accent, gap: 5 });
+      w.text(resource.url, { size: 9, color: w.theme.code, gap: 5 });
       if (w.doc.getNumberOfPages() === page)
         w.doc.link(w.left, top, w.width, w.y - top, { url: resource.url });
     }
   }
 }
 
-/** Arma el documento. Los archivos llegan por `assets` para poder probarlo sin navegador. */
-export async function buildClassPdf(
-  presentation: Presentation,
-  cls: CurriculumClass | undefined,
-  assets: PdfAssets,
-): Promise<jsPDF> {
+/** Hoja suelta: guía de actividades, preentrega o proyecto final. */
+export type PdfSheet = {
+  /** Qué documento es: «Guía de actividades», «Preentrega 1», «Proyecto final». */
+  kind: string;
+  title: string;
+  /** Carrera o curso, y módulo. */
+  context?: string;
+  activity?: Partial<Activity>;
+  /** Apartados propios del documento. */
+  sections?: { title: string; text?: string; items?: string[] }[];
+};
+
+function drawSheet(w: Writer, sheet: PdfSheet) {
+  sheetTitle(w, sheet.kind, sheet.title, sheet.context);
+  if (sheet.activity) {
+    heading(w, "Qué vas a hacer");
+    drawActivity(w, sheet.activity);
+  }
+  for (const section of sheet.sections ?? []) {
+    heading(w, section.title);
+    if (section.text) theory(w, section.text);
+    if (section.items?.length) w.bullets(section.items, 10.5, 4);
+  }
+}
+
+async function createDocument(assets: PdfAssets, title: string, landscape: boolean) {
   const { jsPDF: PDF } = await import("jspdf");
+  const page = landscape ? SLIDE : SHEET;
   const doc = new PDF({
-    orientation: "landscape",
+    orientation: landscape ? "landscape" : "portrait",
     unit: "pt",
-    format: [SLIDE.width, SLIDE.height],
+    format: [page.width, page.height],
     compress: true,
   });
   for (const key of Object.keys(FONTS) as FontKey[]) {
@@ -619,45 +966,78 @@ export async function buildClassPdf(
     doc.addFileToVFS(file, assets.fonts[key]);
     doc.addFont(file, family, style);
   }
-  const title = cls?.title ?? presentation.title;
   doc.setProperties({
     title: `${title} · NODOTECH`,
     author: "NODOTECH",
     subject: "Material de clase",
   });
   doc.setLanguage("es-CO");
+  return doc;
+}
 
-  const w = new Writer(doc, DARK, SLIDE, () => undefined);
-  const total = presentation.slides.length;
-  for (const [i, slide] of presentation.slides.entries())
-    await fitSlide(
-      w,
-      slide,
-      `${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-      assets.image,
-    );
-  const slidePages = doc.getNumberOfPages() - 1;
+function openSheets(w: Writer) {
+  w.theme = LIGHT;
+  w.page = SHEET;
+  w.nextPage = () => {
+    w.doc.addPage([SHEET.width, SHEET.height], "portrait");
+    logo(w, SHEET.margin, 30, 24, true);
+    w.y = SHEET.top;
+  };
+}
 
-  if (cls && (cls.theory || cls.concepts?.length || cls.activity)) {
-    w.theme = LIGHT;
-    w.page = SHEET;
-    w.nextPage = () => {
-      doc.addPage([SHEET.width, SHEET.height], "portrait");
-      w.y = SHEET.top;
-    };
-    drawStudyMaterial(w, cls);
-  }
-
-  // jsPDF empieza con una hoja en blanco que no se usa.
+/** Quita la hoja en blanco con la que empieza jsPDF y numera las demás. */
+function finish(w: Writer, studio: Studio, title: string, totalSlides: number) {
+  const { doc } = w;
   doc.deletePage(1);
   const pages = doc.getNumberOfPages();
+  const sheets = pages - studio.pages.length;
   for (let page = 1; page <= pages; page++) {
     doc.setPage(page);
-    w.theme = page <= slidePages ? DARK : LIGHT;
-    w.page = page <= slidePages ? SLIDE : SHEET;
-    footer(w, `NODOTECH · ${title}`, `${page} de ${pages}`);
+    const slide = studio.pages[page - 1];
+    w.theme = slide && slide.look !== "clara" ? DARK : LIGHT;
+    w.page = slide ? SLIDE : SHEET;
+    if (slide?.look === "portada") continue;
+    footer(
+      w,
+      `NODOTECH · ${title}`,
+      slide
+        ? `${slide.number} de ${totalSlides}`
+        : `Hoja ${page - studio.pages.length} de ${sheets}`,
+    );
   }
   return doc;
+}
+
+/**
+ * Arma el PDF de una clase. Con `presentation`, las diapositivas; con `cls`, el material de estudio;
+ * con los dos, las diapositivas primero. Los archivos llegan por `assets`.
+ */
+export async function buildClassPdf(
+  presentation: Presentation | undefined,
+  cls: CurriculumClass | undefined,
+  assets: PdfAssets,
+): Promise<jsPDF> {
+  const title = cls?.title ?? presentation?.title ?? "";
+  const doc = await createDocument(assets, title, Boolean(presentation));
+  const w = new Writer(doc, DARK, SLIDE, () => undefined);
+  const studio = createStudio(assets);
+  for (const [i, slide] of (presentation?.slides ?? []).entries())
+    await fitSlide(w, studio, slide, i, coverTag(presentation!, slide));
+
+  if (cls && (cls.theory || cls.concepts?.length || cls.activity)) {
+    openSheets(w);
+    drawStudyMaterial(w, cls);
+  }
+  return finish(w, studio, title, presentation?.slides.length ?? 0);
+}
+
+/** Arma el PDF de una guía de actividades, una preentrega o un proyecto final. */
+export async function buildSheetPdf(sheet: PdfSheet, assets: PdfAssets): Promise<jsPDF> {
+  const doc = await createDocument(assets, `${sheet.kind}: ${sheet.title}`, false);
+  const w = new Writer(doc, LIGHT, SHEET, () => undefined);
+  openSheets(w);
+  drawSheet(w, sheet);
+  return finish(w, createStudio(assets), sheet.title, 0);
 }
 
 async function toBase64(response: Response) {
@@ -669,27 +1049,54 @@ async function toBase64(response: Response) {
   return btoa(binary);
 }
 
+async function loadImage(src: string) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+function paint(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  return { canvas, context: canvas.getContext("2d") };
+}
+
 /** Pasa la imagen por un lienzo: así un SVG o un PNG terminan en un formato que el PDF acepta. */
-async function rasterize(src: string) {
+async function rasterize(src: string, fade?: boolean): Promise<Picture | null> {
   try {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = src;
-    await img.decode();
+    const img = await loadImage(src);
     const width = img.naturalWidth || 800;
     const height = img.naturalHeight || 450;
-    const factor = Math.min(2.5, 2000 / width);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(width * factor);
-    canvas.height = Math.round(height * factor);
-    const context = canvas.getContext("2d");
+    const factor = src.endsWith(".svg") ? Math.min(2, 1600 / width) : Math.min(1, 1600 / width);
+    const { canvas, context } = paint(width * factor, height * factor);
     if (!context) return null;
-    context.fillStyle = `rgb(${DARK.background.join(",")})`;
+    context.fillStyle = slideColors.dark;
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return { data: canvas.toDataURL("image/jpeg", 0.92), width, height };
+    if (fade) {
+      const gradient = context.createLinearGradient(0, 0, canvas.width, 0);
+      for (const [at, opacity] of coverFade)
+        gradient.addColorStop(at, `rgba(${c(slideColors.dark).join(",")},${opacity})`);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    return { data: canvas.toDataURL("image/jpeg", 0.85), width, height };
   } catch {
     // Una imagen de otro sitio puede no permitir la copia: el PDF lleva su descripción.
+    return null;
+  }
+}
+
+async function rasterizeIcon(svg: string) {
+  try {
+    const img = await loadImage(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
+    const { canvas, context } = paint(96, 96);
+    context?.drawImage(img, 0, 0, 96, 96);
+    return context ? canvas.toDataURL("image/png") : null;
+  } catch {
     return null;
   }
 }
@@ -703,15 +1110,28 @@ export const pdfFileName = (title: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 70)}.pdf`;
 
-export async function downloadClassPdf(presentation: Presentation, cls?: CurriculumClass) {
+/** Tipografías e imágenes leídas desde el navegador. */
+export async function browserAssets(): Promise<PdfAssets> {
   const [regular, bold, mono] = await Promise.all(
     (["regular", "bold", "mono"] as const).map(async (key) =>
       toBase64(await fetch(`/fonts/${FONTS[key].file}`)),
     ),
   );
-  const doc = await buildClassPdf(presentation, cls, {
+  return {
     fonts: { regular: regular!, bold: bold!, mono: mono! },
     image: rasterize,
-  });
-  doc.save(pdfFileName(cls?.title ?? presentation.title));
+    icon: rasterizeIcon,
+  };
+}
+
+/** Descarga las diapositivas, el material de estudio o los dos en un solo archivo. */
+export async function downloadClassPdf(presentation?: Presentation, cls?: CurriculumClass) {
+  const doc = await buildClassPdf(presentation, cls, await browserAssets());
+  const title = cls?.title ?? presentation?.title ?? "clase";
+  doc.save(pdfFileName(presentation ? title : `guia de estudio ${title}`));
+}
+
+export async function downloadSheetPdf(sheet: PdfSheet) {
+  const doc = await buildSheetPdf(sheet, await browserAssets());
+  doc.save(pdfFileName(`${sheet.kind} ${sheet.title}`));
 }

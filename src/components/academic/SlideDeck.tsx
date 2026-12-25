@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Loader2,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CurriculumClass, Presentation } from "@/data/curriculum-types";
 import { cn } from "@/lib/utils";
-import { Diagram } from "./Diagram";
-import { InlineText } from "./RichText";
+import { SlideView } from "./SlideView";
 
 /**
- * Visor de la presentación previa a una clase. Fondo oscuro, tipografía grande y código legible.
+ * Visor de una presentación. El aspecto de las diapositivas está en slide-theme.ts.
  * Se navega con los botones, con las flechas del teclado o deslizando el dedo en el celular.
  */
 export function SlideDeck({
@@ -16,7 +23,7 @@ export function SlideDeck({
   className,
 }: {
   presentation: Presentation;
-  /** La clase de la presentación: su material de estudio se agrega al PDF. */
+  /** La clase de la presentación: permite descargar también su material de estudio. */
   cls?: CurriculumClass;
   className?: string;
 }) {
@@ -46,11 +53,13 @@ export function SlideDeck({
     else if (el.requestFullscreen) await el.requestFullscreen();
   }
 
-  async function downloadPdf() {
+  async function downloadPdf(what: "diapositivas" | "estudio") {
     setPdf("preparando");
     try {
       const { downloadClassPdf } = await import("@/lib/class-pdf");
-      await downloadClassPdf(presentation, cls);
+      await (what === "estudio"
+        ? downloadClassPdf(undefined, cls)
+        : downloadClassPdf(presentation));
       setPdf("listo");
     } catch {
       setPdf("error");
@@ -106,13 +115,24 @@ export function SlideDeck({
               <Button
                 variant="ghost"
                 className="h-11 px-3"
-                onClick={downloadPdf}
+                onClick={() => downloadPdf("diapositivas")}
                 disabled={pdf === "preparando"}
                 aria-label={pdf === "preparando" ? "Preparando el PDF" : "Descargar PDF"}
               >
                 {pdf === "preparando" ? <Loader2 className="animate-spin" /> : <Download />} PDF
               </Button>
             ))}
+          {presentation.pdfDownloadEnabled && cls?.theory && (
+            <Button
+              variant="ghost"
+              className="h-11 px-3"
+              onClick={() => downloadPdf("estudio")}
+              disabled={pdf === "preparando"}
+              aria-label="Descargar material de estudio"
+            >
+              <BookOpen /> <span className="hidden sm:inline">Estudio</span>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -132,74 +152,12 @@ export function SlideDeck({
       )}
 
       <div
-        className={cn(
-          "flex min-h-[22rem] flex-1 flex-col justify-center px-6 py-8 sm:min-h-[28rem] sm:px-12 sm:py-12",
-          fullscreen && "px-[8vw]",
-        )}
+        className={cn(fullscreen && "flex flex-1 flex-col justify-center overflow-y-auto")}
         aria-live="polite"
       >
-        <p className="label-mono text-teal">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-        </p>
-        <h2
-          className={cn(
-            "mt-4 text-balance text-3xl font-extrabold leading-tight sm:text-5xl",
-            fullscreen && "sm:text-6xl",
-          )}
-        >
-          {slide.title}
-        </h2>
-        {slide.points && slide.points.length > 0 && (
-          <ul className="mt-6 max-w-3xl space-y-3 text-lg leading-8 text-foreground/85 sm:text-xl">
-            {slide.points.map((point) => (
-              <li key={point} className="flex gap-3">
-                <span
-                  className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-teal"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0">
-                  <InlineText text={point} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {slide.diagram && <Diagram diagram={slide.diagram} />}
-        {slide.image && (
-          // En el celular la imagen conserva un ancho legible y se desliza dentro de su recuadro.
-          <>
-            <div
-              className="mt-6 w-fit max-w-full overflow-x-auto rounded-xl border border-border"
-              tabIndex={0}
-              role="group"
-              aria-label="Imagen de la diapositiva"
-            >
-              <img
-                src={slide.image}
-                alt={slide.imageAlt ?? ""}
-                className={cn(
-                  "h-auto max-w-full",
-                  slide.image.startsWith("/material/") && "min-w-[34rem]",
-                )}
-              />
-            </div>
-            {slide.image.startsWith("/material/") && (
-              <p className="mt-2 text-sm text-muted-foreground sm:hidden">
-                Desliza la imagen para verla completa.
-              </p>
-            )}
-          </>
-        )}
-        {slide.code && (
-          <pre className="mt-6 max-w-3xl overflow-x-auto rounded-xl border border-border bg-black/40 p-5 font-mono text-sm leading-7 [font-variant-ligatures:none] text-foreground sm:text-base">
-            <code data-language={slide.code.language}>{slide.code.source}</code>
-          </pre>
-        )}
-        {slide.note && (
-          <p className="mt-6 max-w-3xl border-l-2 border-gold pl-4 text-sm leading-6 text-muted-foreground sm:text-base">
-            <InlineText text={slide.note} />
-          </p>
-        )}
+        <div className={cn(fullscreen && "mx-auto w-full max-w-[calc((100vh-8.5rem)*16/9)]")}>
+          <SlideView slide={slide} index={index} presentation={presentation} />
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
@@ -211,14 +169,9 @@ export function SlideDeck({
         >
           <ChevronLeft /> Anterior
         </Button>
-        <div className="hidden gap-1.5 sm:flex" aria-hidden="true">
-          {presentation.slides.map((s, i) => (
-            <span
-              key={s.id}
-              className={cn("h-1.5 w-5 rounded-full", i === index ? "bg-teal" : "bg-border")}
-            />
-          ))}
-        </div>
+        <p className="text-sm tabular-nums text-muted-foreground">
+          {index + 1} de {total}
+        </p>
         <Button className="min-h-11" onClick={() => go(1)} disabled={index === total - 1}>
           Siguiente <ChevronRight />
         </Button>

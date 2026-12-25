@@ -1,0 +1,324 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { LogoMark } from "@/components/brand/Logo";
+import type { Presentation, Slide } from "@/data/curriculum-types";
+import { photoCredit, photos } from "@/data/material/fotos";
+import { slideIcons } from "@/lib/slide-icons";
+import {
+  coverFade,
+  coverTag,
+  hexToRgb,
+  iconCircles,
+  pointIcons,
+  pointsInColumns,
+  slideColors,
+  slideLook,
+  slideTexture,
+  splitTitle,
+  type PointIcon,
+} from "@/lib/slide-theme";
+import { cn } from "@/lib/utils";
+import { Diagram } from "./Diagram";
+import { InlineText } from "./RichText";
+
+/** Colores de la diapositiva como variables: Diagram e InlineText los heredan. */
+function lookStyle(light: boolean): CSSProperties {
+  const k = slideColors;
+  return {
+    "--slide-bg": light ? k.light : k.dark,
+    "--slide-text": light ? k.ink : k.white,
+    "--slide-soft": light ? k.lightSoft : k.darkSoft,
+    "--slide-panel": light ? k.lightPanel : k.darkPanel,
+    "--slide-border": light ? k.lightBorder : k.darkBorder,
+    "--slide-accent": light ? k.ink : k.lime,
+    "--slide-code": light ? k.lightCode : k.lime,
+    "--slide-head": light ? k.ink : k.lime,
+    "--slide-head-text": light ? k.white : k.ink,
+    "--slide-lime": k.lime,
+    "--slide-bar": light ? iconCircles[1].fill : k.lime,
+    // Los fragmentos de `código` de RichText usan los colores del sitio: aquí toman los de la hoja.
+    "--muted": light ? k.lightPanel : k.darkPanel,
+    "--foreground": light ? k.ink : k.white,
+    backgroundColor: "var(--slide-bg)",
+    color: "var(--slide-text)",
+  } as CSSProperties;
+}
+
+function CircleIcon({ point, index, large }: { point: PointIcon; index: number; large?: boolean }) {
+  const nodes = point.icon ? slideIcons[point.icon] : undefined;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full font-bold",
+        large ? "size-[3.4em]" : "size-[1.75em]",
+      )}
+      style={{ backgroundColor: point.fill, color: point.stroke }}
+    >
+      {nodes ? (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-[56%]"
+        >
+          {nodes.map(([Tag, attrs], i) => {
+            const Shape = Tag as "path";
+            return <Shape key={i} {...attrs} />;
+          })}
+        </svg>
+      ) : (
+        <span className={large ? "text-[1.5em]" : "text-[0.9em]"}>{index + 1}</span>
+      )}
+    </span>
+  );
+}
+
+function Title({ slide, light, className }: { slide: Slide; light: boolean; className?: string }) {
+  const [before, strong, after] = splitTitle(slide.title, slide.highlight);
+  return (
+    <h2 className={cn(className, "text-balance font-extrabold leading-[1.15]")}>
+      {before}
+      <span
+        className={light ? "box-decoration-clone px-[0.08em]" : undefined}
+        style={
+          light
+            ? { backgroundColor: "var(--slide-lime)", color: slideColors.ink }
+            : { color: "var(--slide-lime)" }
+        }
+      >
+        {strong}
+      </span>
+      {after}
+    </h2>
+  );
+}
+
+function Brand({ light }: { light: boolean }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-2" aria-hidden="true">
+      <LogoMark className="size-[1.7em]" />
+      <span className="text-[0.85em] font-extrabold tracking-tight">
+        NODO<span style={{ color: light ? "#0d7a70" : "#2dc8b8" }}>TECH</span>
+      </span>
+    </span>
+  );
+}
+
+function Points({ slide }: { slide: Slide }) {
+  const points = slide.points?.filter(Boolean) ?? [];
+  if (!points.length) return null;
+  const alone = !slide.diagram && !slide.code && !slide.image;
+  if (points.length === 1 || slide.code)
+    return (
+      <div className={cn("max-w-[48em] space-y-[0.5em]", alone && "text-[1.35em] leading-normal")}>
+        {points.map((point, i) => (
+          <p key={i}>
+            <InlineText text={point} />
+          </p>
+        ))}
+      </div>
+    );
+  const icons = pointIcons(points, slide.id === "repaso");
+  if (alone && pointsInColumns(points))
+    return (
+      <ul className="grid gap-[1.4em] sm:auto-cols-fr sm:grid-flow-col">
+        {points.map((point, i) => (
+          <li
+            key={i}
+            className="flex min-w-0 items-center gap-4 sm:flex-col sm:gap-[1em] sm:text-center"
+          >
+            <CircleIcon point={icons[i]!} index={i} large />
+            <span className="min-w-0 text-[1.05em] leading-snug">
+              <InlineText text={point} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  return (
+    <ul
+      className={cn(
+        "grid gap-x-[2em] gap-y-[0.7em]",
+        alone && points.length >= 5 && "sm:grid-cols-2",
+      )}
+    >
+      {points.map((point, i) => (
+        <li key={i} className="flex min-w-0 gap-[0.9em]">
+          <CircleIcon point={icons[i]!} index={i} />
+          <span className="min-w-0 pt-[0.15em] leading-normal">
+            <InlineText text={point} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Cover({ slide, presentation }: { slide: Slide; presentation: Presentation }) {
+  const photo = slide.photo ? photos[slide.photo] : undefined;
+  const dark = hexToRgb(slideColors.dark).join(" ");
+  const stops = (to: string) =>
+    `linear-gradient(${to}, ${coverFade.map(([at, o]) => `rgb(${dark} / ${o}) ${at * 100}%`).join(", ")})`;
+  const [first, ...rest] = (slide.points ?? []).filter(Boolean);
+  return (
+    <div className="flex flex-1 flex-col sm:flex-row">
+      {photo && (
+        <figure className="relative h-44 w-full sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-1/2">
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            className="absolute inset-0 hidden sm:block"
+            style={{ background: stops("90deg") }}
+          />
+          <div className="absolute inset-0 sm:hidden" style={{ background: stops("0deg") }} />
+          <figcaption className="absolute bottom-1.5 right-1.5 max-w-[90%] rounded bg-black/70 px-1.5 py-0.5 text-[10px] leading-4 text-white">
+            <a
+              href={photo.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
+              {photoCredit(photo)}
+            </a>
+          </figcaption>
+        </figure>
+      )}
+      <div
+        className={cn(
+          "relative flex min-w-0 flex-1 flex-col justify-center gap-[0.9em] p-6 sm:px-[3.3em] sm:py-[2em]",
+          photo && "sm:max-w-[54%]",
+        )}
+      >
+        <Brand light={false} />
+        <p className="mt-[1em] text-[0.95em] font-bold" style={{ color: "var(--slide-lime)" }}>
+          {coverTag(presentation, slide)}
+        </p>
+        <Title slide={slide} light={false} className="text-[2em] sm:text-[2.7em]" />
+        {first && (
+          <p className="leading-normal">
+            <InlineText text={first} />
+          </p>
+        )}
+        {rest.map((point, i) => (
+          <p key={i} className="leading-normal" style={{ color: "var(--slide-soft)" }}>
+            <InlineText text={point} />
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Tamaño de la letra, en porcentaje del ancho, desde el más grande. */
+const sizes = [2.35, 2.1, 1.9, 1.7, 1.55, 1.4];
+
+/**
+ * Una diapositiva en 16:9. En pantallas anchas la letra crece con la hoja y baja si el contenido no
+ * entra; en el celular la hoja toma el alto que necesita para que se lea sin ampliar.
+ */
+export function SlideView({
+  slide,
+  index,
+  presentation,
+}: {
+  slide: Slide;
+  index: number;
+  presentation: Presentation;
+}) {
+  const look = slideLook(slide, index);
+  const light = look === "clara";
+  const ref = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+
+  useLayoutEffect(() => setStep(0), [slide]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || step >= sizes.length - 1) return;
+    const tall = el.offsetWidth >= 640 && el.offsetHeight > (el.offsetWidth * 9) / 16 + 2;
+    if (tall) setStep((s) => s + 1);
+  }, [step, slide]);
+
+  return (
+    <div className="[container-type:inline-size]">
+      <div
+        ref={ref}
+        data-look={look}
+        className="relative flex min-h-[24rem] flex-col text-[1.0625rem] sm:aspect-video sm:min-h-auto sm:text-[length:max(0.95rem,var(--slide-size))]"
+        style={
+          {
+            ...lookStyle(light),
+            "--slide-size": `${sizes[step]}cqw`,
+            ...(look === "oscura"
+              ? { backgroundImage: `url(${slideTexture})`, backgroundSize: "cover" }
+              : {}),
+          } as CSSProperties
+        }
+      >
+        {look === "portada" ? (
+          <Cover slide={slide} presentation={presentation} />
+        ) : (
+          <div className="flex flex-1 flex-col px-6 py-6 sm:px-[2.6em] sm:py-[1.9em]">
+            <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+              <Title slide={slide} light={light} className="min-w-0 text-[1.65em] sm:text-[2em]" />
+              <Brand light={light} />
+            </div>
+            <div className="flex flex-1 flex-col justify-center gap-[1.1em] py-[1.4em]">
+              <Points slide={slide} />
+              {slide.diagram && <Diagram diagram={slide.diagram} />}
+              {slide.image && (
+                // En el celular la imagen conserva un ancho legible y se desliza dentro de su recuadro.
+                <div>
+                  <div
+                    className="mx-auto w-fit max-w-full overflow-x-auto rounded-xl"
+                    tabIndex={0}
+                    role="group"
+                    aria-label="Imagen de la diapositiva"
+                  >
+                    <img
+                      src={slide.image}
+                      alt={slide.imageAlt ?? ""}
+                      className={cn(
+                        "h-auto max-w-full sm:max-h-[33cqw]",
+                        slide.image.startsWith("/material/") && "min-w-[34rem] sm:min-w-0",
+                      )}
+                    />
+                  </div>
+                  {slide.image.startsWith("/material/") && (
+                    <p className="mt-2 text-sm sm:hidden" style={{ color: "var(--slide-soft)" }}>
+                      Desliza la imagen para verla completa.
+                    </p>
+                  )}
+                </div>
+              )}
+              {slide.code && (
+                <pre
+                  className="overflow-x-auto rounded-xl border p-[1.1em] font-mono text-[0.85em] leading-relaxed [font-variant-ligatures:none]"
+                  style={{
+                    borderColor: "var(--slide-border)",
+                    backgroundColor: "var(--slide-panel)",
+                  }}
+                >
+                  <code data-language={slide.code.language}>{slide.code.source}</code>
+                </pre>
+              )}
+              {slide.note && (
+                <p
+                  className="border-l-4 pl-[0.9em] text-[0.85em] leading-normal"
+                  style={{ borderColor: "var(--slide-lime)", color: "var(--slide-soft)" }}
+                >
+                  <InlineText text={slide.note} />
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { getCourse } from "@/data/catalog";
 import { getProgramCurriculum } from "@/data/curricula";
 import type { CurriculumClass } from "@/data/curriculum-types";
+import { isMaterialReady, loadMaterial } from "@/data/material";
 import { completeClass, type ClassImages, type CourseGuides } from "./complete";
 import type { ClassContent } from "./define";
 
@@ -60,7 +61,7 @@ async function loadSource(source: string): Promise<CourseContent | undefined> {
   return Object.fromEntries(
     Object.entries(content.default).map(([title, cls]) => [
       title,
-      completeClass(title, cls, guides?.default[title], images?.default[title]),
+      completeClass(title, cls, guides?.default[title], images?.default[title], source),
     ]),
   );
 }
@@ -90,17 +91,18 @@ function sourcesOf(slug: string) {
 
 /** true si no hay contenido por descargar o si ya está descargado. */
 export function isClassContentReady(slug: string) {
-  return sourcesOf(slug).every((source) => cache.has(source));
+  return isMaterialReady(slug) && sourcesOf(slug).every((source) => cache.has(source));
 }
 
 export async function loadClassContent(slug: string) {
-  await Promise.all(
-    sourcesOf(slug).map(async (source) => {
+  await Promise.all([
+    loadMaterial(slug),
+    ...sourcesOf(slug).map(async (source) => {
       if (cache.has(source)) return;
       const content = await loadSource(source);
       if (content) cache.set(source, content);
     }),
-  );
+  ]);
   return cache.get(slug);
 }
 

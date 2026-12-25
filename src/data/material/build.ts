@@ -1,0 +1,340 @@
+import type {
+  Activity,
+  CurriculumModule,
+  Evaluation,
+  Milestone,
+  Presentation,
+  ProgramCurriculum,
+  Slide,
+} from "@/data/curriculum-types";
+import { certification, completionRules, courseDetails, programDetails } from "@/data/fichas";
+import type { Idea, MilestoneSpec, ModuleSpec, ProgramMaterial } from "./define";
+
+/**
+ * Arma las presentaciones, guías, parciales y preentregas de una carrera o un curso con lo escrito
+ * en `programas/`. Lo que ya existe en otro lugar (clases del módulo, fichas, reglas para terminar)
+ * se toma de ahí, para que un cambio no deje el material contando otra cosa.
+ */
+
+const deck = (title: string, tag: string, objectives: string[], slides: Slide[]): Presentation => ({
+  title,
+  tag,
+  objectives,
+  slides,
+  pdfDownloadEnabled: true,
+});
+
+const idea = (id: string, [title, content, note]: Idea): Slide => ({
+  id,
+  title,
+  ...(Array.isArray(content) ? { points: content } : { diagram: content }),
+  ...(note ? { note } : {}),
+});
+
+/** Pasos numerados en el formato de las instrucciones de una actividad. */
+const numbered = (steps: string[]) => steps.map((step, i) => `${i + 1}. ${step}`).join("\n\n");
+
+const classTitles = (mod: CurriculumModule) =>
+  mod.units.flatMap((unit) => unit.classes.map((cls) => cls.title));
+
+const chunks = <T>(items: T[], size: number) =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+    items.slice(i * size, (i + 1) * size),
+  );
+
+function moduleSlides(mod: CurriculumModule, spec: ModuleSpec): Slide[] {
+  const titles = classTitles(mod);
+  const parts = chunks(
+    titles.map((title, i) => [String(i + 1), title]),
+    7,
+  );
+  return [
+    { id: "portada", title: mod.title, photo: spec.photo, points: [spec.lead] },
+    { id: "por-que", title: spec.why[0], points: [spec.why[1]] },
+    ...parts.map((rows, i): Slide => ({
+      id: `clases-${i + 1}`,
+      title:
+        titles.length === 1
+          ? "La clase de este módulo"
+          : `Las ${titles.length} clases del módulo${parts.length > 1 ? ` (${i + 1} de ${parts.length})` : ""}`,
+      highlight: titles.length === 1 ? "clase" : `${titles.length} clases`,
+      diagram: { kind: "tabla", headers: ["N.º", "Clase"], rows },
+    })),
+    ...spec.ideas.map((item, i) => idea(`idea-${i + 1}`, item)),
+    { id: "antes", title: "Antes de empezar, asegúrate", highlight: "Antes", points: spec.before },
+    {
+      id: "proyecto",
+      title: "Lo que suma a tu proyecto final",
+      highlight: "proyecto final",
+      points: [spec.project],
+    },
+    {
+      id: "guia",
+      title: `Guía de actividades: ${spec.guide.title}`,
+      highlight: "Guía de actividades",
+      look: "clara",
+      points: [
+        `**Para qué:** ${spec.guide.objective}`,
+        `**Tiempo:** unos ${spec.guide.minutes} minutos, cuando te quede bien`,
+        `**Qué entregas:** ${spec.guide.deliverable}`,
+      ],
+    },
+    {
+      id: "repaso",
+      title: "Al cerrar el módulo, responde",
+      highlight: "responde",
+      points: spec.check,
+      note: "Si alguna te cuesta, vuelve a la clase que la explica antes de seguir.",
+    },
+  ];
+}
+
+function guideActivity(spec: ModuleSpec): Activity {
+  const { guide } = spec;
+  return {
+    title: guide.title,
+    kind: "ejercicio",
+    objective: guide.objective,
+    durationMinutes: guide.minutes,
+    instructions: numbered(guide.steps),
+    ...(guide.needs ? { resources: guide.needs } : {}),
+    deliverable: guide.deliverable,
+    criteria: guide.criteria,
+    feedback: guide.feedback,
+  };
+}
+
+function exam(spec: ProgramMaterial["exams"][string]): Evaluation {
+  return {
+    title: spec.title,
+    questions: spec.questions.map((question, i) => question(`p${i + 1}`)),
+    attemptsAllowed: 2,
+    passingGrade: 3,
+  };
+}
+
+const milestone = (slug: string, spec: MilestoneSpec, index: number): Milestone => ({
+  id: `${slug}-preentrega-${index + 1}`,
+  moduleId: `${slug}-${spec.after}`,
+  title: spec.title,
+  objective: spec.objective,
+  instructions: numbered(spec.steps),
+  deliverable: spec.deliverable,
+  criteria: spec.criteria,
+  feedback: spec.feedback,
+  suggestedDays: spec.days,
+});
+
+function welcomeSlides(title: string, rules: string[], spec: ProgramMaterial["welcome"]): Slide[] {
+  return [
+    {
+      id: "portada",
+      title: `Te damos la bienvenida a ${title}`,
+      highlight: title,
+      photo: spec.photo,
+      points: [spec.hello],
+    },
+    { id: "gancho", title: spec.hook[0], points: [spec.hook[1]] },
+    {
+      id: "clase",
+      title: "Así se estudia una clase",
+      highlight: "una clase",
+      diagram: {
+        kind: "flujo",
+        steps: [
+          "Repaso de la anterior",
+          "Diapositivas y material",
+          "Video grabado",
+          "Actividad",
+          "Evaluación",
+        ],
+      },
+      note: "No hay clases en vivo. Entras a la hora que puedas y vuelves a ver lo que necesites.",
+    },
+    {
+      id: "practica",
+      title: "Tres maneras de practicar",
+      highlight: "practicar",
+      diagram: {
+        kind: "comparacion",
+        columns: [
+          {
+            title: "Actividad de clase",
+            items: ["Corta, al final de cada clase", "Usa solo lo que acabas de ver"],
+          },
+          {
+            title: "Guía de actividades",
+            items: ["Una por módulo, a tu ritmo", "Prepara una parte del proyecto final"],
+          },
+          {
+            title: "Preentrega",
+            items: ["Un avance del proyecto, con fecha", "Recibe corrección para mejorarlo"],
+          },
+        ],
+      },
+    },
+    {
+      id: "semana",
+      title: "Tu primera semana",
+      highlight: "primera semana",
+      look: "clara",
+      points: spec.firstWeek,
+    },
+    {
+      id: "terminar",
+      title: "Para terminar vas a necesitar",
+      highlight: "terminar",
+      look: "clara",
+      points: rules,
+    },
+    { id: "ia", title: "Tu aprendizaje y la IA", highlight: "la IA", points: [spec.ai] },
+    {
+      id: "dudas",
+      title: "Dudas de quien empieza",
+      highlight: "Dudas",
+      diagram: { kind: "tabla", headers: ["Pregunta", "Respuesta"], rows: spec.doubts },
+    },
+    {
+      id: "certificado",
+      title: "El certificado",
+      highlight: "certificado",
+      points: [certification],
+    },
+    { id: "cierre", title: "Empieza por la primera clase", points: [spec.closing] },
+  ];
+}
+
+function introSlides(
+  title: string,
+  curriculum: ProgramCurriculum,
+  spec: ProgramMaterial,
+  details: { skills: string[]; entry: string[]; goals: string[] },
+): Slide[] {
+  const several = curriculum.stages.length > 1;
+  const route = curriculum.stages.flatMap((stage, s) => {
+    const parts = chunks(
+      stage.modules.map((mod) => {
+        const titles = classTitles(mod);
+        return [mod.title, titles.length > 3 ? `${titles.length} clases` : titles.join(" · ")];
+      }),
+      6,
+    );
+    return parts.map((rows, i): Slide => ({
+      id: `ruta-${s + 1}-${i + 1}`,
+      title: `${several ? stage.title : "El recorrido"}${parts.length > 1 ? ` (${i + 1} de ${parts.length})` : ""}`,
+      highlight: several ? stage.title : "recorrido",
+      diagram: { kind: "tabla", headers: ["Módulo", "Clases"], rows },
+      ...(i === 0 && details.goals[s] ? { note: details.goals[s] } : {}),
+    }));
+  });
+  const { finalProject } = curriculum;
+  return [
+    { id: "portada", title, photo: spec.intro.photo, points: [spec.intro.lead] },
+    ...spec.intro.ideas.map((item, i) => idea(`idea-${i + 1}`, item)),
+    {
+      id: "logros",
+      title: "Al terminar podrás",
+      highlight: "podrás",
+      look: "oscura",
+      points: details.skills,
+    },
+    ...route,
+    {
+      id: "herramientas",
+      title: "Con qué vas a trabajar",
+      highlight: "trabajar",
+      diagram: { kind: "tabla", headers: ["Herramienta", "Para qué"], rows: spec.intro.tools },
+    },
+    { id: "punto-de-partida", title: "De dónde partes", points: details.entry },
+    {
+      id: "proyecto",
+      title: "Tu proyecto final",
+      highlight: "proyecto",
+      points: [spec.project.brief],
+    },
+    ...(finalProject.steps.length > 1
+      ? [
+          {
+            id: "pasos",
+            title: "El proyecto, paso a paso",
+            highlight: "paso a paso",
+            diagram: { kind: "flujo" as const, steps: finalProject.steps },
+          },
+        ]
+      : []),
+    {
+      id: "preentregas",
+      title: spec.milestones.length === 1 ? "Tu preentrega" : "Tus preentregas",
+      diagram: {
+        kind: "tabla",
+        headers: ["Avance", "Qué entregas"],
+        rows: spec.milestones.map((m) => [m.title, m.deliverable]),
+      },
+      note: "Las fechas de tu grupo aparecen en el aula.",
+    },
+    {
+      id: "cierre",
+      title: "Listo para el primer módulo",
+      highlight: "primer módulo",
+      points: [spec.intro.closing],
+    },
+  ];
+}
+
+/** Completa un temario con el material de su carrera o curso. Lo que el temario ya traía se respeta. */
+export function withMaterial(
+  type: string,
+  title: string,
+  curriculum: ProgramCurriculum,
+  spec: ProgramMaterial | undefined,
+): ProgramCurriculum {
+  if (!spec) return curriculum;
+  const slug = curriculum.programSlug;
+  const program = type === "program" ? programDetails[slug] : undefined;
+  const course = type === "course" ? courseDetails[slug] : undefined;
+  const details = {
+    skills: program?.competencies ?? course?.outcomes ?? [],
+    entry: program ? program.requirements : course ? [course.entryProfile] : [],
+    goals: program?.stageGoals ?? [],
+  };
+  const rules = [...completionRules, ...(program?.completion ?? course?.approval ?? [])];
+  return {
+    ...curriculum,
+    welcome:
+      curriculum.welcome ??
+      deck(`Bienvenida a ${title}`, "Bienvenida", [], welcomeSlides(title, rules, spec.welcome)),
+    intro:
+      curriculum.intro ??
+      deck(
+        `Introducción a ${title}`,
+        "Introducción",
+        details.skills,
+        introSlides(title, curriculum, spec, details),
+      ),
+    milestones: curriculum.milestones ?? spec.milestones.map((item, i) => milestone(slug, item, i)),
+    finalProject: { ...spec.project, ...curriculum.finalProject },
+    stages: curriculum.stages.map((stage) => ({
+      ...stage,
+      modules: stage.modules.map((mod, i) => {
+        const key = mod.id.slice(slug.length + 1);
+        const own = spec.modules[key];
+        const test = spec.exams[key];
+        return {
+          ...(own
+            ? {
+                presentation: deck(
+                  mod.title,
+                  `Módulo ${curriculum.stages.slice(0, curriculum.stages.indexOf(stage)).reduce((n, s) => n + s.modules.length, i + 1)}`,
+                  [],
+                  moduleSlides(mod, own),
+                ),
+                guide: guideActivity(own),
+              }
+            : {}),
+          ...(test ? { exam: exam(test) } : {}),
+          ...mod,
+        };
+      }),
+    })),
+  };
+}

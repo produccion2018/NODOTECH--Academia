@@ -2,14 +2,14 @@
 
 export const W = 800;
 export const C = {
-  fondo: "#0b1322",
-  panel: "#142036",
-  panel2: "#1c2b45",
-  linea: "#34476a",
-  texto: "#eef2f8",
-  suave: "#b4c0d3",
-  teal: "#35c9b8",
-  oro: "#e2bb62",
+  fondo: "#0a0a0b",
+  panel: "#17181a",
+  panel2: "#232529",
+  linea: "#4b4e55",
+  texto: "#ffffff",
+  suave: "#c3c6cc",
+  teal: "#c6ff3d",
+  oro: "#ffd23f",
   rojo: "#f29191",
 };
 const SANS = "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";

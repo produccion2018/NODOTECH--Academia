@@ -5,6 +5,7 @@ import type {
   ScriptPart,
   Slide,
 } from "@/data/curriculum-types";
+import { coverPhoto } from "@/data/material/portadas";
 import { stablePosition, type ClassContent } from "./define";
 
 /**
@@ -122,6 +123,7 @@ function buildSlides(
   title: string,
   cls: ClassContent,
   guide: ClassGuide,
+  source: string,
   image?: ClassImage,
 ): Slide[] {
   const own = cls.presentation?.slides ?? [];
@@ -129,11 +131,22 @@ function buildSlides(
   const showExample =
     codeLanguages.includes(cls.exampleLanguage ?? "") && example.split("\n").length <= maxCodeLines;
   return [
-    { id: "portada", title, points: [cls.description ?? "", `Hoy: ${cls.topics.join(" · ")}`] },
-    { id: "objetivo", title: "Al terminar vas a poder", points: cls.objectives ?? [] },
+    {
+      id: "portada",
+      title,
+      photo: coverPhoto(source, title),
+      points: [cls.description ?? "", `Hoy: ${cls.topics.join(" · ")}`],
+    },
+    {
+      id: "objetivo",
+      title: "Al terminar vas a poder",
+      highlight: "vas a poder",
+      points: cls.objectives ?? [],
+    },
     {
       id: "conceptos",
       title: "Palabras que necesitas",
+      highlight: "Palabras",
       points: (cls.concepts ?? []).map((c) => `**${c.term}**: ${c.definition}`),
     },
     ...(image
@@ -185,13 +198,20 @@ export function completeClass(
   cls: ClassContent,
   guide?: ClassGuide,
   image?: ClassImage,
+  /** Archivo del que sale la clase: decide la fotografía de la portada. */
+  source = "",
 ): ClassContent {
   if (!guide) return cls;
   const { activity } = guide;
   return {
     ...cls,
     ...(cls.presentation
-      ? { presentation: { ...cls.presentation, slides: buildSlides(title, cls, guide, image) } }
+      ? {
+          presentation: {
+            ...cls.presentation,
+            slides: buildSlides(title, cls, guide, source, image),
+          },
+        }
       : {}),
     ...(cls.activity
       ? {

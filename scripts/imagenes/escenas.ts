@@ -161,7 +161,7 @@ function elementos(
       const alto = renglones.length * 22 + 14;
       const bx = tipo === "yo" ? x + w - an : x;
       cuerpo += caja(bx, y, an, alto, {
-        fill: tipo === "yo" ? "#1d5b58" : C.panel2,
+        fill: tipo === "yo" ? "#2f3f10" : C.panel2,
         stroke: "none",
         rx: 12,
       });
@@ -326,7 +326,7 @@ const hoja: Escena = (lineas, extra) => {
     f.forEach((v, c) => {
       const marca = v[0] === "*" ? C.oro : v[0] === "!" ? C.rojo : null;
       const val = marca ? v.slice(1) : v;
-      cuerpo += `<rect x="${r(cx)}" y="${y}" width="${r(an[c]!)}" height="${alto}" fill="${marca ? "#2c3040" : C.panel}" stroke="${marca ?? C.linea}" stroke-width="${marca ? 2 : 0.8}"/>`;
+      cuerpo += `<rect x="${r(cx)}" y="${y}" width="${r(an[c]!)}" height="${alto}" fill="${marca ? "#2a2d22" : C.panel}" stroke="${marca ?? C.linea}" stroke-width="${marca ? 2 : 0.8}"/>`;
       const num = /^[-$]? ?(\d{1,3}(\.\d{3})+|\d+)([.,]\d+)? ?%?$/.test(val);
       cuerpo += texto(num ? cx + an[c]! - 9 : cx + 9, y + 23, val, {
         size,
@@ -612,7 +612,7 @@ const anidado: Escena = (lineas) => {
   cajas.forEach((c, i) => {
     const x = M + i * 34;
     cuerpo += caja(x, y, c.w, h, {
-      fill: [C.panel, C.panel2, "#1d4a4d", "#24504a"][i] ?? C.panel,
+      fill: [C.panel, C.panel2, "#2b3a12", "#36481a"][i] ?? C.panel,
       stroke: i === n - 1 ? C.oro : C.linea,
     });
     c.renglones.forEach(

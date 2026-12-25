@@ -47,6 +47,8 @@ export type Slide = {
 
 export type Presentation = {
   title: string;
+  /** Rótulo corto de la portada: «Bienvenida», «Módulo 3». Sin este dato dice «Clase». */
+  tag?: string;
   objectives: string[];
   slides: Slide[];
   /** El propietario decide si el PDF se puede descargar. */

@@ -1,6 +1,8 @@
 import { getCourse, getProgram, type Course } from "@/data/catalog";
 import { cachedClassContent, withClassContent } from "@/data/classes";
 import { getProgramCurriculum } from "@/data/curricula";
+import { cachedMaterial } from "@/data/material";
+import { withMaterial } from "@/data/material/build";
 import type { ProgramCurriculum } from "@/data/curriculum-types";
 import { useQuery } from "@tanstack/react-query";
 import { db, usesNeon } from "@/integrations/db/client";
@@ -40,8 +42,7 @@ export function courseCurriculum(course: Course): ProgramCurriculum {
   };
 }
 
-/** Temario base de un programa o curso, antes de los cambios hechos en el panel. */
-export function baseCurriculum(type: string, slug: string): ProgramCurriculum | undefined {
+function classesCurriculum(type: string, slug: string): ProgramCurriculum | undefined {
   if (type === "program") {
     const curriculum = getProgramCurriculum(slug);
     return (
@@ -62,6 +63,16 @@ export function baseCurriculum(type: string, slug: string): ProgramCurriculum | 
   }
   const course = getCourse(slug);
   return course ? courseCurriculum(course) : undefined;
+}
+
+/**
+ * Temario base de un programa o curso, con su material, antes de los cambios hechos en el panel. El
+ * material aparece cuando `useClassContent` terminó de descargarlo.
+ */
+export function baseCurriculum(type: string, slug: string): ProgramCurriculum | undefined {
+  const curriculum = classesCurriculum(type, slug);
+  const title = (type === "program" ? getProgram(slug) : getCourse(slug))?.title ?? "";
+  return curriculum && withMaterial(type, title, curriculum, cachedMaterial(slug));
 }
 
 export function findOverride(rows: ContentRow[] | undefined, type: string, slug: string) {
