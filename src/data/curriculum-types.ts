@@ -18,9 +18,20 @@ export type SlideDiagram =
   | { kind: "tabla"; headers: string[]; rows: string[][] }
   | { kind: "barras"; items: { label: string; value: number }[]; unit?: string };
 
+export type SlideLook = "portada" | "oscura" | "clara";
+
 export type Slide = {
   id: string;
   title: string;
+  /** Parte del título que se destaca en color. Sin este dato se elige la palabra más fuerte. */
+  highlight?: string;
+  /**
+   * Aspecto: «portada» (oscura, con fotografía), «oscura» o «clara» (hoja blanca para explicar).
+   * Sin este dato lo decide el visor según lo que trae la diapositiva.
+   */
+  look?: SlideLook;
+  /** Fotografía de fondo de una portada: clave de src/data/material/fotos.ts. */
+  photo?: string;
   /** Párrafos o viñetas de la diapositiva. */
   points?: string[];
   /** Imagen ilustrativa opcional (URL pública). */
@@ -157,6 +168,42 @@ export type CurriculumModule = {
   /** Curso de la etapa al que pertenece el módulo (id de `CurriculumStage.courses`). */
   course?: string;
   units: CurriculumUnit[];
+  /** Presentación que abre el módulo. */
+  presentation?: Presentation;
+  /** Guía de actividades: práctica por cuenta propia que prepara el proyecto final. */
+  guide?: Activity;
+  /** Parcial. Solo en el módulo que cierra una etapa o el curso. */
+  exam?: Evaluation;
+};
+
+/**
+ * Preentrega: avance del proyecto final que se entrega y recibe corrección. La fecha límite de cada
+ * grupo se configura en el panel; `suggestedDays` son los días sugeridos desde el inicio.
+ */
+export type Milestone = {
+  id: string;
+  /** Módulo después del cual se entrega. */
+  moduleId: string;
+  title: string;
+  objective: string;
+  instructions: string;
+  resources?: string[];
+  deliverable: string;
+  criteria: string[];
+  /** Orientación que recibe el estudiante al corregir. */
+  feedback: string;
+  suggestedDays?: number;
+};
+
+export type FinalProject = {
+  title: string;
+  steps: string[];
+  /** Situación de partida y lo que se construye. */
+  brief?: string;
+  /** Lo que el proyecto debe tener para aprobarse. */
+  requirements?: string[];
+  deliverables?: string[];
+  criteria?: string[];
 };
 
 /** Curso dentro de una etapa de carrera: Carrera → etapas → cursos → módulos → unidades → clases. */
@@ -192,7 +239,13 @@ export type ProgramCurriculum = {
   /** Los temarios son una propuesta inicial, editable desde el panel. */
   status: PublishStatus;
   stages: CurriculumStage[];
-  finalProject: { title: string; steps: string[] };
+  finalProject: FinalProject;
+  /** Presentación de bienvenida a NODOTECH y a la carrera o el curso. */
+  welcome?: Presentation;
+  /** Presentación de introducción: qué se aprende, cómo se recorre y qué se construye. */
+  intro?: Presentation;
+  /** Preentregas del proyecto final, en orden. */
+  milestones?: Milestone[];
 };
 
 /** Cuenta clases de un temario de carrera. */
