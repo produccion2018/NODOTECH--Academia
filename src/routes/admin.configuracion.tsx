@@ -35,6 +35,14 @@ const noticeEvents = [
   ["certificado", "Al estudiante: certificado emitido"],
 ] as const;
 
+/** Hora (Colombia) a la que se habilita el video de una clase en cada turno. */
+const shiftDefaults: Record<string, string> = {
+  Mañana: "09:00",
+  Tarde: "14:00",
+  Noche: "19:00",
+  "Fines de semana": "09:00",
+};
+
 /** Datos institucionales y parámetros. Todo se guarda en la base (institution_settings) y queda en la auditoría. */
 function SettingsAdmin() {
   const queryClient = useQueryClient();
@@ -55,6 +63,7 @@ function SettingsAdmin() {
   const [evaluation, setEvaluation] = useState<EvaluationDefaults>(evaluationDefaults);
   const [message, setMessage] = useState("");
   const [notices, setNotices] = useState<Record<string, boolean>>({});
+  const [shifts, setShifts] = useState<Record<string, string>>(shiftDefaults);
 
   useEffect(() => {
     const s = settings.data;
@@ -71,6 +80,8 @@ function SettingsAdmin() {
     if (s["politicas"]) setPolicy((prev) => ({ ...prev, ...(s["politicas"] as object) }));
     if (s["notificaciones"] && typeof s["notificaciones"] === "object")
       setNotices(s["notificaciones"] as Record<string, boolean>);
+    if (s["turnos"] && typeof s["turnos"] === "object")
+      setShifts((prev) => ({ ...prev, ...(s["turnos"] as Record<string, string>) }));
     if (s["evaluacion"])
       setEvaluation((prev) => ({ ...prev, ...(s["evaluacion"] as Partial<EvaluationDefaults>) }));
   }, [settings.data]);
@@ -228,6 +239,37 @@ function SettingsAdmin() {
             onClick={() => save("evaluacion", evaluation, "Parámetros de evaluación")}
           >
             Guardar parámetros
+          </Button>
+        </section>
+
+        <section className="rounded-2xl border bg-card p-5" aria-label="Turnos">
+          <h2 className="font-bold text-foreground">Turnos de los videos</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            El estudiante elige su turno al inscribirse. El día de estreno de una clase, su video se
+            habilita a esta hora (Colombia). «Fines de semana» se habilita el sábado siguiente.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {Object.keys(shiftDefaults).map((turno) => (
+              <div key={turno} className="space-y-1">
+                <Label htmlFor={`turno-${turno}`}>{turno}</Label>
+                <Input
+                  id={`turno-${turno}`}
+                  name={`turno-${turno}`}
+                  type="time"
+                  value={shifts[turno] ?? ""}
+                  onChange={(e) => setShifts({ ...shifts, [turno]: e.target.value })}
+                  className="min-h-11"
+                />
+              </div>
+            ))}
+          </div>
+          <Button
+            className="mt-4 min-h-11"
+            name="guardar-turnos"
+            disabled={Object.values(shifts).some((h) => !/^\d{2}:\d{2}$/.test(h))}
+            onClick={() => save("turnos", shifts, "Turnos de los videos")}
+          >
+            Guardar turnos
           </Button>
         </section>
 

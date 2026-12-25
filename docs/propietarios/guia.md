@@ -25,10 +25,10 @@ El detalle está en el historial de la rama `fase-0-preparacion` y en los inform
 
 ## 3. Migraciones realizadas
 
-`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `013`, todas aplicadas en Neon:
+`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `014`, todas aplicadas en Neon:
 inscripción única, correos, repaso/trabajo final/certificados, doble factor, docentes por área, blog y
 entregas, oferta cerrada, biblioteca, notas internas protegidas, diapositivas y material por clase, y (013) material generado compartido,
-borradores y versiones del temario y fechas límite de guías y preentregas. Ninguna borra datos.
+borradores y versiones del temario y fechas límite de guías y preentregas, y (014) turno de cada estudiante para habilitar los videos. Ninguna borra datos.
 
 ## 4. Variables de entorno (sin valores)
 
@@ -85,6 +85,17 @@ en el panel y no tiene inscripciones, eliminar. En el editor:
 En el editor, elegir una clase. Pestañas: presentación (diapositivas, imágenes, diagramas, código, vista
 previa y PDF), video (pegar el enlace del video real), guion, práctica, evaluación (preguntas, tiempo,
 intentos, nota mínima) y recursos.
+
+**Videos del clon y turnos:** cada clase tiene la pestaña Video: pegar el enlace de YouTube o Vimeo, poner
+«Estado del video» en publicado y, si se quiere, una «Fecha de estreno». La clase 00 (Bienvenida), la
+Introducción y la presentación de cada módulo también tienen pestaña Video (recuadro «Bienvenida, módulos,
+preentregas y proyecto»). El mismo video sirve para todos los turnos: el día de estreno se habilita a la hora
+del turno que eligió el estudiante al inscribirse (Mañana, Tarde, Noche; Fines de semana pasa al sábado
+siguiente). Antes de esa hora el estudiante ve cuándo se habilita. Las horas se cambian en Configuración →
+«Turnos de los videos» (por defecto 09:00, 14:00, 19:00 y 09:00, hora de Colombia). Sin fecha de estreno el
+video se ve apenas está publicado. Ojo: esto ordena cuándo aparece en el aula; si el video es público en
+YouTube, cualquiera con el enlace lo puede ver antes. Las fechas de estreno de cada clase las definen los
+propietarios.
 **Biblioteca (Panel → Biblioteca):** subir PDF, imágenes y documentos Word, Excel o PowerPoint (hasta 4 MB),
 ordenarlos por carpeta y marcar «Solo para estudiantes aprobados». Para usarlos en una clase: pestaña
 Recursos → «Elegir de la biblioteca», y guardar el temario.

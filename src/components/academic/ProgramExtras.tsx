@@ -6,6 +6,7 @@ import { ClassMaterials } from "@/components/academic/ClassMaterials";
 import { EvaluationForm } from "@/components/academic/EvaluationForm";
 import { InlineText, TheoryText } from "@/components/academic/RichText";
 import { SlideDeck } from "@/components/academic/SlideDeck";
+import { ClassVideoPlayer } from "@/components/academic/ClassVideoPlayer";
 import type {
   Activity,
   CurriculumModule,
@@ -98,13 +99,20 @@ function PresentationBlock({
   id,
   title,
   presentation,
+  itemSlug,
 }: {
   id: string;
   title: string;
   presentation: Presentation;
+  itemSlug: string;
 }) {
   return (
     <Expandable id={id} title={title} subtitle={`${presentation.slides.length} diapositivas`}>
+      {presentation.video?.status === "publicado" && (
+        <div className="mb-4">
+          <ClassVideoPlayer video={presentation.video} itemSlug={itemSlug} />
+        </div>
+      )}
       <SlideDeck presentation={presentation} />
     </Expandable>
   );
@@ -156,6 +164,7 @@ export function ProgramIntro({
       </h2>
       {curriculum.welcome && (
         <PresentationBlock
+          itemSlug={itemSlug}
           id="bienvenida"
           title={curriculum.welcome.title || "Bienvenida"}
           presentation={curriculum.welcome}
@@ -163,6 +172,7 @@ export function ProgramIntro({
       )}
       {curriculum.intro && (
         <PresentationBlock
+          itemSlug={itemSlug}
           id="introduccion"
           title={curriculum.intro.title || "Introducción"}
           presentation={curriculum.intro}
@@ -193,6 +203,7 @@ export function ModuleExtras({
     return (
       <div className="space-y-3 border-b border-border px-5 py-4" data-module-start={module.id}>
         <PresentationBlock
+          itemSlug={itemSlug}
           id={`modulo-${module.id}`}
           title="Presentación del módulo"
           presentation={module.presentation}

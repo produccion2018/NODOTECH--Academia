@@ -563,6 +563,7 @@ export function ClassEditor({
               <Input
                 className="h-11"
                 type="url"
+                name="video-url"
                 value={video.url}
                 onChange={(e) =>
                   setVideo({
@@ -615,6 +616,18 @@ export function ClassEditor({
                 </select>
               </FormField>
             </div>
+            <FormField
+              label="Fecha de estreno (opcional)"
+              hint="Desde ese día el video se habilita a la hora del turno de cada estudiante (Mañana, Tarde, Noche o Fines de semana). Las horas se cambian en Configuración. Sin fecha, se ve apenas está publicado."
+            >
+              <Input
+                className="h-11"
+                type="date"
+                name="video-estreno"
+                value={video.releaseDate ?? ""}
+                onChange={(e) => setVideo({ releaseDate: e.target.value || undefined })}
+              />
+            </FormField>
             <FormField label="Miniatura (URL, opcional)">
               <Input
                 className="h-11"

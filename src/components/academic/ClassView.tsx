@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Clock } from "lucide-react";
 import type { CurriculumClass } from "@/data/curriculum-types";
-import { embedUrl } from "@/lib/campus";
 import { cn } from "@/lib/utils";
 import { EvaluationForm } from "./EvaluationForm";
 import { InlineText, TheoryText } from "./RichText";
 import { SlideDeck } from "./SlideDeck";
+import { ClassVideoPlayer } from "./ClassVideoPlayer";
 
 const stages = [
   { id: "preparacion", label: "1. Material previo" },
@@ -38,8 +38,6 @@ export function ClassView({
   persist?: { itemSlug: string; classId: string };
 }) {
   const [stage, setStage] = useState<(typeof stages)[number]["id"]>("preparacion");
-  const video = cls.video?.status === "publicado" ? cls.video : undefined;
-  const videoSrc = video ? embedUrl(video.url) : null;
   const objectives = cls.objectives?.length ? cls.objectives : cls.presentation?.objectives;
   const hasMaterial = Boolean(
     cls.presentation?.slides.length || cls.theory || cls.concepts?.length || cls.example,
@@ -144,19 +142,11 @@ export function ClassView({
 
         {stage === "clase" && (
           <div className="space-y-8">
-            {videoSrc ? (
-              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-black">
-                <iframe
-                  src={videoSrc}
-                  title={video?.title}
-                  className="h-full w-full"
-                  allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <Pending text="El video de esta clase todavía no está publicado. Mientras tanto puedes estudiar el material previo y hacer la práctica." />
-            )}
+            <ClassVideoPlayer
+              video={cls.video}
+              itemSlug={persist?.itemSlug}
+              pendingText="El video de esta clase todavía no está publicado. Mientras tanto puedes estudiar el material previo y hacer la práctica."
+            />
             {cls.resources && cls.resources.length > 0 && (
               <section>
                 <Heading>Recursos adicionales</Heading>

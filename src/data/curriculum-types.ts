@@ -54,6 +54,8 @@ export type Presentation = {
   /** El propietario decide si el PDF se puede descargar. */
   pdfUrl?: string;
   pdfDownloadEnabled: boolean;
+  /** Video grabado que acompaña la presentación (por ejemplo la clase 00 de bienvenida). */
+  video?: ClassVideo;
 };
 
 export type VideoProvider = "youtube" | "vimeo" | "otro";
@@ -66,6 +68,11 @@ export type ClassVideo = {
   durationMinutes?: number;
   posterUrl?: string;
   status: PublishStatus;
+  /**
+   * Fecha de estreno (AAAA-MM-DD). Desde ese día el video se habilita a la hora del turno de cada
+   * estudiante (Mañana, Tarde, Noche o Fines de semana). Sin fecha, se ve apenas se publica.
+   */
+  releaseDate?: string;
 };
 
 export type Question =

@@ -112,15 +112,21 @@ export function ProgramPartsEditor({ curriculum, update, itemType, slug }: Props
       topics: [],
       status: "publicado",
       presentation: value ?? emptyPresentation(title),
+      ...(value?.video ? { video: value.video } : {}),
     };
     return (
       <ClassEditor
         key={id}
         value={cls}
         storagePrefix={storagePrefix}
-        only={["Presentación", "Diapositivas y material"]}
+        only={["Presentación", "Diapositivas y material", "Video"]}
         {...materialsFor}
-        onChange={(next) => onSet(next.presentation)}
+        onChange={(next) => {
+          // El video grabado (clase 00, presentación del módulo) va dentro de la presentación.
+          if (!next.presentation) return onSet(undefined);
+          const { video: _old, ...rest } = next.presentation;
+          onSet(next.video ? { ...rest, video: next.video } : rest);
+        }}
       />
     );
   }
