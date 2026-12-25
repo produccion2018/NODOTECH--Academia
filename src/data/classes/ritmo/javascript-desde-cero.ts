@@ -158,8 +158,8 @@ const rhythms: ClassRhythms = {
         'boton.addEventListener("click", () => {\n  console.log("Clic");\n});',
       ],
       [
-        "Envías un formulario y la página se recarga sola. ¿Qué te faltó?",
-        "`event.preventDefault()`. Detiene el envío normal para que tu código decida qué hacer.",
+        "Tienes 50 productos con botón «Borrar». ¿Escribes 50 escuchadores?",
+        "Basta con uno en la lista que los contiene. El clic sube hasta ella y `event.target` te dice cuál fue.",
       ],
     ],
   },
@@ -267,8 +267,8 @@ const rhythms: ClassRhythms = {
         'if (true) {\n  const saludo = "Hola";\n}\nconsole.log(saludo);',
       ],
       [
-        "¿Cuál puedes llamar antes de la línea donde está escrita: una declaración o una flecha en `const`?",
-        "La declaración con `function`. La flecha guardada en `const` no se puede usar antes de su línea.",
+        "Una función usa `total`, que está afuera, y otra crea su propio `total`. ¿Se mezclan?",
+        "No. Cada función mira primero adentro y, si no lo encuentra, busca afuera. La segunda usa el suyo.",
       ],
     ],
   },
@@ -393,8 +393,8 @@ const rhythms: ClassRhythms = {
         "// cuentas.js\nfunction sumar(a, b) {\n  return a + b;\n}",
       ],
       [
-        "Abres la página con doble clic y el módulo no carga. ¿Por qué?",
-        "Los módulos necesitan un servidor. Ábrela con uno local, como el de tu editor, y no desde el archivo.",
+        "Un archivo `utilidades.js` tiene 900 líneas de temas distintos. ¿Qué harías?",
+        "Separarlo por tema: fechas, precios, textos. El nombre del archivo debe decirte qué hay adentro.",
       ],
     ],
   },

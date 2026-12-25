@@ -142,7 +142,13 @@ for (const { type, slug, title } of items) {
           slides,
           () => buildClassPdf(slides, undefined, diskAssets),
         );
-      const { id: _id, topics: _topics, script: _script, ...study } = cls;
+      const {
+        id: _id,
+        topics: _topics,
+        script: _script,
+        presentation: _presentation,
+        ...study
+      } = cls;
       if (cls.theory)
         await save(
           { ...lesson, kind: "guia", title: `Material de estudio: ${cls.title}` },

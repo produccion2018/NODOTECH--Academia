@@ -33,6 +33,11 @@ describe("ritmo de las clases", () => {
     }
   });
 
+  it("ninguna clase se queda sin su ritmo", () => {
+    const all = Object.values(classes).flatMap(({ default: content }) => Object.keys(content));
+    expect(own).toHaveLength(all.length);
+  });
+
   it("no repite ejemplos ni preguntas entre clases", () => {
     const texts = own.flatMap(({ uses, think }) => [
       ...uses.map(([, example]) => example),

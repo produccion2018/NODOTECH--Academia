@@ -69,7 +69,7 @@ const circles = (title: string, columns: [title: string, text: string][]): Draft
 export function splitParagraph(text: string, max = maxParagraph): string[] {
   const sentences: string[] = [];
   let from = 0;
-  for (const match of text.matchAll(/[.!?:]["»)*]*\s+(?=[A-ZÁÉÍÓÚÑ¿¡`«"*(\d])/g)) {
+  for (const match of text.matchAll(/[.!?]["»)*]*\s+(?=[A-ZÁÉÍÓÚÑ¿¡`«"*(\d])/g)) {
     const end = match.index + match[0].length;
     const inCode = (text.slice(0, end).match(/`/g)?.length ?? 0) % 2 === 1;
     const inBold = (text.slice(0, end).match(/\*\*/g)?.length ?? 0) % 2 === 1;

@@ -1,5 +1,4 @@
 import type { ProgramCurriculum } from "@/data/curriculum-types";
-import { javascriptVariables } from "@/data/presentations/javascript-variables";
 import { buildCurriculum, type ModuleSpec } from "./build";
 
 /**
@@ -1361,23 +1360,6 @@ const uxui = buildCurriculum({
     ],
   },
 });
-
-// Material previo cargado hasta ahora.
-attachPresentation(fullStack, "Variables", javascriptVariables);
-
-function attachPresentation(
-  curriculum: ProgramCurriculum,
-  classTitle: string,
-  presentation: NonNullable<
-    ProgramCurriculum["stages"][number]["modules"][number]["units"][number]["classes"][number]["presentation"]
-  >,
-) {
-  for (const stage of curriculum.stages)
-    for (const mod of stage.modules)
-      for (const unit of mod.units)
-        for (const item of unit.classes)
-          if (item.title === classTitle && !item.presentation) item.presentation = presentation;
-}
 
 export const programCurricula: ProgramCurriculum[] = [
   fullStack,
