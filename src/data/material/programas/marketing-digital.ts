@@ -587,7 +587,7 @@ export default material({
         steps: [
           "Dibuja el embudo con los números que tengas y marca los desconocidos.",
           "Elige el paso más débil.",
-          "Escribe tres objetivos con número, fecha y punto de partida.",
+          "Convierte los deseos del negocio en tres objetivos que se puedan comprobar.",
           "Selecciona dos canales y calcula las horas semanales.",
           "Explícaselo al negocio en cinco minutos y ajusta.",
         ],

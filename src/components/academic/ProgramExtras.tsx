@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { ActivitySubmission } from "@/components/academic/ActivitySubmission";
 import { ClassMaterials } from "@/components/academic/ClassMaterials";
 import { EvaluationForm } from "@/components/academic/EvaluationForm";
-import { TheoryText } from "@/components/academic/RichText";
+import { InlineText, TheoryText } from "@/components/academic/RichText";
 import { SlideDeck } from "@/components/academic/SlideDeck";
 import type {
   Activity,
@@ -85,7 +85,9 @@ function List({ title, items }: { title: string; items?: string[] | undefined })
       <p className="font-semibold text-foreground">{title}</p>
       <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            <InlineText text={item} />
+          </li>
         ))}
       </ul>
     </div>
@@ -108,25 +110,25 @@ function PresentationBlock({
   );
 }
 
-function ActivityText({ activity }: { activity: Activity }) {
+export function ActivityText({ activity }: { activity: Activity }) {
   return (
     <div className="space-y-3">
       {activity.objective && (
         <p className="text-sm text-foreground">
-          <strong>Objetivo:</strong> {activity.objective}
+          <strong>Objetivo:</strong> <InlineText text={activity.objective} />
         </p>
       )}
       <TheoryText text={activity.instructions} />
       <List title="Qué necesitas" items={activity.resources} />
       {activity.deliverable && (
         <p className="text-sm text-foreground">
-          <strong>Qué entregas:</strong> {activity.deliverable}
+          <strong>Qué entregas:</strong> <InlineText text={activity.deliverable} />
         </p>
       )}
       <List title="Cómo se evalúa" items={activity.criteria} />
       {activity.feedback && (
         <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-          {activity.feedback}
+          <InlineText text={activity.feedback} />
         </p>
       )}
     </div>
@@ -263,12 +265,12 @@ export function MilestoneBlock({
       <h2 className="mt-1 text-base font-bold text-foreground">{milestone.title}</h2>
       <div className="mt-3 space-y-3 text-sm">
         <p>
-          <strong>Objetivo:</strong> {milestone.objective}
+          <strong>Objetivo:</strong> <InlineText text={milestone.objective} />
         </p>
         <TheoryText text={milestone.instructions} />
         <List title="Recursos" items={milestone.resources} />
         <p>
-          <strong>Qué entregas:</strong> {milestone.deliverable}
+          <strong>Qué entregas:</strong> <InlineText text={milestone.deliverable} />
         </p>
         <List title="Cómo se corrige" items={milestone.criteria} />
         <ClassMaterials itemType={itemType} itemSlug={itemSlug} classId={milestone.id} />

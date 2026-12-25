@@ -199,7 +199,16 @@ function Cover({ slide, presentation }: { slide: Slide; presentation: Presentati
         <p className="mt-[1em] text-[0.95em] font-bold" style={{ color: "var(--slide-lime)" }}>
           {coverTag(presentation, slide)}
         </p>
-        <Title slide={slide} light={false} className="text-[2em] sm:text-[2.7em]" />
+        <Title
+          slide={slide}
+          light={false}
+          className={
+            // Una palabra muy larga no debe partirse ni salirse de la mitad de la foto.
+            slide.title.split(/\s+/).some((word) => word.length > 13)
+              ? "text-[1.7em] sm:text-[2.1em]"
+              : "text-[2em] sm:text-[2.7em]"
+          }
+        />
         {first && (
           <p className="leading-normal">
             <InlineText text={first} />

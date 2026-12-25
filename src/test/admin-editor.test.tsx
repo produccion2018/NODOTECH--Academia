@@ -28,7 +28,7 @@ describe("Editor de clases del panel", () => {
     expect(last?.presentation?.slides[0]?.code?.source).toBe("let edad = 20;");
     expect(last?.presentation?.pdfDownloadEnabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Vista previa" }));
-    expect(screen.getByText("Nueva diapositiva")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Nueva diapositiva");
   });
 
   it("guarda video por URL y preguntas de evaluación", () => {

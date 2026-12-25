@@ -154,6 +154,13 @@ class Writer {
     return out;
   }
 
+  /** Si ninguna palabra es más ancha que el renglón: así un título no se parte a mitad de palabra. */
+  wordsFit(runs: Run[], size: number, max: number) {
+    return runs.every((run) =>
+      run.text.split(/\s+/).every((text) => this.measure({ ...run, text }, size) <= max),
+    );
+  }
+
   private measure(run: Run, size: number) {
     this.font(run.font);
     this.doc.setFontSize(size);
@@ -715,7 +722,10 @@ async function drawCover(w: Writer, studio: Studio, slide: Slide, tag: string) {
   logo(w, w.left, 40, 34, false);
   const width = picture ? 430 : w.width;
   const runs = titleRuns(slide, false);
-  const size = [50, 44, 38, 32, 27].find((s) => w.wrap(runs, s, width).length <= 4) ?? 24;
+  const size =
+    [50, 44, 38, 32, 27].find(
+      (s) => w.wrap(runs, s, width).length <= 4 && w.wordsFit(runs, s, width),
+    ) ?? 24;
   const lines = w.wrap(runs, size, width);
   const [first = "", ...rest] = (slide.points ?? []).filter(Boolean);
   let body = 15.5;

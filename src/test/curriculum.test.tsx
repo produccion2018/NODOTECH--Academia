@@ -135,11 +135,13 @@ describe("Temarios de carrera", () => {
 describe("Visor de presentaciones", () => {
   it("avanza y retrocede entre diapositivas", () => {
     render(<SlideDeck presentation={javascriptVariables} />);
-    expect(screen.getByRole("heading", { name: "¿Qué es JavaScript?" })).toBeInTheDocument();
+    // El título va en dos colores: se compara el texto completo.
+    const title = () => screen.getByRole("heading");
+    expect(title()).toHaveTextContent("¿Qué es JavaScript?");
     fireEvent.click(screen.getByRole("button", { name: /Siguiente/ }));
-    expect(screen.getByRole("heading", { name: "¿Para qué sirve?" })).toBeInTheDocument();
+    expect(title()).toHaveTextContent("¿Para qué sirve?");
     fireEvent.keyDown(screen.getByRole("region"), { key: "ArrowLeft" });
-    expect(screen.getByRole("heading", { name: "¿Qué es JavaScript?" })).toBeInTheDocument();
+    expect(title()).toHaveTextContent("¿Qué es JavaScript?");
     expect(screen.getByRole("button", { name: /Anterior/ })).toBeDisabled();
   });
 

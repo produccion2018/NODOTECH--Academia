@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
 import { ClassView } from "@/components/academic/ClassView";
+import { ProgramPartView, programParts } from "@/components/academic/ProgramReview";
 import { StatusBadge } from "@/components/ds";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { courses, programs } from "@/data/catalog";
 import { coursesWithContent, programHasContent } from "@/data/classes";
 import { useClassContent } from "@/hooks/use-class-content";
+import { baseCurriculum } from "@/lib/content-overrides";
 import { getLearningPath, type ItemType } from "@/lib/learning-path";
 import { usePreviewHost } from "@/lib/preview-host";
 import { cn } from "@/lib/utils";
@@ -49,6 +52,9 @@ function ReviewPage() {
   const slug = item?.slug ?? "";
   const content = useClassContent(slug);
   const classes = getLearningPath(type, slug)?.classes ?? [];
+  const curriculum = baseCurriculum(type, slug);
+  const parts = programParts(curriculum);
+  const part = parts.find((p) => p.id === search.clase);
   const index = Math.max(
     0,
     classes.findIndex((c) => c.id === search.clase),
@@ -73,6 +79,22 @@ function ReviewPage() {
       </PublicLayout>
     );
 
+  const NavLink = ({ id, children }: { id: string; children: ReactNode }) => {
+    const current = id === (part?.id ?? cls.id);
+    return (
+      <Link
+        to="/revisar-material"
+        search={searchFor(type, slug, id)}
+        aria-current={current ? "page" : undefined}
+        className={cn(
+          "flex min-h-11 items-center rounded-lg px-3 py-2 text-sm",
+          current ? "bg-navy font-semibold text-white" : "text-foreground hover:bg-muted",
+        )}
+      >
+        {children}
+      </Link>
+    );
+  };
   const previous = classes[index - 1];
   const next = classes[index + 1];
 
@@ -109,17 +131,26 @@ function ReviewPage() {
             </select>
           </label>
           <label className="space-y-1.5 text-sm font-semibold lg:hidden">
-            Clase
+            Material
             <select
               className={selectClass}
-              value={cls.id}
+              value={part?.id ?? cls.id}
               onChange={(e) => void goTo(e.target.value)}
             >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.position}. {c.title}
-                </option>
-              ))}
+              <optgroup label="Carrera o curso">
+                {parts.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.moduleTitle ? `Módulo: ${p.moduleTitle}` : p.title}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Clases">
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.position}. {c.title}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
         </div>
@@ -127,6 +158,13 @@ function ReviewPage() {
         <div className="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
           <nav aria-label="Clases" className="hidden lg:block">
             <ol className="space-y-1">
+              {parts
+                .filter((p) => !p.moduleTitle)
+                .map((p) => (
+                  <li key={p.id}>
+                    <NavLink id={p.id}>{p.title}</NavLink>
+                  </li>
+                ))}
               {classes.map((c) => (
                 <li key={c.id}>
                   {c.moduleTitle !== classes[c.position - 2]?.moduleTitle && (
@@ -134,53 +172,66 @@ function ReviewPage() {
                       {c.moduleTitle}
                     </p>
                   )}
-                  <Link
-                    to="/revisar-material"
-                    search={searchFor(type, slug, c.id)}
-                    aria-current={c.id === cls.id ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-lg px-3 py-2 text-sm",
-                      c.id === cls.id
-                        ? "bg-navy font-semibold text-white"
-                        : "text-foreground hover:bg-muted",
-                    )}
-                  >
+                  {c.moduleTitle !== classes[c.position - 2]?.moduleTitle &&
+                    parts
+                      .filter((p) => p.moduleTitle === c.moduleTitle)
+                      .map((p) => (
+                        <NavLink key={p.id} id={p.id}>
+                          {p.title}
+                        </NavLink>
+                      ))}
+                  <NavLink id={c.id}>
                     {c.position}. {c.title}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ol>
           </nav>
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="label-mono uppercase text-teal">
-                {cls.moduleTitle} · Clase {cls.position} de {classes.length}
-              </p>
-              <StatusBadge status={cls.status} />
+          {part && curriculum ? (
+            <div className="min-w-0">
+              <p className="label-mono uppercase text-teal">{part.moduleTitle ?? item?.title}</p>
+              <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
+                {part.title}
+              </h1>
+              <ProgramPartView
+                key={`${slug}-${part.id}`}
+                curriculum={curriculum}
+                program={item?.title ?? ""}
+                part={part.id}
+              />
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
-              {cls.title}
-            </h1>
-            <ClassView key={`${slug}-${cls.id}`} cls={cls} />
-            <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
-              <Button
-                variant="outline"
-                className="min-h-11"
-                disabled={!previous}
-                onClick={() => previous && void goTo(previous.id)}
-              >
-                <ArrowLeft /> Clase anterior
-              </Button>
-              <Button
-                className="min-h-11"
-                disabled={!next}
-                onClick={() => next && void goTo(next.id)}
-              >
-                Clase siguiente <ArrowRight />
-              </Button>
+          ) : (
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="label-mono uppercase text-teal">
+                  {cls.moduleTitle} · Clase {cls.position} de {classes.length}
+                </p>
+                <StatusBadge status={cls.status} />
+              </div>
+              <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
+                {cls.title}
+              </h1>
+              <ClassView key={`${slug}-${cls.id}`} cls={cls} />
+              <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  disabled={!previous}
+                  onClick={() => previous && void goTo(previous.id)}
+                >
+                  <ArrowLeft /> Clase anterior
+                </Button>
+                <Button
+                  className="min-h-11"
+                  disabled={!next}
+                  onClick={() => next && void goTo(next.id)}
+                >
+                  Clase siguiente <ArrowRight />
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </PublicLayout>

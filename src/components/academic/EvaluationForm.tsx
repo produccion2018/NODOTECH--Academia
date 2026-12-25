@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { InlineText } from "@/components/academic/RichText";
 import { Button } from "@/components/ui/button";
 import type { Evaluation } from "@/data/curriculum-types";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -110,9 +111,9 @@ export function EvaluationForm({
   return (
     <form onSubmit={grade} className="space-y-6">
       {evaluation.questions.map((q, i) => (
-        <fieldset key={q.id} className="rounded-xl border border-border bg-card p-5">
+        <fieldset key={q.id} className="min-w-0 rounded-xl border border-border bg-card p-5">
           <legend className="px-1 text-sm font-bold text-foreground">
-            {i + 1}. {q.prompt}
+            {i + 1}. <InlineText text={q.prompt} />
           </legend>
           {q.kind === "abierta" ? (
             <textarea
@@ -141,13 +142,17 @@ export function EvaluationForm({
                     checked={answers[q.id] === value}
                     onChange={() => setAnswers((s) => ({ ...s, [q.id]: value }))}
                   />
-                  {label}
+                  <span className="min-w-0 py-2">
+                    <InlineText text={label} />
+                  </span>
                 </label>
               ))}
             </div>
           )}
           {result && q.kind !== "abierta" && "feedback" in q && q.feedback && (
-            <p className="mt-3 text-sm text-muted-foreground">{q.feedback}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              <InlineText text={q.feedback} />
+            </p>
           )}
         </fieldset>
       ))}

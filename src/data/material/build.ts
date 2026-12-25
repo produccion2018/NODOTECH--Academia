@@ -37,10 +37,12 @@ const numbered = (steps: string[]) => steps.map((step, i) => `${i + 1}. ${step}`
 const classTitles = (mod: CurriculumModule) =>
   mod.units.flatMap((unit) => unit.classes.map((cls) => cls.title));
 
-const chunks = <T>(items: T[], size: number) =>
-  Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
-    items.slice(i * size, (i + 1) * size),
-  );
+/** Reparte en partes parejas de hasta `max`: ocho clases van en 4 y 4, no en 7 y 1. */
+function chunks<T>(items: T[], max: number) {
+  const count = Math.ceil(items.length / max);
+  const size = Math.ceil(items.length / count);
+  return Array.from({ length: count }, (_, i) => items.slice(i * size, (i + 1) * size));
+}
 
 function moduleSlides(mod: CurriculumModule, spec: ModuleSpec): Slide[] {
   const titles = classTitles(mod);
