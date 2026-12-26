@@ -12,11 +12,13 @@ import { useClassContent } from "@/hooks/use-class-content";
 import { baseCurriculum } from "@/lib/content-overrides";
 import { getLearningPath, type ItemType } from "@/lib/learning-path";
 import { usePreviewHost } from "@/lib/preview-host";
+import { useStaff } from "@/lib/staff";
+import { StaffLogin } from "@/components/admin/StaffLogin";
 import { cn } from "@/lib/utils";
 
 /**
- * Revisión del material de carreras y cursos sin iniciar sesión. Igual que el recorrido de muestra, solo
- * existe en las vistas previas: en producción las clases se ven desde el aula.
+ * Revisión del material de carreras y cursos. Solo existe en las vistas previas (en producción las clases
+ * se ven desde el aula) y, como la vista previa está abierta, pide el ingreso de un propietario o docente.
  */
 export const Route = createFileRoute("/revisar-material")({
   validateSearch: (
@@ -43,6 +45,29 @@ const selectClass = "h-11 w-full rounded-md border border-input bg-background px
 
 function ReviewPage() {
   const preview = usePreviewHost();
+  const staff = useStaff();
+  if (preview === true && !staff.isStaff)
+    return (
+      <PublicLayout>
+        <div className="container-site py-16" data-review-login>
+          {staff.loading ? (
+            <p role="status" className="text-center text-muted-foreground">
+              Comprobando permisos…
+            </p>
+          ) : staff.user ? (
+            <p role="status" className="text-center text-muted-foreground">
+              Esta página es solo para propietarios y docentes de NODOTECH.
+            </p>
+          ) : (
+            <StaffLogin />
+          )}
+        </div>
+      </PublicLayout>
+    );
+  return <ReviewContent preview={preview} />;
+}
+
+function ReviewContent({ preview }: { preview: boolean | null }) {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const program = available.program.find((p) => p.slug === search.carrera);

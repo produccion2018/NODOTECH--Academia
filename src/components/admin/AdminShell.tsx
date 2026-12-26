@@ -3,6 +3,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmptyState } from "@/components/ds";
+import { usePreviewHost } from "@/lib/preview-host";
 import { useStaff } from "@/lib/staff";
 import { OwnerMfa } from "./OwnerMfa";
 import { StaffLogin } from "./StaffLogin";
@@ -15,6 +16,8 @@ const nav = [
   { to: "/admin/academico", label: "Gestión académica", teacher: true },
   { to: "/admin/material", label: "Material y videos", teacher: true },
   { to: "/admin/perfil", label: "Mi perfil docente", teacher: true },
+  // Solo en la vista previa (la página no existe en producción).
+  { to: "/revisar-material", label: "Revisar diapositivas", teacher: true },
   { to: "/admin/cumplimiento", label: "Control de cumplimiento", teacher: false },
   { to: "/admin/biblioteca", label: "Biblioteca", teacher: false },
   { to: "/admin/inscripciones", label: "Inscripciones", teacher: false },
@@ -36,7 +39,10 @@ const nav = [
 export function AdminShell({ title, children }: { title: string; children: ReactNode }) {
   const { user, loading, isOwner, isStaff } = useStaff();
   const { pathname } = useLocation();
-  const visibleNav = nav.filter((item) => isOwner || item.teacher);
+  const preview = usePreviewHost();
+  const visibleNav = nav.filter(
+    (item) => (isOwner || item.teacher) && (item.to !== "/revisar-material" || preview === true),
+  );
   const current = nav.find((item) =>
     item.to === "/admin"
       ? pathname === "/admin" || pathname === "/admin/"

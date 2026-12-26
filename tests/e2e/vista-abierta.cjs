@@ -1,6 +1,6 @@
 /**
  * Comprobación sin sesión de la copia abierta (proyecto nodotech-vista-previa) y de que las direcciones
- * del proyecto original sigan cerradas. Uso: NEW=https://... node vista-abierta.cjs
+ * del proyecto original y el alias de producción de la copia no muestren el sitio (una sola versión). Uso: NEW=https://... node vista-abierta.cjs
  */
 // Comprueba SIN sesión de Vercel ni de NODOTECH la copia abierta y que la dirección vieja siga cerrada.
 const { chromium } = require("playwright");
@@ -9,9 +9,9 @@ const results = [];
 const check = (n, ok, x = "") => { results.push(ok); console.log(`${ok ? "OK  " : "FALLA"} ${n}${x ? " — " + x : ""}`); };
 (async () => {
   const st = async (u) => { const r = await fetch(u, { redirect: "manual" }); return [r.status, r.headers.get("location") || ""]; };
-  for (const u of ["https://nodotech-academia.vercel.app/", "https://nodotech-academia-produccion2018s-projects.vercel.app/", "https://nodotech-academia-l2feb1x3s-produccion2018s-projects.vercel.app/", "https://nodotech-academia-git-fase-0-pr-c1cc7c-produccion2018s-projects.vercel.app/"]) {
+  for (const u of ["https://nodotech-academia.vercel.app/", "https://nodotech-academia-produccion2018s-projects.vercel.app/", "https://nodotech-academia-l2feb1x3s-produccion2018s-projects.vercel.app/", "https://nodotech-academia-git-fase-0-pr-c1cc7c-produccion2018s-projects.vercel.app/", "https://nodotech-vista-previa.vercel.app/", "https://nodotech-vista-previa-produccion2018s-projects.vercel.app/"]) {
     const [s, l] = await st(u);
-    check(`Dirección vieja sigue cerrada: ${new URL(u).host}`, s === 401 || (s >= 300 && s < 400 && /vercel\.com\/(sso|login)/.test(l)), `${s} ${l.slice(0, 60)}`);
+    check(`Otra dirección no muestra el sitio: ${new URL(u).host}`, s !== 200 && !(s >= 300 && s < 400 && !/vercel\.com\/(sso|login)/.test(l)), `${s} ${l.slice(0, 60)}`);
   }
   const b = await chromium.launch();
   const p = await (await b.newContext()).newPage();
@@ -34,7 +34,9 @@ const check = (n, ok, x = "") => { results.push(ok); console.log(`${ok ? "OK  " 
   check("Los datos no se leen sin sesión (inscripciones)", api.status !== 200 || body.trim() === "[]", `${api.status} ${body.slice(0, 60)}`);
   r = await p.goto(`${NEW}/revisar-material`); await p.waitForTimeout(4000);
   const rv = await p.locator("body").innerText();
-  console.log(`INFO /revisar-material: ${r.status()} — ${rv.slice(0, 160).replace(/\n/g, " ")}`);
+  check("/revisar-material pide el ingreso de propietario o docente", (await p.locator("[data-review-login]").count()) === 1 && /contraseña/i.test(rv) && !/en revisión por los propietarios/i.test(rv), rv.slice(0, 100).replace(/\n/g, " "));
+  await p.goto(`${NEW}/recorrido`); await p.waitForTimeout(2000);
+  check("/recorrido no existe (vuelve al inicio)", new URL(p.url()).pathname === "/");
   if (errs.length) console.log("Errores de página:", errs.slice(0, 3).join(" | "));
   await b.close();
   console.log(`${results.filter(Boolean).length}/${results.length} OK`);
