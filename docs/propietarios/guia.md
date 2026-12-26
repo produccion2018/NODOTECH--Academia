@@ -25,10 +25,10 @@ El detalle está en el historial de la rama `fase-0-preparacion` y en los inform
 
 ## 3. Migraciones realizadas
 
-`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `014`, todas aplicadas en Neon:
+`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `015`, todas aplicadas en Neon:
 inscripción única, correos, repaso/trabajo final/certificados, doble factor, docentes por área, blog y
 entregas, oferta cerrada, biblioteca, notas internas protegidas, diapositivas y material por clase, y (013) material generado compartido,
-borradores y versiones del temario y fechas límite de guías y preentregas, y (014) turno de cada estudiante para habilitar los videos. Ninguna borra datos.
+borradores y versiones del temario y fechas límite de guías y preentregas, y (014) turno de cada estudiante para habilitar los videos y (015) invitaciones a docentes, perfil docente (foto y audio) y videos por clase cargados por docentes. Ninguna borra datos.
 
 ## 4. Variables de entorno (sin valores)
 
@@ -85,6 +85,13 @@ en el panel y no tiene inscripciones, eliminar. En el editor:
 En el editor, elegir una clase. Pestañas: presentación (diapositivas, imágenes, diagramas, código, vista
 previa y PDF), video (pegar el enlace del video real), guion, práctica, evaluación (preguntas, tiempo,
 intentos, nota mínima) y recursos.
+
+**Invitar a un docente:** Panel → Docentes → «Invitar a un docente»: nombre, correo y sus carreras o cursos.
+Sale un enlace (vale 7 días y sirve una sola vez) para copiarlo o mandarlo por WhatsApp; los correos automáticos
+esperan al dominio propio. El docente abre el enlace, crea su cuenta con ESE correo, configura el doble factor y
+entra a /admin. Ahí tiene «Mi perfil docente» (presentación, foto, audio y enlace del video de su avatar) y
+«Material y videos» (video y PDF de cada clase, solo de sus áreas). La base rechaza cualquier otra área. Una
+invitación pendiente se puede anular.
 
 **Videos del clon y turnos:** cada clase tiene la pestaña Video: pegar el enlace de YouTube o Vimeo, poner
 «Estado del video» en publicado y, si se quiere, una «Fecha de estreno». La clase 00 (Bienvenida), la
