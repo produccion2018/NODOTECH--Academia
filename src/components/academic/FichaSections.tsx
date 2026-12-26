@@ -77,8 +77,8 @@ export function ProgramFicha({
           <p className="mt-8 text-sm text-muted-foreground">Horas de formación: {approvedHours}.</p>
         ) : hours ? (
           <p className="mt-8 text-sm text-muted-foreground">
-            Horas estimadas: {hours} (cálculo de planificación según las actividades y clases del
-            temario; no es una duración aprobada).
+            Horas estimadas: {hours}, entre clases, actividades y guías de cada módulo. No incluyen el
+            tiempo del proyecto final.
           </p>
         ) : null}
       </Section>

@@ -4,7 +4,7 @@ import type { PublishStatus } from "./curriculum-types";
  * Textos de la ficha de cada carrera y de cada curso publicado (23/12/2026).
  *
  * Son una propuesta académica en revisión por los propietarios. La duración, el nivel y las horas
- * de los cursos no se definen aquí: siguen en catalog.ts, tal como estaban aprobadas.
+ * de los cursos están en catalog.ts. De dónde sale cada duración: docs/propietarios/duraciones.md.
  */
 export const fichasStatus: PublishStatus = "en revisión";
 
@@ -40,20 +40,21 @@ export const certification =
   "Certificado de finalización emitido por NODOTECH, con código de verificación pública. No es un título oficial ni una acreditación profesional.";
 
 /**
- * Horas estimadas de una carrera: suma del tiempo previsto para las actividades de sus clases más
- * 30 minutos por clase para presentación, video, evaluación y repaso. Es un cálculo de
- * planificación, no una duración aprobada; la prueba fichas.test.tsx lo vuelve a calcular.
+ * Horas estimadas de una carrera: 30 minutos por clase para presentación, video, evaluación y
+ * repaso, más el tiempo previsto de la actividad de cada clase y de la guía de cada módulo. No
+ * incluye preentregas, parciales ni proyecto final. Las horas de los cursos (catalog.ts) se
+ * calculan igual; la prueba fichas.test.tsx vuelve a calcular todas.
  */
 export const minutesPerClass = 30;
 export const programEstimatedHours: Record<string, number> = {
-  "desarrollo-full-stack": 147,
-  "desarrollo-full-stack-ia": 192,
-  "inteligencia-artificial-automatizacion": 65,
-  "marketing-digital": 79,
-  "community-manager": 66,
-  "analisis-datos-herramientas-digitales": 69,
-  "ciberseguridad-seguridad-informatica": 56,
-  "diseno-ux-ui": 83,
+  "desarrollo-full-stack": 184,
+  "desarrollo-full-stack-ia": 253,
+  "inteligencia-artificial-automatizacion": 90,
+  "marketing-digital": 107,
+  "community-manager": 91,
+  "analisis-datos-herramientas-digitales": 92,
+  "ciberseguridad-seguridad-informatica": 86,
+  "diseno-ux-ui": 113,
 };
 
 export const programDetails: Record<string, ProgramDetails> = {

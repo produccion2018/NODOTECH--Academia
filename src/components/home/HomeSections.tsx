@@ -35,20 +35,26 @@ export function IntroSection() {
   );
 }
 
+/** «De 4 a 12 semanas», según las duraciones publicadas. */
+function durationRange(items: { duration: string }[], unit: string) {
+  const values = items.map((item) => parseInt(item.duration, 10)).filter((n) => !Number.isNaN(n));
+  return `De ${Math.min(...values)} a ${Math.max(...values)} ${unit}`;
+}
+
 /** Curso o carrera, lado a lado. Las cifras salen del catálogo. */
 export function FormatsSection() {
   const formats = [
     {
       title: "Curso",
       tagline: "Una habilidad concreta",
-      points: ["De 2 a 6 semanas", "Un solo tema, con práctica en cada clase", "Certificado al completarlo"],
+      points: [durationRange(courses, "semanas"), "Un solo tema, con práctica en cada clase", "Certificado al completarlo"],
       to: "/cursos" as const,
       action: `Ver los ${courses.length} cursos`,
     },
     {
       title: "Carrera",
       tagline: "Un área completa, desde cero",
-      points: ["De 6 a 18 meses", "Varias etapas que avanzan de lo básico a lo completo", "Proyecto final y certificado al completarla"],
+      points: [durationRange(programs, "meses"), "Varias etapas que avanzan de lo básico a lo completo", "Proyecto final y certificado al completarla"],
       to: "/programas" as const,
       action: `Ver las ${programs.length} carreras`,
     },

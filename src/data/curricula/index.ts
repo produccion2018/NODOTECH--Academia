@@ -168,7 +168,7 @@ function baseModule(title: string): ModuleSpec {
 
 const fullStack = buildCurriculum({
   programSlug: "desarrollo-full-stack",
-  proposedDuration: "18 meses",
+  proposedDuration: "12 meses",
   stageCount: 3,
   modules: [
     ...fullStackBase,
@@ -214,7 +214,7 @@ const fullStack = buildCurriculum({
 // Orden pedido por los propietarios el 23/12/2026: primero programación sin IA, después IA aplicada.
 const fullStackIa = buildCurriculum({
   programSlug: "desarrollo-full-stack-ia",
-  proposedDuration: "18 meses",
+  proposedDuration: "14 meses",
   stageCount: 3,
   modules: [
     {
@@ -468,7 +468,7 @@ const fullStackIa = buildCurriculum({
 
 const iaAutomatizacion = buildCurriculum({
   programSlug: "inteligencia-artificial-automatizacion",
-  proposedDuration: "9 meses",
+  proposedDuration: "5 meses",
   stageCount: 2,
   modules: [
     {
@@ -621,7 +621,7 @@ const iaAutomatizacion = buildCurriculum({
 
 const marketing = buildCurriculum({
   programSlug: "marketing-digital",
-  proposedDuration: "9 meses",
+  proposedDuration: "7 meses",
   stageCount: 2,
   modules: [
     {
@@ -909,7 +909,7 @@ const comunidad = buildCurriculum({
 
 const datos = buildCurriculum({
   programSlug: "analisis-datos-herramientas-digitales",
-  proposedDuration: "10 meses",
+  proposedDuration: "6 meses",
   stageCount: 2,
   modules: [
     {
@@ -1068,7 +1068,7 @@ const datos = buildCurriculum({
 
 const ciberseguridad = buildCurriculum({
   programSlug: "ciberseguridad-seguridad-informatica",
-  proposedDuration: "12 meses",
+  proposedDuration: "6 meses",
   stageCount: 2,
   modules: [
     {
@@ -1243,7 +1243,7 @@ const ciberseguridad = buildCurriculum({
 
 const uxui = buildCurriculum({
   programSlug: "diseno-ux-ui",
-  proposedDuration: "9 meses",
+  proposedDuration: "6 meses",
   stageCount: 2,
   modules: [
     {
