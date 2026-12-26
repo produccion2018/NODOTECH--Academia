@@ -25,10 +25,10 @@ El detalle está en el historial de la rama `fase-0-preparacion` y en los inform
 
 ## 3. Migraciones realizadas
 
-`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `015`, todas aplicadas en Neon:
+`docs/neon/esquema-nodotech.sql` y `docs/neon/migraciones/002` a `016`, todas aplicadas en Neon:
 inscripción única, correos, repaso/trabajo final/certificados, doble factor, docentes por área, blog y
 entregas, oferta cerrada, biblioteca, notas internas protegidas, diapositivas y material por clase, y (013) material generado compartido,
-borradores y versiones del temario y fechas límite de guías y preentregas, y (014) turno de cada estudiante para habilitar los videos y (015) invitaciones a docentes, perfil docente (foto y audio) y videos por clase cargados por docentes. Ninguna borra datos.
+borradores y versiones del temario y fechas límite de guías y preentregas, y (014) turno de cada estudiante para habilitar los videos y (015) invitaciones a docentes, perfil docente (foto y audio) y videos por clase cargados por docentes y (016) docentes que editan el temario de su área. Ninguna borra datos.
 
 ## 4. Variables de entorno (sin valores)
 
@@ -91,7 +91,13 @@ Sale un enlace (vale 7 días y sirve una sola vez) para copiarlo o mandarlo por 
 esperan al dominio propio. El docente abre el enlace, crea su cuenta con ESE correo, configura el doble factor y
 entra a /admin. Ahí tiene «Mi perfil docente» (presentación, foto, audio y enlace del video de su avatar) y
 «Material y videos» (video y PDF de cada clase, solo de sus áreas). La base rechaza cualquier otra área. Una
-invitación pendiente se puede anular.
+invitación pendiente se puede anular. El enlace también se puede mandar con «Enviar por correo», que abre tu
+correo con el mensaje escrito para que lo envíes tú.
+
+**Qué edita un docente:** en Gestión académica ve solo sus carreras y cursos y edita las clases como el
+propietario (diapositivas, video, actividad, evaluación, recursos, proyecto final, borradores y versiones).
+El nombre, la duración, la descripción, las horas, la ficha, los cursos de la carrera y «Publicado» son solo
+del propietario: la base guarda únicamente el temario cuando guarda un docente.
 
 **Videos del clon y turnos:** cada clase tiene la pestaña Video: pegar el enlace de YouTube o Vimeo, poner
 «Estado del video» en publicado y, si se quiere, una «Fecha de estreno». La clase 00 (Bienvenida), la
