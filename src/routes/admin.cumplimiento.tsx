@@ -38,9 +38,18 @@ function CompliancePage() {
       return (data ?? []) as MaterialSummaryRow[];
     },
   });
+  // Videos cargados desde «Material y videos» (class_videos), además de los del temario.
+  const classVideos = useQuery({
+    queryKey: ["class-videos-all"],
+    queryFn: async () => {
+      const { data, error } = await db.from("class_videos").select("item_type, item_slug, class_id, video");
+      if (error) return [];
+      return (data ?? []) as { item_type: string; item_slug: string; class_id: string; video: { status?: string } }[];
+    },
+  });
   const report = useQuery({
-    queryKey: ["compliance", overrides.dataUpdatedAt, materials.dataUpdatedAt],
-    enabled: overrides.isSuccess && materials.isSuccess,
+    queryKey: ["compliance", overrides.dataUpdatedAt, materials.dataUpdatedAt, classVideos.dataUpdatedAt],
+    enabled: overrides.isSuccess && materials.isSuccess && classVideos.isSuccess,
     queryFn: async () => {
       const items = [
         ...allPrograms.map((p) => ({ type: "program" as const, slug: p.slug })),
@@ -60,7 +69,16 @@ function CompliancePage() {
         rows.push({
           ...it,
           title: resolved.title,
-          report: complianceOf(resolved.curriculum, mats, resolved.published),
+          report: complianceOf(
+            resolved.curriculum,
+            mats,
+            resolved.published,
+            new Set(
+              (classVideos.data ?? [])
+                .filter((v) => v.item_type === it.type && v.item_slug === it.slug && v.video?.status === "publicado")
+                .map((v) => v.class_id),
+            ),
+          ),
         });
       }
       return rows;

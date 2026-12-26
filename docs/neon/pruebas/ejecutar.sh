@@ -23,4 +23,5 @@ psql -q -At -d nodotech_neon -f pruebas-011.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 psql -q -At -d nodotech_neon -f pruebas-012.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 psql -q -At -d nodotech_neon -f pruebas-013.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 psql -q -At -d nodotech_neon -f pruebas-014.sql 2>&1 | grep -E "OK|FALLA|ERROR"
+psql -q -At -d nodotech_neon -f pruebas-015.sql 2>&1 | grep -E "OK|FALLA|ERROR"
 ./concurrencia.sh

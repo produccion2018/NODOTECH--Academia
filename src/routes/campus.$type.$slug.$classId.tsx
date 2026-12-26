@@ -5,6 +5,14 @@ import { CampusShell } from "@/components/academic/CampusShell";
 import { ActivitySubmission } from "@/components/academic/ActivitySubmission";
 import { ClassMaterials } from "@/components/academic/ClassMaterials";
 import { ClassView } from "@/components/academic/ClassView";
+import { pickVideo, useClassVideos } from "@/lib/teachers";
+import type { ClassVideo } from "@/data/curriculum-types";
+
+/** La clase con el video que corresponde (el de «Material y videos» antes que el del temario). */
+function withVideo<T extends { video?: ClassVideo }>(cls: T, video: ClassVideo | undefined): T {
+  if (!video) return cls;
+  return { ...cls, video };
+}
 import { ReviewGate } from "@/components/academic/ReviewGate";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
@@ -21,6 +29,7 @@ export const Route = createFileRoute("/campus/$type/$slug/$classId")({
 
 function ClassPage() {
   const { type, slug, classId } = Route.useParams();
+  const classVideos = useClassVideos(type, slug);
   const { user, loading, error, enrollments, progress } = useCampus();
   const overrides = useContentOverrides();
   const content = useClassContent(slug);
@@ -64,7 +73,11 @@ function ClassPage() {
 
           <ReviewGate key={`repaso-${cls.id}`} itemSlug={slug} classId={cls.id} />
 
-          <ClassView key={cls.id} cls={cls} persist={{ itemSlug: slug, classId: cls.id }} />
+          <ClassView
+            key={cls.id}
+            cls={withVideo(cls, pickVideo(classVideos.data?.[cls.id], cls.video))}
+            persist={{ itemSlug: slug, classId: cls.id }}
+          />
 
           <div className="mt-8">
             <ClassMaterials key={`material-${cls.id}`} itemType={type} itemSlug={slug} classId={cls.id} />

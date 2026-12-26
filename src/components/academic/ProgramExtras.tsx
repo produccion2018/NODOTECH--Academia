@@ -7,6 +7,7 @@ import { EvaluationForm } from "@/components/academic/EvaluationForm";
 import { InlineText, TheoryText } from "@/components/academic/RichText";
 import { SlideDeck } from "@/components/academic/SlideDeck";
 import { ClassVideoPlayer } from "@/components/academic/ClassVideoPlayer";
+import { pickVideo, useClassVideos } from "@/lib/teachers";
 import type {
   Activity,
   CurriculumModule,
@@ -100,17 +101,24 @@ function PresentationBlock({
   title,
   presentation,
   itemSlug,
+  itemType,
+  classId,
 }: {
   id: string;
   title: string;
   presentation: Presentation;
   itemSlug: string;
+  itemType: string;
+  /** Id con que se guarda su video y su material: «bienvenida», «introduccion» o el id del módulo. */
+  classId: string;
 }) {
+  const videos = useClassVideos(itemType, itemSlug);
+  const video = pickVideo(videos.data?.[classId], presentation.video);
   return (
     <Expandable id={id} title={title} subtitle={`${presentation.slides.length} diapositivas`}>
-      {presentation.video?.status === "publicado" && (
+      {video?.status === "publicado" && (
         <div className="mb-4">
-          <ClassVideoPlayer video={presentation.video} itemSlug={itemSlug} />
+          <ClassVideoPlayer video={video} itemSlug={itemSlug} />
         </div>
       )}
       <SlideDeck presentation={presentation} />
@@ -165,6 +173,8 @@ export function ProgramIntro({
       {curriculum.welcome && (
         <PresentationBlock
           itemSlug={itemSlug}
+          itemType={itemType}
+          classId="bienvenida"
           id="bienvenida"
           title={curriculum.welcome.title || "Bienvenida"}
           presentation={curriculum.welcome}
@@ -173,6 +183,8 @@ export function ProgramIntro({
       {curriculum.intro && (
         <PresentationBlock
           itemSlug={itemSlug}
+          itemType={itemType}
+          classId="introduccion"
           id="introduccion"
           title={curriculum.intro.title || "Introducción"}
           presentation={curriculum.intro}
@@ -205,6 +217,8 @@ export function ModuleExtras({
       <div className="space-y-3 border-b border-border px-5 py-4" data-module-start={module.id}>
         <PresentationBlock
           itemSlug={itemSlug}
+          itemType={itemType}
+          classId={module.id}
           id={`modulo-${module.id}`}
           title="Presentación del módulo"
           presentation={module.presentation}

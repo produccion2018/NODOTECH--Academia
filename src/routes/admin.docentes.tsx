@@ -10,6 +10,12 @@ import { courses, programs } from "@/data/catalog";
 import { db } from "@/integrations/db/client";
 import { describeDbError } from "@/lib/admin";
 import type { StaffArea } from "@/lib/staff";
+import {
+  invitationLink,
+  STATUS_LABEL,
+  whatsappLink,
+  type TeacherInvitation,
+} from "@/lib/teachers";
 
 export const Route = createFileRoute("/admin/docentes")({
   head: () => ({
@@ -142,15 +148,14 @@ function TeachersAdmin() {
 
   return (
     <AdminShell title="Docentes">
-      <ol className="max-w-3xl list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
-        <li>
-          El docente crea su cuenta en Ingresar → Crear cuenta, con su correo y su contraseña.
-        </li>
-        <li>Aquí escribes ese correo y marcas sus carreras o cursos.</li>
-        <li>
-          Al entrar al panel, el docente configura su código de verificación y ve solo su área.
-        </li>
-      </ol>
+      <InviteTeacher />
+
+      <h2 className="mt-10 text-lg font-bold text-foreground">
+        Dar acceso a una cuenta que ya existe
+      </h2>
+      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+        Si el docente ya creó su cuenta, escribe su correo y marca sus carreras o cursos.
+      </p>
 
       <form
         onSubmit={(e) => void save(e)}
@@ -167,31 +172,8 @@ function TeachersAdmin() {
             className="min-h-11"
           />
         </div>
-        <fieldset>
-          <legend className="text-sm font-medium text-foreground">
-            Carreras y cursos que enseña
-          </legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {options.map((o) => {
-              const k = keyOf(o);
-              return (
-                <label
-                  key={k}
-                  className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4"
-                    checked={selected.includes(k)}
-                    onChange={() => toggle(k)}
-                  />
-                  <span>{o.label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-        <Button type="submit" className="min-h-11" disabled={busy}>
+        <AreaPicker selected={selected} onToggle={toggle} name="acceso-area" />
+        <Button type="submit" variant="outline" className="min-h-11" disabled={busy}>
           {busy ? "Guardando…" : "Guardar docente"}
         </Button>
         {message && (
@@ -217,5 +199,251 @@ function TeachersAdmin() {
         )}
       </div>
     </AdminShell>
+  );
+}
+
+/** Áreas elegidas con casillas, compartidas por la invitación y el acceso directo. */
+function AreaPicker({
+  selected,
+  onToggle,
+  name,
+}: {
+  selected: string[];
+  onToggle: (key: string) => void;
+  name: string;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium text-foreground">Carreras y cursos que enseña</legend>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {options.map((o) => {
+          const k = keyOf(o);
+          return (
+            <label
+              key={k}
+              className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm"
+            >
+              <input
+                type="checkbox"
+                name={name}
+                value={k}
+                className="h-4 w-4"
+                checked={selected.includes(k)}
+                onChange={() => onToggle(k)}
+              />
+              <span>{o.label}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * Invitación real: el propietario escribe nombre, correo y áreas; la base crea un enlace secreto que vence
+ * a los 7 días. El propietario lo copia o lo manda por WhatsApp. El docente crea su cuenta con ese enlace
+ * y queda como docente de esas áreas, sin que el propietario tenga que hacer nada más.
+ */
+function InviteTeacher() {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [link, setLink] = useState<{ name: string; url: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const invitations = useQuery({
+    queryKey: ["owner-teacher-invitations"],
+    queryFn: async () => {
+      const { data, error } = await db.rpc("owner_list_teacher_invitations");
+      if (error) throw error;
+      return (data ?? []) as TeacherInvitation[];
+    },
+  });
+
+  const toggle = (key: string) =>
+    setSelected((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]));
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setMessage("");
+    setLink(null);
+    setCopied(false);
+    const areas = options
+      .filter((o) => selected.includes(keyOf(o)))
+      .map((o) => ({ type: o.type, slug: o.slug }));
+    if (name.trim().length < 2 || !email.trim() || areas.length === 0) {
+      setMessage("Escribe el nombre y el correo del docente y elige al menos una carrera o curso.");
+      return;
+    }
+    setBusy(true);
+    const { data, error } = await db.rpc("owner_create_teacher_invitation", {
+      _email: email.trim(),
+      _full_name: name.trim(),
+      _areas: areas,
+    });
+    setBusy(false);
+    if (error || typeof data !== "string") {
+      setMessage(error ? describeDbError(error) : "No se pudo crear la invitación.");
+      return;
+    }
+    setLink({ name: name.trim(), url: invitationLink(window.location.origin, data) });
+    setName("");
+    setEmail("");
+    setSelected([]);
+    await queryClient.invalidateQueries({ queryKey: ["owner-teacher-invitations"] });
+  }
+
+  async function copy() {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link.url);
+      setCopied(true);
+    } catch {
+      setMessage("No se pudo copiar. Mantén apretado el enlace para copiarlo.");
+    }
+  }
+
+  async function revoke(inv: TeacherInvitation) {
+    setMessage("");
+    const { error } = await db.rpc("owner_revoke_teacher_invitation", { _id: inv.id });
+    if (error) {
+      setMessage(describeDbError(error));
+      return;
+    }
+    setMessage(`La invitación de ${inv.full_name} quedó anulada.`);
+    await queryClient.invalidateQueries({ queryKey: ["owner-teacher-invitations"] });
+  }
+
+  const columns: Column<TeacherInvitation>[] = [
+    { key: "name", header: "Docente", primary: true, cell: (i) => i.full_name },
+    { key: "email", header: "Correo", cell: (i) => i.email },
+    {
+      key: "areas",
+      header: "Áreas",
+      cell: (i) => (
+        <ul className="space-y-1">
+          {i.areas.map((a) => (
+            <li key={keyOf(a)}>{labelOf(a)}</li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      key: "status",
+      header: "Estado",
+      cell: (i) => (
+        <span data-invitation-status={i.status}>
+          {STATUS_LABEL[i.status]}
+          {i.status === "pendiente" &&
+            ` · vence el ${new Date(i.expires_at).toLocaleDateString("es-CO")}`}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Acciones",
+      cell: (i) =>
+        i.status === "pendiente" ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => void revoke(i)}
+          >
+            Anular
+          </Button>
+        ) : null,
+    },
+  ];
+
+  return (
+    <section aria-label="Invitar docente">
+      <h2 className="text-lg font-bold text-foreground">Invitar a un docente</h2>
+      <ol className="mt-1 max-w-3xl list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
+        <li>Escribe su nombre, su correo y marca sus carreras o cursos.</li>
+        <li>Copia el enlace o mándalo por WhatsApp. Vence en 7 días.</li>
+        <li>
+          El docente abre el enlace, crea su cuenta con ese correo y entra al panel. Ahí completa su
+          perfil (presentación, foto o avatar y audio) y sube sus videos y PDF, solo de su área.
+        </li>
+      </ol>
+      <form
+        onSubmit={(e) => void create(e)}
+        className="mt-4 max-w-3xl space-y-4 rounded-xl border p-4"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="invitar-nombre">Nombre del docente</Label>
+            <Input
+              id="invitar-nombre"
+              name="invitar-nombre"
+              autoComplete="off"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="invitar-correo">Correo del docente</Label>
+            <Input
+              id="invitar-correo"
+              name="invitar-correo"
+              type="email"
+              autoComplete="off"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="min-h-11"
+            />
+          </div>
+        </div>
+        <AreaPicker selected={selected} onToggle={toggle} name="invitar-area" />
+        <Button type="submit" name="crear-invitacion" className="min-h-11" disabled={busy}>
+          {busy ? "Creando…" : "Crear invitación"}
+        </Button>
+        {link && (
+          <div className="space-y-3 rounded-lg border bg-muted/40 p-3" data-invitation-link>
+            <p className="text-sm font-semibold text-foreground">
+              Invitación para {link.name} lista. Este enlace se muestra una sola vez:
+            </p>
+            <p className="break-all rounded bg-background p-2 font-mono text-xs" data-link>
+              {link.url}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" className="min-h-11" onClick={() => void copy()}>
+                {copied ? "Copiado" : "Copiar enlace"}
+              </Button>
+              <Button asChild variant="outline" className="min-h-11">
+                <a href={whatsappLink(link.name, link.url)} target="_blank" rel="noreferrer">
+                  Enviar por WhatsApp
+                </a>
+              </Button>
+            </div>
+          </div>
+        )}
+        {message && (
+          <p role="status" className="text-sm text-foreground">
+            {message}
+          </p>
+        )}
+      </form>
+
+      <h3 className="mb-3 mt-6 font-bold text-foreground">Invitaciones enviadas</h3>
+      {invitations.error ? (
+        <p className="text-sm text-destructive">{describeDbError(invitations.error)}</p>
+      ) : invitations.data && invitations.data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Todavía no hay invitaciones.</p>
+      ) : (
+        <ResponsiveTable
+          caption="Invitaciones enviadas"
+          rows={invitations.data ?? []}
+          columns={columns}
+          rowKey={(i) => i.id}
+        />
+      )}
+    </section>
   );
 }

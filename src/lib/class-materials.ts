@@ -82,10 +82,24 @@ export async function uploadMaterialFile(
   const mime = materialMime(file);
   if (!mime)
     throw new Error("Solo se aceptan PDF, PowerPoint (PPT o PPTX), Word, Excel o imágenes");
+  return uploadChunked(file, mime, "class-materials", itemSlug, onProgress);
+}
+
+/**
+ * Sube por partes (hasta 20 MB) a un depósito: material de clase de un área, o la foto y el audio del
+ * propio docente («teacher-media»). La base decide si la persona puede.
+ */
+export async function uploadChunked(
+  file: File,
+  mime: string,
+  bucket: "class-materials" | "teacher-media",
+  itemSlug: string | null,
+  onProgress?: (pct: number) => void,
+): Promise<string> {
   if (file.size < 1) throw new Error("El archivo está vacío");
   if (file.size > MAX_MATERIAL_BYTES) throw new Error("El archivo supera 20 MB");
   const begin = await db.rpc("upload_file_begin", {
-    _bucket: "class-materials",
+    _bucket: bucket,
     _file_name: file.name.slice(0, 200),
     _mime_type: mime,
     _size_bytes: file.size,

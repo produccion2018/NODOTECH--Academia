@@ -35,6 +35,9 @@ import { Route as AdminDocentesRouteImport } from './routes/admin.docentes'
 import { Route as AdminEntregasRouteImport } from './routes/admin.entregas'
 import { Route as AdminEstudiantesRouteImport } from './routes/admin.estudiantes'
 import { Route as AdminInscripcionesRouteImport } from './routes/admin.inscripciones'
+import { Route as AdminInvitacionRouteImport } from './routes/admin.invitacion'
+import { Route as AdminMaterialRouteImport } from './routes/admin.material'
+import { Route as AdminPerfilRouteImport } from './routes/admin.perfil'
 import { Route as AdminRepasosRouteImport } from './routes/admin.repasos'
 import { Route as AdminTrabajosRouteImport } from './routes/admin.trabajos'
 import { Route as ArchivoIdRouteImport } from './routes/archivo.$id'
@@ -214,6 +217,21 @@ const AdminEstudiantesRoute = AdminEstudiantesRouteImport.update({
 const AdminInscripcionesRoute = AdminInscripcionesRouteImport.update({
   id: '/admin/inscripciones',
   path: '/admin/inscripciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInvitacionRoute = AdminInvitacionRouteImport.update({
+  id: '/admin/invitacion',
+  path: '/admin/invitacion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMaterialRoute = AdminMaterialRouteImport.update({
+  id: '/admin/material',
+  path: '/admin/material',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPerfilRoute = AdminPerfilRouteImport.update({
+  id: '/admin/perfil',
+  path: '/admin/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRepasosRoute = AdminRepasosRouteImport.update({
@@ -506,6 +524,9 @@ export interface FileRoutesByFullPath {
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/invitacion': typeof AdminInvitacionRoute
+  '/admin/material': typeof AdminMaterialRoute
+  '/admin/perfil': typeof AdminPerfilRoute
   '/admin/repasos': typeof AdminRepasosRoute
   '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
@@ -581,6 +602,9 @@ export interface FileRoutesByTo {
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/invitacion': typeof AdminInvitacionRoute
+  '/admin/material': typeof AdminMaterialRoute
+  '/admin/perfil': typeof AdminPerfilRoute
   '/admin/repasos': typeof AdminRepasosRoute
   '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
@@ -660,6 +684,9 @@ export interface FileRoutesById {
   '/admin/entregas': typeof AdminEntregasRoute
   '/admin/estudiantes': typeof AdminEstudiantesRoute
   '/admin/inscripciones': typeof AdminInscripcionesRoute
+  '/admin/invitacion': typeof AdminInvitacionRoute
+  '/admin/material': typeof AdminMaterialRoute
+  '/admin/perfil': typeof AdminPerfilRoute
   '/admin/repasos': typeof AdminRepasosRoute
   '/admin/trabajos': typeof AdminTrabajosRoute
   '/archivo/$id': typeof ArchivoIdRoute
@@ -740,6 +767,9 @@ export interface FileRouteTypes {
     | '/admin/entregas'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/invitacion'
+    | '/admin/material'
+    | '/admin/perfil'
     | '/admin/repasos'
     | '/admin/trabajos'
     | '/archivo/$id'
@@ -815,6 +845,9 @@ export interface FileRouteTypes {
     | '/admin/entregas'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/invitacion'
+    | '/admin/material'
+    | '/admin/perfil'
     | '/admin/repasos'
     | '/admin/trabajos'
     | '/archivo/$id'
@@ -893,6 +926,9 @@ export interface FileRouteTypes {
     | '/admin/entregas'
     | '/admin/estudiantes'
     | '/admin/inscripciones'
+    | '/admin/invitacion'
+    | '/admin/material'
+    | '/admin/perfil'
     | '/admin/repasos'
     | '/admin/trabajos'
     | '/archivo/$id'
@@ -972,6 +1008,9 @@ export interface RootRouteChildren {
   AdminEntregasRoute: typeof AdminEntregasRoute
   AdminEstudiantesRoute: typeof AdminEstudiantesRoute
   AdminInscripcionesRoute: typeof AdminInscripcionesRoute
+  AdminInvitacionRoute: typeof AdminInvitacionRoute
+  AdminMaterialRoute: typeof AdminMaterialRoute
+  AdminPerfilRoute: typeof AdminPerfilRoute
   AdminRepasosRoute: typeof AdminRepasosRoute
   AdminTrabajosRoute: typeof AdminTrabajosRoute
   ArchivoIdRoute: typeof ArchivoIdRoute
@@ -1171,6 +1210,27 @@ declare module '@tanstack/react-router' {
       path: '/admin/inscripciones'
       fullPath: '/admin/inscripciones'
       preLoaderRoute: typeof AdminInscripcionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/invitacion': {
+      id: '/admin/invitacion'
+      path: '/admin/invitacion'
+      fullPath: '/admin/invitacion'
+      preLoaderRoute: typeof AdminInvitacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/material': {
+      id: '/admin/material'
+      path: '/admin/material'
+      fullPath: '/admin/material'
+      preLoaderRoute: typeof AdminMaterialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/perfil': {
+      id: '/admin/perfil'
+      path: '/admin/perfil'
+      fullPath: '/admin/perfil'
+      preLoaderRoute: typeof AdminPerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/repasos': {
@@ -1651,6 +1711,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminEntregasRoute: AdminEntregasRoute,
   AdminEstudiantesRoute: AdminEstudiantesRoute,
   AdminInscripcionesRoute: AdminInscripcionesRoute,
+  AdminInvitacionRoute: AdminInvitacionRoute,
+  AdminMaterialRoute: AdminMaterialRoute,
+  AdminPerfilRoute: AdminPerfilRoute,
   AdminRepasosRoute: AdminRepasosRoute,
   AdminTrabajosRoute: AdminTrabajosRoute,
   ArchivoIdRoute: ArchivoIdRoute,

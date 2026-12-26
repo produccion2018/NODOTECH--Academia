@@ -41,6 +41,8 @@ export function complianceOf(
   curriculum: ProgramCurriculum | undefined,
   materials: MaterialSummaryRow[],
   published: boolean,
+  /** Clases con video publicado cargado aparte por docentes o propietarios (class_videos). */
+  extraVideos: ReadonlySet<string> = new Set(),
 ): ComplianceReport {
   const modules = (curriculum?.stages ?? []).flatMap((s) => s.modules);
   const seen = new Set<string>();
@@ -134,7 +136,7 @@ export function complianceOf(
       "videos",
       "Videos vinculados y publicados",
       classes,
-      (c) => Boolean(c.video?.url && c.video.status === "publicado"),
+      (c) => extraVideos.has(c.id) || Boolean(c.video?.url && c.video.status === "publicado"),
       (c) => c.title,
     ),
     check(
