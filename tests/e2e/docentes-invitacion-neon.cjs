@@ -212,16 +212,16 @@ function wav() {
     check("Editor: no ve «Publicado» ni el nombre (son del propietario)", (await tp.getByLabel("Publicado").count()) === 0 && (await tp.getByLabel("Nombre", { exact: true }).count()) === 0);
     const firstClass = tp.locator("li button[aria-current]").first();
     await firstClass.click();
-    await tp.getByRole("tab", { name: "Video" }).click();
+    await tp.getByRole("region", { name: "Clase seleccionada" }).getByRole("tab", { name: "Video" }).click();
     const testVideo = `https://www.youtube.com/watch?v=prueba-docente-${state.ts}`;
-    await tp.locator('input[name="video-url"]').fill(testVideo);
+    await tp.getByRole("region", { name: "Clase seleccionada" }).locator('input[name="video-url"]').fill(testVideo);
     await tp.getByRole("button", { name: "Publicar cambios" }).click();
     check("Editor: el docente publica el cambio de su clase", await visible(tp, "Cambios publicados en la base de datos", 30000));
     await tp.reload();
     await tp.locator("li button[aria-current]").first().waitFor({ timeout: 60000 });
     await tp.locator("li button[aria-current]").first().click();
-    await tp.getByRole("tab", { name: "Video" }).click();
-    check("Editor: al volver sigue el cambio guardado", (await tp.locator('input[name="video-url"]').inputValue()) === testVideo);
+    await tp.getByRole("region", { name: "Clase seleccionada" }).getByRole("tab", { name: "Video" }).click();
+    check("Editor: al volver sigue el cambio guardado", (await tp.getByRole("region", { name: "Clase seleccionada" }).locator('input[name="video-url"]').inputValue()) === testVideo);
     await tp.goto(`${BASE}/admin/academico/course/react-fundamentos`);
     check("Editor: un curso de otra área no se abre", await visible(tp, "no es de tu área", 30000));
 
