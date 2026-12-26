@@ -22,6 +22,7 @@ import {
 } from "@/lib/admin";
 import { findOverride, resolveItem } from "@/lib/content-overrides";
 import { getLearningPath } from "@/lib/learning-path";
+import { useStaff } from "@/lib/staff";
 
 export const Route = createFileRoute("/admin/academico/")({
   head: () => ({
@@ -41,6 +42,53 @@ type Item = {
 };
 
 function AcademicAdmin() {
+  const { isOwner, loading } = useStaff();
+  if (loading) return <AdminShell title="Gestión académica">{null}</AdminShell>;
+  return isOwner ? <OwnerAcademicAdmin /> : <TeacherAcademicAdmin />;
+}
+
+/** Vista del docente: solo sus carreras y cursos. Edita el temario; lo demás es del propietario. */
+function TeacherAcademicAdmin() {
+  const { areas } = useStaff();
+  const overrides = useContentOverrides();
+  return (
+    <AdminShell title="Gestión académica">
+      <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
+        Aquí editas las clases de tus carreras y cursos: diapositivas, video, actividad, evaluación y
+        recursos. El nombre, la ficha y si está publicado los maneja el propietario.
+      </p>
+      {areas.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          Todavía no tienes carreras ni cursos asignados.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card" data-teacher-items>
+          {areas.map((a) => {
+            const type = a.type;
+            const resolved = resolveItem(type, a.slug, overrides.data);
+            return (
+              <li key={`${type}:${a.slug}`} className="flex flex-wrap items-center gap-3 p-4">
+                <span className="flex-1 text-sm font-semibold">
+                  {resolved?.title ?? a.slug}
+                  <span className="ml-2 font-normal text-muted-foreground">
+                    {type === "course" ? "Curso" : "Carrera"}
+                  </span>
+                </span>
+                <Button asChild size="sm" className="min-h-11">
+                  <Link to="/admin/academico/$type/$slug" params={{ type, slug: a.slug }}>
+                    Editar clases
+                  </Link>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </AdminShell>
+  );
+}
+
+function OwnerAcademicAdmin() {
   const overrides = useContentOverrides();
   const save = useSaveContent();
   const remove = useDeleteContent();

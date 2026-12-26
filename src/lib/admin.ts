@@ -145,6 +145,45 @@ export function useSaveContent() {
   };
 }
 
+/** Filas de claves de corrección de un temario (clases y parciales de módulo). */
+export function evaluationKeyRows(
+  itemType: string,
+  itemSlug: string,
+  curriculum: ProgramCurriculum | undefined,
+) {
+  const classes = getLearningPath(itemType, itemSlug, curriculum)?.classes ?? [];
+  const exams = (curriculum?.stages ?? [])
+    .flatMap((s) => s.modules)
+    .filter((m) => m.exam)
+    .map((m) => ({ id: `parcial:${m.id}`, evaluation: m.exam }));
+  return [...classes, ...exams]
+    .filter((c) => c.evaluation && c.evaluation.questions.length > 0)
+    .map((c) => ({
+      class_id: c.id,
+      questions: c.evaluation!.questions,
+      attempts_allowed: c.evaluation!.attemptsAllowed,
+      passing_grade: c.evaluation!.passingGrade,
+    }));
+}
+
+/**
+ * Guardado del docente: la base guarda SOLO el temario de su área y sus claves de corrección
+ * (función teacher_save_content). Nombre, ficha y «Publicado» quedan como los dejó el propietario.
+ */
+export function useTeacherSaveContent() {
+  const queryClient = useQueryClient();
+  return async (itemType: string, itemSlug: string, curriculum: ProgramCurriculum) => {
+    const { error } = await db.rpc("teacher_save_content", {
+      _item_type: itemType,
+      _item_slug: itemSlug,
+      _curriculum: curriculum,
+      _keys: evaluationKeyRows(itemType, itemSlug, curriculum),
+    });
+    if (error) throw error;
+    await queryClient.invalidateQueries({ queryKey: ["academic-content"] });
+  };
+}
+
 export function useDeleteContent() {
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();

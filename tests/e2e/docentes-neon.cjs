@@ -170,10 +170,13 @@ async function passMfa(page, who) {
     const opts = await tea.page.locator("#programa-repaso option").allInnerTexts();
     check("Repasos: solo puede elegir su área", opts.length === 1 && /JavaScript/.test(opts[0] ?? ""), opts.join(" | "));
 
-    for (const path of ["/admin/inscripciones", "/admin/docentes", "/admin/correos", "/admin/configuracion", "/admin/certificados", "/admin/academico", "/admin/academico/course/react-fundamentos"]) {
+    for (const path of ["/admin/inscripciones", "/admin/docentes", "/admin/correos", "/admin/configuracion", "/admin/certificados"]) {
       await tea.page.goto(`${BASE}${path}`);
       check(`Escribiendo la dirección ${path} no entra`, await visible(tea.page, "Sección solo para propietarios"));
     }
+    // Gestión académica: solo sus cursos (desde el 26/12 el docente edita las clases de su área).
+    await tea.page.goto(`${BASE}/admin/academico/course/react-fundamentos`);
+    check("Gestión académica: un curso de otra área no se abre", await visible(tea.page, "no es de tu área"));
 
     // 3. Estudiante no entra al panel.
     const stu = await newPage(browser);

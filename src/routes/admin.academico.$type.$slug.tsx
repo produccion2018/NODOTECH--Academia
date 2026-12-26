@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { usesNeon } from "@/integrations/db/client";
 import { ClassEditor } from "@/components/admin/ClassEditor";
+import { useStaff } from "@/lib/staff";
 import { ContentVersions, formatWhen, useContentDraft } from "@/components/admin/ContentHistory";
 import { ProgramPartsEditor } from "@/components/admin/ProgramPartsEditor";
 import { FormField } from "@/components/ds";
@@ -18,6 +19,7 @@ import {
   describeDbError,
   useContentOverrides,
   useSaveContent,
+  useTeacherSaveContent,
   type ContentData,
 } from "@/lib/admin";
 import { useClassContent } from "@/hooks/use-class-content";
@@ -181,6 +183,8 @@ function ItemEditor() {
   const overrides = useContentOverrides();
   const content = useClassContent(slug);
   const save = useSaveContent();
+  const teacherSave = useTeacherSaveContent();
+  const { isOwner, isTeacher, areas, loading: staffLoading } = useStaff();
   const itemType = type === "course" ? "course" : "program";
   const resolved = resolveItem(itemType, slug, overrides.data);
   const override = findOverride(overrides.data, itemType, slug);
@@ -215,6 +219,19 @@ function ItemEditor() {
     });
     setPublished(resolved.published);
   }, [draft, overrides.isLoading, content.ready, resolved, override, slug, itemType]);
+
+  // Un docente solo entra a sus carreras y cursos (la base además rechaza cualquier otro guardado).
+  if (!staffLoading && !isOwner && isTeacher && !areas.some((a) => a.type === itemType && a.slug === slug))
+    return (
+      <AdminShell title="Gestión académica">
+        <p className="text-sm text-muted-foreground" data-not-your-area>
+          Esta carrera o curso no es de tu área.
+        </p>
+        <Button asChild variant="outline" className="mt-4 min-h-11">
+          <Link to="/admin/academico">Volver</Link>
+        </Button>
+      </AdminShell>
+    );
 
   if (!resolved && !overrides.isLoading)
     return (
@@ -279,10 +296,12 @@ function ItemEditor() {
     setSaving(true);
     setMessage("");
     try {
-      await save(
-        { item_type: itemType, item_slug: slug, published, data: draft! },
-        "editar temario",
-      );
+      if (isOwner)
+        await save(
+          { item_type: itemType, item_slug: slug, published, data: draft! },
+          "editar temario",
+        );
+      else await teacherSave(itemType, slug, draft!.curriculum!);
       setDirty(false);
       // Lo publicado reemplaza al borrador; el borrador sigue en las versiones anteriores.
       if (savedDraft.data) await savedDraft.discard().catch(() => undefined);
@@ -328,6 +347,7 @@ function ItemEditor() {
         <Button asChild variant="ghost" className="min-h-11">
           <Link to="/admin/academico">← Volver</Link>
         </Button>
+        {isOwner && (
         <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
@@ -340,6 +360,7 @@ function ItemEditor() {
           />
           Publicado
         </label>
+        )}
         {usesNeon && (
           <Button
             variant="outline"
@@ -416,6 +437,13 @@ function ItemEditor() {
         className="grid gap-4 rounded-xl border border-border bg-card p-5 md:grid-cols-2"
         aria-label="Datos generales"
       >
+        {!isOwner && (
+          <p className="text-sm text-muted-foreground md:col-span-2" data-teacher-note>
+            El nombre, la duración, la descripción, las horas y la ficha los maneja el propietario. Tú
+            editas el proyecto final y las clases.
+          </p>
+        )}
+        {isOwner && (<>
         <FormField label="Nombre">
           <Input
             className="h-11"
@@ -456,6 +484,7 @@ function ItemEditor() {
             />
           </FormField>
         }
+        </>)}
         <FormField label="Proyecto final: título">
           <Input
             className="h-11"
@@ -477,14 +506,16 @@ function ItemEditor() {
 
       <ProgramPartsEditor curriculum={curriculum} update={update} itemType={itemType} slug={slug} />
 
-      <FichaEditor
-        itemType={itemType}
-        slug={slug}
-        value={draft.ficha ?? {}}
-        onChange={(ficha) => setField({ ficha })}
-      />
+      {isOwner && (
+        <FichaEditor
+          itemType={itemType}
+          slug={slug}
+          value={draft.ficha ?? {}}
+          onChange={(ficha) => setField({ ficha })}
+        />
+      )}
 
-      {itemType === "program" && (
+      {isOwner && itemType === "program" && (
         <section
           aria-label="Cursos de la carrera"
           className="mt-6 rounded-xl border border-border bg-card p-5"

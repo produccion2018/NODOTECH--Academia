@@ -14,6 +14,7 @@ import {
   invitationLink,
   STATUS_LABEL,
   whatsappLink,
+  mailtoLink,
   type TeacherInvitation,
 } from "@/lib/teachers";
 
@@ -251,7 +252,7 @@ function InviteTeacher() {
   const [email, setEmail] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
-  const [link, setLink] = useState<{ name: string; url: string } | null>(null);
+  const [link, setLink] = useState<{ name: string; email: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -290,7 +291,7 @@ function InviteTeacher() {
       setMessage(error ? describeDbError(error) : "No se pudo crear la invitación.");
       return;
     }
-    setLink({ name: name.trim(), url: invitationLink(window.location.origin, data) });
+    setLink({ name: name.trim(), email: email.trim(), url: invitationLink(window.location.origin, data) });
     setName("");
     setEmail("");
     setSelected([]);
@@ -365,7 +366,7 @@ function InviteTeacher() {
       <h2 className="text-lg font-bold text-foreground">Invitar a un docente</h2>
       <ol className="mt-1 max-w-3xl list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
         <li>Escribe su nombre, su correo y marca sus carreras o cursos.</li>
-        <li>Copia el enlace o mándalo por WhatsApp. Vence en 7 días.</li>
+        <li>Copia el enlace o mándalo por WhatsApp o por correo (se abre tu correo con el mensaje escrito). Vence en 7 días.</li>
         <li>
           El docente abre el enlace, crea su cuenta con ese correo y entra al panel. Ahí completa su
           perfil (presentación, foto o avatar y audio) y sube sus videos y PDF, solo de su área.
@@ -419,6 +420,11 @@ function InviteTeacher() {
               <Button asChild variant="outline" className="min-h-11">
                 <a href={whatsappLink(link.name, link.url)} target="_blank" rel="noreferrer">
                   Enviar por WhatsApp
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="min-h-11">
+                <a href={mailtoLink(link.email, link.name, link.url)} data-mailto>
+                  Enviar por correo
                 </a>
               </Button>
             </div>

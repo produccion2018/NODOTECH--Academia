@@ -51,6 +51,16 @@ export function whatsappLink(name: string, link: string) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * Correo listo para mandar desde la aplicación de correo del propietario (por ahora nodotech23@gmail.com).
+ * Abre el correo con destinatario, asunto y mensaje escritos; el propietario lo revisa y lo envía él.
+ */
+export function mailtoLink(email: string, name: string, link: string) {
+  const subject = "Invitación para ser docente de NODOTECH";
+  const body = `Hola ${name}:\n\nTe invito a ser docente de NODOTECH. Crea tu cuenta con este enlace (vale 7 días y sirve una sola vez):\n${link}\n\nUsa este mismo correo al crear la cuenta.`;
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /** Fotos y audio que acepta el perfil del docente (la base controla lo mismo). */
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const AUDIO_TYPES = [

@@ -151,6 +151,8 @@ function wav() {
     const link = gotLink ? (await linkBox.innerText()).trim() : "";
     check("Se crea el enlace de invitación", /\/admin\/invitacion\?codigo=/.test(link), link.slice(0, 60));
     check("Botón de WhatsApp con el enlace", (await page.locator('a[href^="https://wa.me/?text="]').count()) === 1);
+    const mailto = (await page.locator("a[data-mailto]").getAttribute("href").catch(() => "")) || "";
+    check("Botón de correo con el destinatario y el enlace", mailto.startsWith(`mailto:${encodeURIComponent(state.teacher.email)}`) && mailto.includes(encodeURIComponent("/admin/invitacion?codigo=")));
     check("La invitación figura como pendiente", await page.locator('[data-invitation-status="pendiente"]').first().isVisible().catch(() => false));
     await page.screenshot({ path: `${SHOTS}/invitacion-creada.png`, fullPage: true });
 
@@ -201,6 +203,27 @@ function wav() {
     check("Material: ve el cargador de PDF de esa clase", await part.getByText("Material de esta clase").isVisible());
     await part.getByRole("button", { name: "Quitar video" }).click();
     check("Material: quita el video de prueba", await visible(tp, "Video quitado.", 30000));
+
+    // Gestión académica: edita las clases de su curso como el propietario (solo el temario).
+    await tp.goto(`${BASE}/admin/academico`);
+    check("Gestión académica: ve solo su curso", await tp.locator("[data-teacher-items] li").first().waitFor({ timeout: 60000 }).then(() => true, () => false) && (await tp.locator("[data-teacher-items] li").count()) === 1);
+    await tp.getByRole("link", { name: "Editar clases" }).click();
+    await tp.locator("[data-teacher-note]").waitFor({ timeout: 60000 }).catch(() => {});
+    check("Editor: no ve «Publicado» ni el nombre (son del propietario)", (await tp.getByLabel("Publicado").count()) === 0 && (await tp.getByLabel("Nombre", { exact: true }).count()) === 0);
+    const firstClass = tp.locator("li button[aria-current]").first();
+    await firstClass.click();
+    await tp.getByRole("tab", { name: "Video" }).click();
+    const testVideo = `https://www.youtube.com/watch?v=prueba-docente-${state.ts}`;
+    await tp.locator('input[name="video-url"]').fill(testVideo);
+    await tp.getByRole("button", { name: "Publicar cambios" }).click();
+    check("Editor: el docente publica el cambio de su clase", await visible(tp, "Cambios publicados en la base de datos", 30000));
+    await tp.reload();
+    await tp.locator("li button[aria-current]").first().waitFor({ timeout: 60000 });
+    await tp.locator("li button[aria-current]").first().click();
+    await tp.getByRole("tab", { name: "Video" }).click();
+    check("Editor: al volver sigue el cambio guardado", (await tp.locator('input[name="video-url"]').inputValue()) === testVideo);
+    await tp.goto(`${BASE}/admin/academico/course/react-fundamentos`);
+    check("Editor: un curso de otra área no se abre", await visible(tp, "no es de tu área", 30000));
 
     // El mismo enlace no sirve otra vez; el propietario la ve aceptada.
     const again = await newPage(browser);

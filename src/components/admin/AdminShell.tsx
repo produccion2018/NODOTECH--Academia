@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 // teacher: secciones que también ve un docente (solo con los datos de su área).
 const nav = [
   { to: "/admin", label: "Resumen", teacher: true },
-  { to: "/admin/academico", label: "Gestión académica", teacher: false },
+  { to: "/admin/academico", label: "Gestión académica", teacher: true },
   { to: "/admin/material", label: "Material y videos", teacher: true },
   { to: "/admin/perfil", label: "Mi perfil docente", teacher: true },
   { to: "/admin/cumplimiento", label: "Control de cumplimiento", teacher: false },
